@@ -1,1 +1,0 @@
-/usr/bin/cc -std=c99 -g -Wall -rdynamic CMakeFiles/game_text.dir/game_text.c.o -o game_text   -L/net/cremi/borucoglu/net-d11  -Wl,-rpath,/net/cremi/borucoglu/net-d11 -lgame
