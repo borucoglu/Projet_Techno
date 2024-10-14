@@ -1,5 +1,7 @@
 cmake_minimum_required(VERSION 3.3)
 project(net-d11)
+include(CTest)
+enable_testing()
 
 include(CTest)
 enable_testing()
@@ -12,3 +14,6 @@ target_link_libraries(game_text game)
 
 add_executable(game_test_hkarapetyan game_test_hkarapetyan.c)
 add_test(test_hkarapetyan_dummy ./game_test_hkarapetyan dummy)
+
+add_executable(game_test_tardeven game_test_tardeven.c)
+add_test(test_tardeven_dummy ./game_test_tardeven dummy)
