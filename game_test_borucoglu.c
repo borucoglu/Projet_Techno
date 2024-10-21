@@ -66,6 +66,19 @@ bool test_game_equal(){
 
 }
 
+bool test_game_set_piece_orientation();
+    /*shape s[] = {0,1,2,3,4,5};
+    direction d[] = {0,1,2,3,4};
+    game g = game_new_empty();
+    for(int i =0; i<DEFAULT_SIZE;i++){
+
+    }
+    
+
+}
+*/
+
+
 int main(int argc, char *argv[]){
     if(argc!=2 ){
         return EXIT_FAILURE;
@@ -75,7 +88,7 @@ int main(int argc, char *argv[]){
     if(strcmp("dummy",argv[1]) == 0){
         ok = test_dummy();
     }
-    if(strcmp("game_new_empty",argv[1])==0){
+    else if(strcmp("game_new_empty",argv[1])==0){
         ok = test_game_new_empty();
     }
     else if(strcmp("game_equal", argv[1]) == 0){
@@ -91,6 +104,9 @@ int main(int argc, char *argv[]){
         fprintf(stderr, "Test \"%s\" finished: SUCCESS\n", argv[1]);
         return EXIT_SUCCESS;
     }
-
+    else{
+        fprintf(stderr, "Test \"%s\" finished: FAILURE\n", argv[1]);
+        return EXIT_FAILURE;
+    }
 
 }
