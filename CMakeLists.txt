@@ -3,8 +3,6 @@ project(net-d11)
 include(CTest)
 enable_testing()
 
-
-
 link_directories(${CMAKE_SOURCE_DIR})
 set(CMAKE_C_FLAGS "-std=c99 -g -Wall")
 
@@ -14,14 +12,18 @@ target_link_libraries(game_text game)
 
 
 add_executable(game_test_borucoglu game_test_borucoglu.c)
-add_test(test_borucoglu_dummy ./game_test_borucoglu dummy)
+target_link_libraries(game_test_borucoglu game.a)
+add_test(test_borucoglu_test_game_new_empty ./game_test_borucoglu game_new_empty)
+add_test(test_borucoglu_test_game_equal ./game_test_borucoglu game_equal)
+
 
 add_executable(game_test_hkarapetyan game_test_hkarapetyan.c)
+target_link_libraries(game_test_hkarapetyan libgame.a)
 add_test(test_hkarapetyan_dummy ./game_test_hkarapetyan dummy)
+add_test(test_hkarapetyan_delete ./game_test_hkarapetyan delete)
+add_test(test_hkarapetyan_delete_null ./game_test_hkarapetyan delete_null)
 
 add_executable(game_test_tardeven game_test_tardeven.c)
 target_link_libraries(game_test_tardeven libgame.a)
-
-
 add_test(test_tardeven_dummy ./game_test_tardeven dummy)
 add_test(test_tardeven_copy ./game_test_tardeven copy)
