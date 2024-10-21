@@ -27,6 +27,18 @@ bool test_game_copy(void){
     return same_piece;
 }
 
+bool test_game_set_piece_orientation(void){
+    game g = game_new_empty();
+    direction d = EAST;
+    game_set_piece_orientation(g,0,0,d);
+
+    if (game_get_piece_orientation(g,0,0) != d){
+        return false;
+    }
+    return true;
+}
+
+
 
 int main(int arg, char* argc[]){
     bool ok = false;
@@ -40,6 +52,9 @@ int main(int arg, char* argc[]){
     }
     else if(strcmp(argc[1],"copy") == 0){
         ok = test_game_copy();
+    }
+    else if(strcmp(argc[1],"set_orientation") == 0){
+        ok = test_game_set_piece_orientation();
     }
 
     if(ok){
