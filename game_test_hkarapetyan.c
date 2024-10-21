@@ -2,16 +2,62 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "game.h"
+#include "game_aux.h"
 
 int test_dummy(){
-    return EXIT_SUCCESS;
+  return EXIT_SUCCESS;
+}
+
+bool test_game_new(){
+  return EXIT_SUCCESS;
+}
+
+bool test_game_delete_null(){
+  game g = NULL;
+  game_delete(g);  
+  return true;  
+}
+
+bool test_game_delete(){
+  cgame g1 = game_default();
+  game g2 = game_copy(g1);
+  game_delete(g2);
+  return true;
+}
+
+void usage(int argc, char *argv[]){
+  fprintf(stderr, "Usage: %s <testname> [<...>]\n", argv[0]);
+  exit(EXIT_FAILURE);
 }
 
 int main(int argc, char *argv[]){
 
-  if (argc != 2 || strcmp("dummy", argv[1]) != 0){
-    printf("test not found !\n");
+  if (argc == 1){
+    usage(argc, argv);
+  }
+
+  bool ok = false;
+  if (strcmp("dummy", argv[1]) == 0){
+    if (argc==2){
+      ok = EXIT_FAILURE;
+    } else {
+      ok = test_dummy();
+    }
+  } else if (strcmp("delete", argv[1]) == 0){
+    ok = test_game_delete();
+  } else if (strcmp("delete_null", argv[1]) == 0){
+    ok = test_game_delete_null();
+  } else {
+    fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
+    exit(EXIT_FAILURE);
+  }
+
+  if (ok){
+    fprintf(stderr, "Test \"%s\" finished: SUCCESS\n", argv[1]);
+    return EXIT_SUCCESS;
+  } else {
+    fprintf(stderr, "Test \"%s\" finished: FAILURE\n", argv[1]);
     return EXIT_FAILURE;
   }
-  return test_dummy();
 }
