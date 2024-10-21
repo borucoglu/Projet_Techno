@@ -6,17 +6,91 @@
 #include "game.h"
 #include "game_aux.h"
 
-
-bool test_dummy(){
+bool test_dummy(void){
     return EXIT_SUCCESS;
 }
 
+bool test_game_new_empty(void){
+    game g = game_new_empty();
+    int size = DEFAULT_SIZE;
+    int shape;
+    int orientation;
+    for(int i = 0;i<size;i++){
+        for(int j = 0;j<size;j++){
+        shape = game_get_piece_orientation(g,i,j);
+        orientation = game_get_piece_orientation(g,i,j);
+                                                            // try to test that g is of default size (but how??)
+        if(shape != 0){
+            printf("shape not empty");
+            return false;
+        }
+        else if(orientation !=0){
+            printf("orientation not north");
+            return false;
+        }
+        }
+    }
+    game_delete(g);
+    
+    return true;
+}
 
-int main(int argc, char *argv[]){
-    if(argc!=2 || strcmp(argv[1], "dummy") !=0 ){
-        return EXIT_FAILURE;
+
+bool test_game_equal(){
+    shape s[] = {0,1,2,3,4,5};
+    direction d[] = {0,1,2,3,4};
+
+    game g1 = game_new(s,d);
+    game g2 = game_copy(g1);
+    bool tester = game_equal(g1,g2,false);
+    if(tester != true){
+        printf("can't detect when true");
+        return false;
+    }
+    
+    game_play_move(g1,0,0,1);
+    tester = game_equal(g1,g2,false);
+    if(tester!=false){
+        printf("can't detect difference on case 0,0");
+        return false;
     }
 
-        return test_dummy();
+    tester = game_equal(g1,g2,true);
+    if(tester == false){
+        printf("issue with ignoring orientation");
+        return false;
+    }
+
+
+
+    return true;
+
+}
+
+int main(int argc, char *argv[]){
+    if(argc!=2 ){
+        return EXIT_FAILURE;
+    }
+    bool ok = false;
+
+    if(strcmp("dummy",argv[1]) == 0){
+        ok = test_dummy();
+    }
+    if(strcmp("game_new_empty",argv[1])==0){
+        ok = test_game_new_empty();
+    }
+    else if(strcmp("game_equal", argv[1]) == 0){
+        ok = test_game_equal();
+    }
+
+    else{
+        fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
+        exit(EXIT_FAILURE);
+    }
+
+    if(ok){
+        fprintf(stderr, "Test \"%s\" finished: SUCCESS\n", argv[1]);
+        return EXIT_SUCCESS;
+    }
 
 }
