@@ -9,6 +9,12 @@ int test_dummy(){
   return EXIT_SUCCESS;
 }
 
+bool test_game_print(){
+  cgame g = game_default();
+  game_print(g);
+  return true;
+}
+
 bool test_game_new(){
   return EXIT_SUCCESS;
 }
@@ -40,7 +46,7 @@ int main(int argc, char *argv[]){
   bool ok = false;
   if (strcmp("dummy", argv[1]) == 0){
     if (argc==2){
-      ok = EXIT_FAILURE;
+      ok = true;
     } else {
       ok = test_dummy();
     }
@@ -48,6 +54,8 @@ int main(int argc, char *argv[]){
     ok = test_game_delete();
   } else if (strcmp("delete_null", argv[1]) == 0){
     ok = test_game_delete_null();
+  } else if (strcmp("print", argv[1]) == 0){
+    ok = test_game_print();
   } else {
     fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
     exit(EXIT_FAILURE);
