@@ -7,7 +7,7 @@
 #include "game_aux.h"
 
 bool test_dummy(void){
-    return EXIT_SUCCESS;
+    return true;
 }
 
 bool test_game_new_empty(void){
@@ -19,7 +19,6 @@ bool test_game_new_empty(void){
         for(int j = 0;j<size;j++){
         shape = game_get_piece_orientation(g,i,j);
         orientation = game_get_piece_orientation(g,i,j);
-                                                            // try to test that g is of default size (but how??)
         if(shape != 0){
             printf("shape not empty");
             return false;
@@ -92,5 +91,6 @@ int main(int argc, char *argv[]){
         fprintf(stderr, "Test \"%s\" finished: SUCCESS\n", argv[1]);
         return EXIT_SUCCESS;
     }
+
 
 }

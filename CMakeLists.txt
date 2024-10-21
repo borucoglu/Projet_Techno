@@ -12,7 +12,8 @@ target_link_libraries(game_text game)
 
 
 add_executable(game_test_borucoglu game_test_borucoglu.c)
-target_link_libraries(game_test_borucoglu game.a)
+target_link_libraries(game_test_borucoglu libgame.a)
+add_test(test_borucoglu_dummy ./game_test_borucoglu dummy)
 add_test(test_borucoglu_test_game_new_empty ./game_test_borucoglu game_new_empty)
 add_test(test_borucoglu_test_game_equal ./game_test_borucoglu game_equal)
 
