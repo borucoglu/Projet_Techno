@@ -2,14 +2,52 @@
 #include <stdio.h>
 #include <stdbool.h>
 #include <string.h>
+#include "game.h"
+#include "game_aux.h"
 
 int test_dummy(void){
     return EXIT_SUCCESS;
 }
 
+bool test_game_copy(void){
+    game initial_game = game_default();
+    game copied_game = game_copy(initial_game);
+
+    bool same_piece = true;
+    for(int i = 0; i < DEFAULT_SIZE; i++){
+        for(int j = 0; j < DEFAULT_SIZE;j++){
+            if (game_get_piece_shape(initial_game,i,j) != game_get_piece_shape(copied_game,i,j) || game_get_piece_orientation(initial_game,i,j) != game_get_piece_orientation(copied_game,i,j)){
+                same_piece = false;
+            }
+        }
+    }
+    game_delete(initial_game);
+    game_delete(copied_game);
+    
+    return same_piece;
+}
+
+
 int main(int arg, char* argc[]){
-    if (arg != 2 || strcmp(argc[1],"dummy") != 0){
+    bool ok = false;
+    if (strcmp(argc[1],"dummy") == 0){
+        if (arg == 2){
+            ok = true;
+        }
+        else{
+            ok = test_dummy();
+        }
+    }
+    else if(strcmp(argc[1],"copy") == 0){
+        ok = test_game_copy();
+    }
+
+    if(ok){
+        fprintf(stderr, "Test \"%s\" finished: SUCCESS\n", argc[1]);
+        return EXIT_SUCCESS;
+    }
+    else{
+        fprintf(stderr, "Test \"%s\" finished: FAILURE\n", argc[1]);
         return EXIT_FAILURE;
     }
-    return test_dummy();
 }
