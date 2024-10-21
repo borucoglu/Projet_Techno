@@ -32,6 +32,14 @@ bool test_game_delete(){
   return true;
 }
 
+bool test_game_won(){
+  game g1 = game_default();
+  game g2 = game_default_solution();
+  bool test1 = game_won(g1);
+  bool test2 = game_won(g2);
+  return !test1 && test2;
+}
+
 void usage(int argc, char *argv[]){
   fprintf(stderr, "Usage: %s <testname> [<...>]\n", argv[0]);
   exit(EXIT_FAILURE);
@@ -56,7 +64,9 @@ int main(int argc, char *argv[]){
     ok = test_game_delete_null();
   } else if (strcmp("print", argv[1]) == 0){
     ok = test_game_print();
-  } else {
+  } else if (strcmp("won", argv[1]) == 0){
+    ok = test_game_won();
+  }  else {
     fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
     exit(EXIT_FAILURE);
   }
