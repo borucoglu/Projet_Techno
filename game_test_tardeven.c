@@ -38,6 +38,8 @@ bool test_game_set_piece_orientation(void){
     return true;
 }
 
+
+
 int main(int arg, char* argc[]){
     bool ok = false;
     if (strcmp(argc[1],"dummy") == 0){
@@ -52,7 +54,7 @@ int main(int arg, char* argc[]){
         ok = test_game_copy();
     }
     else if(strcmp(argc[1],"set_orientation") == 0){
-        ok = test_game_copy();
+        ok = test_game_set_piece_orientation();
     }
 
     if(ok){
