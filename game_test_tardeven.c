@@ -57,6 +57,25 @@ bool test_game_get_piece_orientation(void){
     return true;
 }
 
+bool test_game_reset_orientation(void){
+    game g = game_default();
+    game_set_piece_orientation(g,0,0,WEST);
+    game_set_piece_orientation(g,0,1,SOUTH);
+    game_set_piece_orientation(g,1,1,EAST);
+    game_reset_orientation(g);
+
+    for(int i = 0; i < DEFAULT_SIZE; i++){
+        for(int j = 0; j < DEFAULT_SIZE; j++){
+            if (game_get_piece_orientation(g,i,j) != NORTH){
+                game_delete(g);
+                return false;
+            }
+        }
+    }
+    game_delete(g);
+    return true;
+}
+
 
 int main(int arg, char* argc[]){
     bool ok = false;
@@ -76,6 +95,9 @@ int main(int arg, char* argc[]){
     }
     else if(strcmp(argc[1],"get_orientation") == 0){
         ok = test_game_get_piece_orientation();
+    }
+    else if(strcmp(argc[1],"reset_orientation") == 0){
+        ok = test_game_reset_orientation();
     }
     if(ok){
         fprintf(stderr, "Test \"%s\" finished: SUCCESS\n", argc[1]);
