@@ -1,0 +1,7 @@
+# Ignorer les repertoires build, .vscode, watermark
+/build/
+.vscode/
+watermark
+
+# Ignorer les fichiers *.o
+*.o

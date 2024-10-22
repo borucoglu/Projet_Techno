@@ -25,6 +25,7 @@ add_test(test_hkarapetyan_delete ./game_test_hkarapetyan delete)
 add_test(test_hkarapetyan_delete_null ./game_test_hkarapetyan delete_null)
 add_test(test_hkarapetyan_print ./game_test_hkarapetyan print)
 add_test(test_hkarapetyan_won ./game_test_hkarapetyan won)
+add_test(test_hkarapetyan_set_shape ./game_test_hkarapetyan set_shape)
 
 add_executable(game_test_tardeven game_test_tardeven.c)
 target_link_libraries(game_test_tardeven libgame.a)

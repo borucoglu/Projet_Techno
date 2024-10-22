@@ -40,6 +40,17 @@ bool test_game_won(){
   return !test1 && test2;
 }
 
+bool test_game_set_piece_shape(void){
+    game g = game_new_empty();
+    shape newShape = EMPTY;
+    game_set_piece_shape(g,0,0,newShape);
+
+    if (game_get_piece_shape(g,0,0) != newShape){
+        return false;
+    }
+    return true;
+}
+
 void usage(int argc, char *argv[]){
   fprintf(stderr, "Usage: %s <testname> [<...>]\n", argv[0]);
   exit(EXIT_FAILURE);
@@ -66,7 +77,9 @@ int main(int argc, char *argv[]){
     ok = test_game_print();
   } else if (strcmp("won", argv[1]) == 0){
     ok = test_game_won();
-  }  else {
+  } else if (strcmp("set_shape", argv[1]) == 0){
+    ok = test_game_set_piece_shape();
+  } else {
     fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
     exit(EXIT_FAILURE);
   }
