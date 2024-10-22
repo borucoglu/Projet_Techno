@@ -29,15 +29,33 @@ bool test_game_copy(void){
 
 bool test_game_set_piece_orientation(void){
     game g = game_new_empty();
-    direction d = EAST;
-    game_set_piece_orientation(g,0,0,d);
+    direction d[] = {NORTH, SOUTH, EAST, WEST};
+    for(int i = 0; i < 4; i++){
+        game_set_piece_orientation(g,0,0,d[i]);
 
-    if (game_get_piece_orientation(g,0,0) != d){
-        return false;
+        if (game_get_piece_orientation(g,0,0) != d[i]){
+            game_delete(g);
+            return false;
+        }
     }
+    game_delete(g);
     return true;
 }
 
+bool test_game_get_piece_orientation(void){
+    game g = game_new_empty();
+    direction d[] = {NORTH, SOUTH, EAST, WEST};
+    for(int i = 0; i < 4; i++){
+        game_set_piece_orientation(g,0,0,d[i]);
+
+        if (game_get_piece_orientation(g,0,0) != d[i]){
+            game_delete(g);
+            return false;
+        }
+    }
+    game_delete(g);
+    return true;
+}
 
 
 int main(int arg, char* argc[]){
@@ -56,7 +74,9 @@ int main(int arg, char* argc[]){
     else if(strcmp(argc[1],"set_orientation") == 0){
         ok = test_game_set_piece_orientation();
     }
-
+    else if(strcmp(argc[1],"get_orientation") == 0){
+        ok = test_game_get_piece_orientation();
+    }
     if(ok){
         fprintf(stderr, "Test \"%s\" finished: SUCCESS\n", argc[1]);
         return EXIT_SUCCESS;
