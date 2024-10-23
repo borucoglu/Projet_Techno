@@ -10,13 +10,10 @@ int test_dummy(){
 }
 
 bool test_game_print(){
-  cgame g = game_default();
+  game g = game_default();
   game_print(g);
+  game_delete(g);
   return true;
-}
-
-bool test_game_new(){
-  return EXIT_SUCCESS;
 }
 
 bool test_game_delete_null(){
@@ -32,23 +29,142 @@ bool test_game_delete(){
   return true;
 }
 
-bool test_game_won(){
+bool test_game_won_lose(){
   game g1 = game_default();
   game g2 = game_default_solution();
   bool test1 = game_won(g1);
   bool test2 = game_won(g2);
+  game_delete(g1);
+  game_delete(g2);
   return !test1 && test2;
+}
+
+bool test_game_double_won(){
+  game g1 = game_default_solution();
+  game g2 = game_default_solution();
+  bool test1 = game_won(g1);
+  bool test2 = game_won(g2);
+  game_delete(g1);
+  game_delete(g2);
+  return test1 && test2;
+}
+
+bool test_game_double_lose(){
+  game g1 = game_default();
+  game g2 = game_default();
+  bool test1 = game_won(g1);
+  bool test2 = game_won(g2);
+  game_delete(g1);
+  game_delete(g2);
+  return !test1 && !test2;
 }
 
 bool test_game_set_piece_shape(void){
     game g = game_new_empty();
-    shape newShape = EMPTY;
+    shape newShape = CORNER;
     game_set_piece_shape(g,0,0,newShape);
-
+    bool test = true;
     if (game_get_piece_shape(g,0,0) != newShape){
-        return false;
+        game_delete(g);
+        test = false;
     }
-    return true;
+    game_delete(g);
+    return test;
+}
+
+bool test_game_set_piece_shape_empty(void){
+    game g = game_new_empty();
+    game_set_piece_shape(g,0,0,EMPTY);
+    bool test = true;
+    if (game_get_piece_shape(g,0,0) != EMPTY){
+        game_delete(g);
+        test = false;
+    }
+    game_delete(g);
+    return test;
+}
+
+bool test_game_new_with_valid_parametres(){
+
+  int size = DEFAULT_SIZE*DEFAULT_SIZE;
+  shape shapes[size]; 
+  direction orientations[size];
+
+  for (int i = 0; i < size; i++){
+    shapes[i] = SEGMENT;
+    orientations[i] = EAST; 
+  } 
+
+  game g = game_new(shapes, orientations);
+  for (int i = 0; i < DEFAULT_SIZE; i++){
+    for (int j = 0; j < DEFAULT_SIZE; j++){
+      if (game_get_piece_shape(g, i, j) != shapes[i] || game_get_piece_orientation(g, i, j) != orientations[i]){
+        game_delete(g);
+        return false;
+      } 
+    } 
+  } 
+  game_delete(g);
+  return true;
+}
+
+bool test_game_new_with_both_null_parametres(){
+
+  game g = game_new(NULL, NULL);
+  for (int i = 0; i < DEFAULT_SIZE; i++){
+    for (int j = 0; j < DEFAULT_SIZE; j++){
+      if (game_get_piece_shape(g, i, j) != EMPTY || game_get_piece_orientation(g, i, j) != NORTH){
+        game_delete(g);
+        return false;
+      } 
+    } 
+  } 
+  game_delete(g);
+  return true;
+}
+
+bool test_game_new_with_null_orientation(){
+
+  int size = DEFAULT_SIZE*DEFAULT_SIZE;
+  shape shapes[size]; 
+
+  for (int i = 0; i < size; i++){
+    shapes[i] = CORNER;
+  } 
+
+  game g = game_new(shapes, NULL);
+  for (int i = 0; i < DEFAULT_SIZE; i++){
+    for (int j = 0; j < DEFAULT_SIZE; j++){
+      if (game_get_piece_shape(g, i, j) != shapes[i] || game_get_piece_orientation(g, i, j) != NORTH){
+        game_delete(g);
+        return false;
+      } 
+    } 
+  } 
+  game_delete(g);
+  return true;
+}
+
+bool test_game_new_with_null_shape(){
+
+  int size = DEFAULT_SIZE*DEFAULT_SIZE;
+  direction orientations[size];
+
+  for (int i = 0; i < size; i++){
+    orientations[i] = WEST; 
+  } 
+
+  game g = game_new(NULL, orientations);
+  for (int i = 0; i < DEFAULT_SIZE; i++){
+    for (int j = 0; j < DEFAULT_SIZE; j++){
+      if (game_get_piece_shape(g, i, j) != EMPTY || game_get_piece_orientation(g, i, j) != orientations[i]){
+        game_delete(g);
+        return false;
+      } 
+    } 
+  } 
+  game_delete(g);
+  return true;
 }
 
 void usage(int argc, char *argv[]){
@@ -75,10 +191,24 @@ int main(int argc, char *argv[]){
     ok = test_game_delete_null();
   } else if (strcmp("print", argv[1]) == 0){
     ok = test_game_print();
-  } else if (strcmp("won", argv[1]) == 0){
-    ok = test_game_won();
+  } else if (strcmp("won_lose", argv[1]) == 0){
+    ok = test_game_won_lose();
+  } else if (strcmp("double_won", argv[1]) == 0){
+    ok = test_game_double_won();
+  } else if (strcmp("double_lose", argv[1]) == 0){
+    ok = test_game_double_lose();
   } else if (strcmp("set_shape", argv[1]) == 0){
     ok = test_game_set_piece_shape();
+  } else if (strcmp("set_shape_empty", argv[1]) == 0){
+    ok = test_game_set_piece_shape_empty();
+  } else if (strcmp("new_valid", argv[1]) == 0){
+    ok = test_game_new_with_valid_parametres();
+  } else if (strcmp("new_both_null", argv[1]) == 0){
+    ok = test_game_new_with_both_null_parametres();
+  } else if (strcmp("new_shape_null", argv[1]) == 0){
+    ok = test_game_new_with_null_shape();
+  } else if (strcmp("new_orientation_null", argv[1]) == 0){
+    ok = test_game_new_with_null_orientation();
   } else {
     fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
     exit(EXIT_FAILURE);
