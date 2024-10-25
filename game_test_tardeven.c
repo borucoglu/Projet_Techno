@@ -76,6 +76,41 @@ bool test_game_reset_orientation(void){
     return true;
 }
 
+#include <stdbool.h>
+
+bool test_game_default(void) {
+    game g = game_default();
+
+    shape expected_shapes[5][5] = {
+        {CORNER, ENDPOINT, ENDPOINT, CORNER, ENDPOINT},
+        {TEE, TEE, TEE, TEE, TEE},
+        {ENDPOINT, ENDPOINT, TEE, ENDPOINT, SEGMENT},
+        {ENDPOINT, TEE, TEE, CORNER, SEGMENT},
+        {ENDPOINT, TEE, ENDPOINT, ENDPOINT, ENDPOINT}
+    };
+
+    direction expected_directions[5][5] = {
+        {WEST, NORTH, WEST, NORTH, SOUTH},
+        {SOUTH, WEST, NORTH, EAST, EAST},
+        {EAST, NORTH, WEST, WEST, EAST},
+        {SOUTH, SOUTH, NORTH, WEST, NORTH},
+        {EAST, WEST, SOUTH, EAST, SOUTH}
+    };
+
+    for (int i = 0; i < DEFAULT_SIZE; i++) {
+        for (int j = 0; j < DEFAULT_SIZE; j++) {
+            if (game_get_piece_shape(g, i, j) != expected_shapes[i][j] ||
+                game_get_piece_orientation(g, i, j) != expected_directions[i][j]) {
+                game_delete(g);
+                return false;
+            }
+        }
+    }
+
+    game_delete(g);
+    return true;
+}
+
 
 int main(int arg, char* argc[]){
     bool ok = false;
@@ -98,6 +133,9 @@ int main(int arg, char* argc[]){
     }
     else if(strcmp(argc[1],"reset_orientation") == 0){
         ok = test_game_reset_orientation();
+    }
+    else if(strcmp(argc[1],"game_default") == 0){
+        ok = test_game_default();
     }
     if(ok){
         fprintf(stderr, "Test \"%s\" finished: SUCCESS\n", argc[1]);
