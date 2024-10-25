@@ -167,6 +167,59 @@ bool test_game_new_with_null_shape(){
   return true;
 }
 
+bool test_game_get_adjacent_squares_valid(){
+  game g = game_default();
+  uint i = 2;
+  uint j = 2;
+  uint i_next, j_next;
+  bool testNorth = game_get_ajacent_square(g, i, j, NORTH, &i_next, &j_next);
+  bool testSouth = game_get_ajacent_square(g, i, j, SOUTH, &i_next, &j_next);
+  bool testEast = game_get_ajacent_square(g, i, j, EAST, &i_next, &j_next);
+  bool testWest = game_get_ajacent_square(g, i, j, WEST, &i_next, &j_next);
+  game_delete(g);
+  return testNorth && testSouth && testEast && testWest;
+}
+
+bool test_game_get_adjacent_square_north(){
+  game g = game_default();
+  uint i = 0;
+  uint j = 2;
+  uint i_next, j_next;
+  bool test = game_get_ajacent_square(g, i, j, NORTH, &i_next, &j_next);
+  game_delete(g);
+  return !test;
+}
+
+bool test_game_get_adjacent_square_south(){
+  game g = game_default();
+  uint i = DEFAULT_SIZE-1;
+  uint j = 2;
+  uint i_next, j_next;
+  bool test = game_get_ajacent_square(g, i, j, SOUTH, &i_next, &j_next);
+  game_delete(g);
+  return !test;
+}
+
+bool test_game_get_adjacent_square_east(){
+  game g = game_default();
+  uint i = 2;
+  uint j = DEFAULT_SIZE-1;
+  uint i_next, j_next;
+  bool test = game_get_ajacent_square(g, i, j, EAST, &i_next, &j_next);
+  game_delete(g);
+  return !test;
+}
+
+bool test_game_get_adjacent_square_west(){
+  game g = game_default();
+  uint i = 2;
+  uint j = 0;
+  uint i_next, j_next;
+  bool test = game_get_ajacent_square(g, i, j, WEST, &i_next, &j_next);
+  game_delete(g);
+  return !test;
+}
+
 void usage(int argc, char *argv[]){
   fprintf(stderr, "Usage: %s <testname> [<...>]\n", argv[0]);
   exit(EXIT_FAILURE);
@@ -209,6 +262,16 @@ int main(int argc, char *argv[]){
     ok = test_game_new_with_null_shape();
   } else if (strcmp("new_orientation_null", argv[1]) == 0){
     ok = test_game_new_with_null_orientation();
+  } else if (strcmp("get_adjacent_squares_valid", argv[1]) == 0){
+    ok = test_game_get_adjacent_square_north();
+  } else if (strcmp("get_adjacent_square_north", argv[1]) == 0){
+    ok = test_game_get_adjacent_square_south();
+  } else if (strcmp("get_adjacent_square_south", argv[1]) == 0){
+    ok = test_game_get_adjacent_square_east();
+  } else if (strcmp("get_adjacent_square_east", argv[1]) == 0){
+    ok = test_game_get_adjacent_square_west();
+  } else if (strcmp("get_adjacent_square_west", argv[1]) == 0){
+    ok = test_game_get_adjacent_squares_valid();
   } else {
     fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
     exit(EXIT_FAILURE);

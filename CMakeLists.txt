@@ -33,6 +33,11 @@ add_test(test_hkarapetyan_new_valid ./game_test_hkarapetyan new_valid)
 add_test(test_hkarapetyan_new_both_null ./game_test_hkarapetyan new_both_null)
 add_test(test_hkarapetyan_new_shape_null ./game_test_hkarapetyan new_shape_null)
 add_test(test_hkarapetyan_new_orientation_null ./game_test_hkarapetyan new_orientation_null)
+add_test(test_hkarapetyan_get_adjacent_squares_valid ./game_test_hkarapetyan get_adjacent_squares_valid)
+add_test(test_hkarapetyan_get_adjacent_square_north ./game_test_hkarapetyan get_adjacent_square_north)
+add_test(test_hkarapetyan_get_adjacent_square_south ./game_test_hkarapetyan get_adjacent_square_south)
+add_test(test_hkarapetyan_get_adjacent_square_east ./game_test_hkarapetyan get_adjacent_square_east)
+add_test(test_hkarapetyan_get_adjacent_square_west ./game_test_hkarapetyan get_adjacent_square_west)
 
 
 add_executable(game_test_tardeven game_test_tardeven.c)
