@@ -72,6 +72,7 @@ bool test_game_equal(){
 
 bool test_game_get_piece_shape(){
     game g = game_new_empty();
+    
     for(int i = 0; i<DEFAULT_SIZE;i++){
         for(int j =0; j<DEFAULT_SIZE;j++){
             if (game_get_piece_shape(g,i,j) != EMPTY){
@@ -87,6 +88,44 @@ bool test_game_get_piece_shape(){
     }
     return true;
    
+}
+
+bool test_game_play_move(){                    
+    int size = DEFAULT_SIZE * DEFAULT_SIZE;
+    shape sizes[size];
+    direction directions[size];
+    for(int i =0;i<size;i++){
+        sizes[i] = rand()%NB_SHAPES;
+        directions[i] = rand()%NB_DIRS;
+    }
+
+    game g = game_new(sizes,directions);
+
+    int num = 0;
+    direction prev = 0;
+
+    for(int i=0; i<DEFAULT_SIZE; i++){
+        for(int j =0;j<DEFAULT_SIZE;j++){
+            num = rand()%4;
+            prev = game_get_piece_orientation(g,i,j); 
+
+            game_play_move(g,i,j,num);
+            direction n = num;
+            if(game_get_piece_orientation(g,i,j)!= (prev + n)%4){
+                
+                return false;
+            }
+
+            num = -1*num;
+            game_play_move(g,i,j,num);
+            
+            if(game_get_piece_orientation(g,i,j)!= prev) {
+                return false;
+            }
+        }
+
+    }
+    return true;
 }
 
 
@@ -108,6 +147,9 @@ int main(int argc, char *argv[]){
     }
     else if(strcmp("game_get_piece_shape",argv[1]) == 0){
         ok = test_game_get_piece_shape();
+    }
+    else if(strcmp("game_play_move", argv[1])==0){
+        ok = test_game_play_move();
     }
 
     else{
