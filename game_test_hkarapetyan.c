@@ -220,6 +220,12 @@ bool test_game_get_adjacent_square_west(){
   return !test;
 }
 
+bool test_game_is_connected(){
+  game g = game_default_solution();
+  bool test = game_is_connected(g);
+  return test;
+} 
+
 void usage(int argc, char *argv[]){
   fprintf(stderr, "Usage: %s <testname> [<...>]\n", argv[0]);
   exit(EXIT_FAILURE);
@@ -272,6 +278,8 @@ int main(int argc, char *argv[]){
     ok = test_game_get_adjacent_square_west();
   } else if (strcmp("get_adjacent_square_west", argv[1]) == 0){
     ok = test_game_get_adjacent_squares_valid();
+  } else if (strcmp("is_connected", argv[1]) == 0){
+    ok = test_game_is_connected();
   } else {
     fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
     exit(EXIT_FAILURE);
