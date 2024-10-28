@@ -17,6 +17,7 @@ add_test(test_borucoglu_test_game_new_empty ./game_test_borucoglu game_new_empty
 add_test(test_borucoglu_test_game_equal ./game_test_borucoglu game_equal)
 add_test(test_borucoglu_test_game_get_piece_shape ./game_test_borucoglu game_get_piece_shape)
 add_test(test_borucoglu_test_game_play_move ./game_test_borucoglu game_play_move)
+add_test(test_borucoglu_test_game_shuffle_orientation ./game_test_borucoglu game_shuffle_orientation)
 
 
 add_executable(game_test_hkarapetyan game_test_hkarapetyan.c)
