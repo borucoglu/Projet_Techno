@@ -40,32 +40,60 @@ bool test_game_new_empty(void){
 
 
 bool test_game_equal(){
-    shape s[] = {0,1,2,3,4,5};
-    direction d[] = {0,1,2,3,4};
+    shape s[DEFAULT_SIZE * DEFAULT_SIZE] ;
+    direction d[DEFAULT_SIZE * DEFAULT_SIZE];
+
+    for(int i = 0; i<DEFAULT_SIZE * DEFAULT_SIZE;i++){
+        s[i] = rand()%NB_SHAPES;
+        d[i] = rand()%NB_DIRS;
+    }
 
     game g1 = game_new(s,d);
     game g2 = game_copy(g1);
-    bool tester = game_equal(g1,g2,false);
+    bool tester = game_equal(g1,g2,false); //two equal games
     if(tester != true){
         printf("can't detect when true");
         return false;
     }
     
     game_play_move(g1,0,0,1);
-    tester = game_equal(g1,g2,false);
+    tester = game_equal(g1,g2,false); // two equal games except the orientation of 0,0
     if(tester!=false){
         printf("can't detect difference on case 0,0");
         return false;
     }
 
-    tester = game_equal(g1,g2,true);
-    if(tester == false){
+    tester = game_equal(g1,g2,true); //same two games but ignoring orientation so should be true;
+    if(tester != true){
         printf("issue with ignoring orientation");
         return false;
     }
 
+    shape s2[DEFAULT_SIZE * DEFAULT_SIZE];
+    direction d2[DEFAULT_SIZE * DEFAULT_SIZE];
+ 
+    for(int i =0;i<DEFAULT_SIZE * DEFAULT_SIZE;i++){
+        s[i] = rand()%(NB_SHAPES-1);
+        d[i] = rand()%(NB_DIRS-1);
+        s2[i] = NB_SHAPES-1;
+        d2[i] = NB_DIRS -1;
+    }
+    //testing the case where 2 games are completely different s and d exclude the last element of shape and direction respectively, 
+    //s2 and d2 include only that one excluded element
 
+    g1 = game_new(s,d);
+    g2 = game_new(s2,d2);
+    if((game_equal(g1,g2,true)!=false) || (game_equal(g1,g2,false)!=false)){
+        return false;
+    }
 
+    g2 = game_new(s2,d); //to make sure it's not just checking the direction when ignore direction is false
+    if(game_equal(g1,g2,false)!= false){
+        return false;
+    }
+
+    game_delete(g1);
+    game_delete(g2);
     return true;
 
 }
