@@ -96,6 +96,7 @@ bool test_game_new_with_valid_parametres(){
   } 
 
   game g = game_new(shapes, orientations);
+  if (!g) return false;
   for (int i = 0; i < DEFAULT_SIZE; i++){
     for (int j = 0; j < DEFAULT_SIZE; j++){
       if (game_get_piece_shape(g, i, j) != shapes[i] || game_get_piece_orientation(g, i, j) != orientations[i]){
@@ -111,6 +112,7 @@ bool test_game_new_with_valid_parametres(){
 bool test_game_new_with_both_null_parametres(){
 
   game g = game_new(NULL, NULL);
+  if (!g) return false;
   for (int i = 0; i < DEFAULT_SIZE; i++){
     for (int j = 0; j < DEFAULT_SIZE; j++){
       if (game_get_piece_shape(g, i, j) != EMPTY || game_get_piece_orientation(g, i, j) != NORTH){
@@ -133,6 +135,7 @@ bool test_game_new_with_null_orientation(){
   } 
 
   game g = game_new(shapes, NULL);
+  if (!g) return false;
   for (int i = 0; i < DEFAULT_SIZE; i++){
     for (int j = 0; j < DEFAULT_SIZE; j++){
       if (game_get_piece_shape(g, i, j) != shapes[i] || game_get_piece_orientation(g, i, j) != NORTH){
@@ -155,6 +158,7 @@ bool test_game_new_with_null_shape(){
   } 
 
   game g = game_new(NULL, orientations);
+  if (!g) return false;
   for (int i = 0; i < DEFAULT_SIZE; i++){
     for (int j = 0; j < DEFAULT_SIZE; j++){
       if (game_get_piece_shape(g, i, j) != EMPTY || game_get_piece_orientation(g, i, j) != orientations[i]){
