@@ -216,6 +216,22 @@ bool test_game_shuffle_orientation(){
 
 }
 
+bool test_game_default_solution(){
+    game def = game_default();
+    game sol = game_default_solution();
+    if(sol == NULL){
+        return false;
+    }
+    if(!game_equal(def,sol,true)){  //the default game and its solution should be equal when orientation is ignored
+        return false;                  
+    }
+    if(!game_won(sol)){   // the default solution is a solution
+        return false;
+    }
+
+    return true;
+}
+
 
 
 int main(int argc, char *argv[]){
@@ -241,6 +257,9 @@ int main(int argc, char *argv[]){
     }
     else if(strcmp("game_shuffle_orientation",argv[1]) == 0){
         ok = test_game_shuffle_orientation();
+    }
+    else if(strcmp("game_default_solution",argv[1])==0){
+        ok = test_game_default_solution();
     }
 
     else{
