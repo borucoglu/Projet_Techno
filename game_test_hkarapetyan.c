@@ -254,7 +254,7 @@ bool test_game_is_connected_all_empty(){
 } 
 
 void usage(int argc, char *argv[]){
-  fprintf(stderr, "Usage: %s <testname> [<...>]\n", argv[0]);
+  fprintf(stderr, "Usage : %s <testname> [<...>]\n", argv[0]);
   exit(EXIT_FAILURE);
 }
 
