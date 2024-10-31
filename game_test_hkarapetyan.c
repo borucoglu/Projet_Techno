@@ -224,10 +224,33 @@ bool test_game_get_adjacent_square_west(){
   return !test;
 }
 
-bool test_game_is_connected(){
+bool test_game_is_connected_default(){
+  game g = game_default();
+  bool test = game_is_connected(g);
+  game_delete(g);
+  return test;
+} 
+
+bool test_game_is_connected_solution(){
   game g = game_default_solution();
   bool test = game_is_connected(g);
+  game_delete(g);
   return test;
+} 
+
+bool test_game_is_connected_one_empty(){
+  game g = game_default_solution();
+  game_set_piece_shape(g, 2, 2, EMPTY);
+  bool test = game_is_connected(g);
+  game_delete(g);
+  return !test;
+} 
+
+bool test_game_is_connected_all_empty(){
+  game g = game_new_empty();
+  bool test = game_is_connected(g);
+  game_delete(g);
+  return !test;
 } 
 
 void usage(int argc, char *argv[]){
@@ -282,7 +305,13 @@ int main(int argc, char *argv[]){
     ok = test_game_get_adjacent_square_west();
   } else if (strcmp("get_adjacent_square_west", argv[1]) == 0){
     ok = test_game_get_adjacent_squares_valid();
-  } else if (strcmp("is_connected", argv[1]) == 0){
+  } else if (strcmp("is_connected_default", argv[1]) == 0){
+    ok = test_game_is_connected();
+  } else if (strcmp("is_connected_solution", argv[1]) == 0){
+    ok = test_game_is_connected();
+  } else if (strcmp("is_connected_one_empty", argv[1]) == 0){
+    ok = test_game_is_connected();
+  } else if (strcmp("is_connected_all_empty", argv[1]) == 0){
     ok = test_game_is_connected();
   } else {
     fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
