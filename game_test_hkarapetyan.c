@@ -306,13 +306,13 @@ int main(int argc, char *argv[]){
   } else if (strcmp("get_adjacent_square_west", argv[1]) == 0){
     ok = test_game_get_adjacent_squares_valid();
   } else if (strcmp("is_connected_default", argv[1]) == 0){
-    ok = test_game_is_connected();
+    ok = test_game_is_connected_default();
   } else if (strcmp("is_connected_solution", argv[1]) == 0){
-    ok = test_game_is_connected();
+    ok = test_game_is_connected_solution();
   } else if (strcmp("is_connected_one_empty", argv[1]) == 0){
-    ok = test_game_is_connected();
+    ok = test_game_is_connected_one_empty();
   } else if (strcmp("is_connected_all_empty", argv[1]) == 0){
-    ok = test_game_is_connected();
+    ok = test_game_is_connected_all_empty();
   } else {
     fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
     exit(EXIT_FAILURE);
