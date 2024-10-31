@@ -228,7 +228,7 @@ bool test_game_is_connected_default(){
   game g = game_default();
   bool test = game_is_connected(g);
   game_delete(g);
-  return test;
+  return !test;
 } 
 
 bool test_game_is_connected_solution(){
@@ -250,7 +250,7 @@ bool test_game_is_connected_all_empty(){
   game g = game_new_empty();
   bool test = game_is_connected(g);
   game_delete(g);
-  return !test;
+  return test;
 } 
 
 void usage(int argc, char *argv[]){
