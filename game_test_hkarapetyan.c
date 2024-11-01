@@ -96,6 +96,7 @@ bool test_game_new_with_valid_parametres(){
   } 
 
   game g = game_new(shapes, orientations);
+  if (!g) return false;
   for (int i = 0; i < DEFAULT_SIZE; i++){
     for (int j = 0; j < DEFAULT_SIZE; j++){
       if (game_get_piece_shape(g, i, j) != shapes[i] || game_get_piece_orientation(g, i, j) != orientations[i]){
@@ -111,6 +112,7 @@ bool test_game_new_with_valid_parametres(){
 bool test_game_new_with_both_null_parametres(){
 
   game g = game_new(NULL, NULL);
+  if (!g) return false;
   for (int i = 0; i < DEFAULT_SIZE; i++){
     for (int j = 0; j < DEFAULT_SIZE; j++){
       if (game_get_piece_shape(g, i, j) != EMPTY || game_get_piece_orientation(g, i, j) != NORTH){
@@ -133,6 +135,7 @@ bool test_game_new_with_null_orientation(){
   } 
 
   game g = game_new(shapes, NULL);
+  if (!g) return false;
   for (int i = 0; i < DEFAULT_SIZE; i++){
     for (int j = 0; j < DEFAULT_SIZE; j++){
       if (game_get_piece_shape(g, i, j) != shapes[i] || game_get_piece_orientation(g, i, j) != NORTH){
@@ -155,6 +158,7 @@ bool test_game_new_with_null_shape(){
   } 
 
   game g = game_new(NULL, orientations);
+  if (!g) return false;
   for (int i = 0; i < DEFAULT_SIZE; i++){
     for (int j = 0; j < DEFAULT_SIZE; j++){
       if (game_get_piece_shape(g, i, j) != EMPTY || game_get_piece_orientation(g, i, j) != orientations[i]){
@@ -220,8 +224,37 @@ bool test_game_get_adjacent_square_west(){
   return !test;
 }
 
+bool test_game_is_connected_default(){
+  game g = game_default();
+  bool test = game_is_connected(g);
+  game_delete(g);
+  return !test;
+} 
+
+bool test_game_is_connected_solution(){
+  game g = game_default_solution();
+  bool test = game_is_connected(g);
+  game_delete(g);
+  return test;
+} 
+
+bool test_game_is_connected_one_empty(){
+  game g = game_default_solution();
+  game_set_piece_shape(g, 2, 2, EMPTY);
+  bool test = game_is_connected(g);
+  game_delete(g);
+  return !test;
+} 
+
+bool test_game_is_connected_all_empty(){
+  game g = game_new_empty();
+  bool test = game_is_connected(g);
+  game_delete(g);
+  return test;
+} 
+
 void usage(int argc, char *argv[]){
-  fprintf(stderr, "Usage: %s <testname> [<...>]\n", argv[0]);
+  fprintf(stderr, "Usage : %s <testname> [<...>]\n", argv[0]);
   exit(EXIT_FAILURE);
 }
 
@@ -272,6 +305,14 @@ int main(int argc, char *argv[]){
     ok = test_game_get_adjacent_square_west();
   } else if (strcmp("get_adjacent_square_west", argv[1]) == 0){
     ok = test_game_get_adjacent_squares_valid();
+  } else if (strcmp("is_connected_default", argv[1]) == 0){
+    ok = test_game_is_connected_default();
+  } else if (strcmp("is_connected_solution", argv[1]) == 0){
+    ok = test_game_is_connected_solution();
+  } else if (strcmp("is_connected_one_empty", argv[1]) == 0){
+    ok = test_game_is_connected_one_empty();
+  } else if (strcmp("is_connected_all_empty", argv[1]) == 0){
+    ok = test_game_is_connected_all_empty();
   } else {
     fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
     exit(EXIT_FAILURE);

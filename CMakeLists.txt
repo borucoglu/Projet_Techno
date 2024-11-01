@@ -2,7 +2,6 @@ cmake_minimum_required(VERSION 3.3)
 project(net-d11)
 include(CTest)
 enable_testing()
-
 link_directories(${CMAKE_SOURCE_DIR})
 set(CMAKE_C_FLAGS "-std=c99 -g -Wall")
 
@@ -16,6 +15,10 @@ target_link_libraries(game_test_borucoglu libgame.a)
 add_test(test_borucoglu_dummy ./game_test_borucoglu dummy)
 add_test(test_borucoglu_test_game_new_empty ./game_test_borucoglu game_new_empty)
 add_test(test_borucoglu_test_game_equal ./game_test_borucoglu game_equal)
+add_test(test_borucoglu_test_game_get_piece_shape ./game_test_borucoglu game_get_piece_shape)
+add_test(test_borucoglu_test_game_play_move ./game_test_borucoglu game_play_move)
+add_test(test_borucoglu_test_game_shuffle_orientation ./game_test_borucoglu game_shuffle_orientation)
+add_test(test_borucoglu_test_game_default_solution ./game_test_borucoglu game_default_solution)
 
 
 add_executable(game_test_hkarapetyan game_test_hkarapetyan.c)
@@ -38,6 +41,10 @@ add_test(test_hkarapetyan_get_adjacent_square_north ./game_test_hkarapetyan get_
 add_test(test_hkarapetyan_get_adjacent_square_south ./game_test_hkarapetyan get_adjacent_square_south)
 add_test(test_hkarapetyan_get_adjacent_square_east ./game_test_hkarapetyan get_adjacent_square_east)
 add_test(test_hkarapetyan_get_adjacent_square_west ./game_test_hkarapetyan get_adjacent_square_west)
+add_test(test_hkarapetyan_is_connected_default ./game_test_hkarapetyan is_connected_default)
+add_test(test_hkarapetyan_is_connected_solution ./game_test_hkarapetyan is_connected_solution)
+add_test(test_hkarapetyan_is_connected_one_empty ./game_test_hkarapetyan is_connected_one_empty)
+add_test(test_hkarapetyan_is_connected_all_empty ./game_test_hkarapetyan is_connected_all_empty)
 
 
 add_executable(game_test_tardeven game_test_tardeven.c)
