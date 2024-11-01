@@ -232,6 +232,33 @@ bool test_game_default_solution(){
     return true;
 }
 
+bool test_game_is_well_paired(){
+    shape s[DEFAULT_SIZE * DEFAULT_SIZE];
+    direction d[DEFAULT_SIZE * DEFAULT_SIZE];
+    for(int i =0; i<DEFAULT_SIZE * DEFAULT_SIZE;i++){
+        s[i] = rand()%NB_SHAPES;
+        d[i] = 0;
+    }
+    game g = game_new(s,d);
+    bool tester = true;
+    for(int i = 0;i<DEFAULT_SIZE;i++){
+        for(int j = 0;j<DEFAULT_SIZE;j++){
+            tester = tester & ((game_check_edge(g,i,j,0) !=1) || (game_check_edge(g,i,j,1)!=1) || (game_check_edge(g,i,j,2)!=1) || (game_check_edge(g,i,j,3)!=1));
+        }
+    }  //manually checking if a random game is well paired to compare with game_is_well_paired()
+    
+    if(game_is_well_paired(g) != tester){
+        game_delete(g);
+        return false;
+    }
+    g = game_new_empty();
+    if(!game_is_well_paired(g)){
+        return false;
+    }
+    game_delete(g);
+    return true;
+}
+
 
 
 int main(int argc, char *argv[]){
@@ -260,6 +287,9 @@ int main(int argc, char *argv[]){
     }
     else if(strcmp("game_default_solution",argv[1])==0){
         ok = test_game_default_solution();
+    }
+    else if(strcmp("game_is_well_paired",argv[1]) == 0){
+        ok = test_game_is_well_paired();
     }
 
     else{
