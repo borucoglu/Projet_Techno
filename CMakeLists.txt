@@ -61,3 +61,8 @@ add_test(test_tardeven_has_half_edge_Cborder ./game_test_tardeven has_half_edge_
 add_test(test_tardeven_has_half_edge_Eborder ./game_test_tardeven has_half_edge_Eborder)
 add_test(test_tardeven_has_half_edge_Tborder ./game_test_tardeven has_half_edge_Tborder)
 add_test(test_tardeven_has_half_edge_EMborder ./game_test_tardeven has_half_edge_EMborder)
+add_test(test_tardeven_check_edge_south ./game_test_tardeven check_edge_south)
+add_test(test_tardeven_check_edge_north ./game_test_tardeven check_edge_north)
+add_test(test_tardeven_check_edge_east ./game_test_tardeven check_edge_east)
+add_test(test_tardeven_check_edge_west ./game_test_tardeven check_edge_west)
+add_test(test_tardeven_check_edge_border ./game_test_tardeven check_edge_border)
