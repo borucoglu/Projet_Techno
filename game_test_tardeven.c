@@ -62,6 +62,7 @@ bool test_game_reset_orientation(void){
     game_set_piece_orientation(g,0,0,WEST);
     game_set_piece_orientation(g,0,1,SOUTH);
     game_set_piece_orientation(g,1,1,EAST);
+    game_set_piece_orientation(g,1,2,NORTH);
     game_reset_orientation(g);
 
     for(int i = 0; i < DEFAULT_SIZE; i++){
