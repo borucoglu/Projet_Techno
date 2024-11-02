@@ -82,6 +82,11 @@ bool test_game_reset_orientation(void){
 bool test_game_default(void) {
     game g = game_default();
 
+    if (g == NULL){
+        game_delete(g);
+        return false;
+    }
+
     shape expected_shapes[5][5] = {
         {CORNER, ENDPOINT, ENDPOINT, CORNER, ENDPOINT},
         {TEE, TEE, TEE, TEE, TEE},
