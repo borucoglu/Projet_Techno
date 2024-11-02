@@ -138,7 +138,7 @@ bool test_game_new_with_null_orientation(){
   if (!g) return false;
   for (int i = 0; i < DEFAULT_SIZE; i++){
     for (int j = 0; j < DEFAULT_SIZE; j++){
-      if (game_get_piece_shape(g, i, j) != shapes[i] || game_get_piece_orientation(g, i, j) != NORTH){
+      if (game_get_piece_shape(g,i,j) != shapes[i] || game_get_piece_orientation(g,i,j) != NORTH){
         game_delete(g);
         return false;
       } 
