@@ -119,7 +119,7 @@ bool test_game_get_piece_shape(){
             if (game_get_piece_shape(g,i,j) != EMPTY){
                 return false;
             }
-            int rand_shape = rand()%5;
+            shape rand_shape = rand()%NB_SHAPES;
             game_set_piece_shape(g,i,j,rand_shape);
             if(game_get_piece_shape(g,i,j)!= rand_shape){
                 game_delete(g);
