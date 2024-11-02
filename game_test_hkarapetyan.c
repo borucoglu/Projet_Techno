@@ -177,9 +177,21 @@ bool test_game_get_adjacent_squares_valid(){
   uint j = 2;
   uint i_next, j_next;
   bool testNorth = game_get_ajacent_square(g, i, j, NORTH, &i_next, &j_next);
+  if (i_next != 1 && j_next != 2){
+    return false;
+  }
   bool testSouth = game_get_ajacent_square(g, i, j, SOUTH, &i_next, &j_next);
+  if (i_next != 3 && j_next != 2){
+    return false;
+  }
   bool testEast = game_get_ajacent_square(g, i, j, EAST, &i_next, &j_next);
+  if (i_next != 2 && j_next != 3){
+    return false;
+  }
   bool testWest = game_get_ajacent_square(g, i, j, WEST, &i_next, &j_next);
+  if (i_next != 2 && j_next != 1){
+    return false;
+  }
   game_delete(g);
   return testNorth && testSouth && testEast && testWest;
 }
