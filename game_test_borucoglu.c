@@ -149,12 +149,12 @@ bool test_game_play_move(){
 
     for(int i=0; i<DEFAULT_SIZE; i++){
         for(int j =0;j<DEFAULT_SIZE;j++){
-            num = rand()%4;
+            num = rand()%NB_DIRS;
             prev = game_get_piece_orientation(g,i,j); 
 
             game_play_move(g,i,j,num);
             direction n = num;
-            if(game_get_piece_orientation(g,i,j)!= (prev + n)%4){ //checking that the move played is the one we asked for
+            if(game_get_piece_orientation(g,i,j)!= (prev + n)%NB_DIRS){ //checking that the move played is the one we asked for
                 
                 return false;
             }
