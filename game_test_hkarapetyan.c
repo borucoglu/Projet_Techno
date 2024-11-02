@@ -51,12 +51,12 @@ bool test_game_double_won(){
 
 bool test_game_double_lose(){
   game g1 = game_default();
-  game g2 = game_default();
+  game g2 = game_new_empty();
   bool test1 = game_won(g1);
   bool test2 = game_won(g2);
   game_delete(g1);
   game_delete(g2);
-  return !test1 && !test2;
+  return !test1 && test2;
 }
 
 bool test_game_set_piece_shape(void){
