@@ -241,6 +241,7 @@ bool test_game_is_connected_solution(){
 bool test_game_is_connected_one_empty(){
   game g = game_default_solution();
   game_set_piece_shape(g, 2, 2, EMPTY);
+  game_set_piece_shape(g, 2, 3, EMPTY);
   bool test = game_is_connected(g);
   game_delete(g);
   return !test;
