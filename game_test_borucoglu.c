@@ -237,7 +237,7 @@ bool test_game_is_well_paired(){
     direction d[DEFAULT_SIZE * DEFAULT_SIZE];
     for(int i =0; i<DEFAULT_SIZE * DEFAULT_SIZE;i++){
         s[i] = rand()%NB_SHAPES;
-        d[i] = 0;
+        d[i] = rand()%NB_DIRS;
     }
     game g = game_new(s,d);
     bool tester = true;
@@ -252,6 +252,10 @@ bool test_game_is_well_paired(){
         return false;
     }
     g = game_new_empty();
+    if(!game_is_well_paired(g)){
+        return false;
+    }
+    g = game_default_solution();
     if(!game_is_well_paired(g)){
         return false;
     }
