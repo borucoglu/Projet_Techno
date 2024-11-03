@@ -43,6 +43,7 @@ add_test(test_hkarapetyan_get_adjacent_square_south ./game_test_hkarapetyan get_
 add_test(test_hkarapetyan_get_adjacent_square_east ./game_test_hkarapetyan get_adjacent_square_east)
 add_test(test_hkarapetyan_get_adjacent_square_west ./game_test_hkarapetyan get_adjacent_square_west)
 add_test(test_hkarapetyan_is_connected ./game_test_hkarapetyan is_connected)
+add_test(test_hkarapetyan_is_connected_new ./game_test_hkarapetyan is_connected_new)
 
 
 add_executable(game_test_tardeven game_test_tardeven.c)
