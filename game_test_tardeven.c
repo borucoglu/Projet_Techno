@@ -103,6 +103,9 @@ bool test_game_default(void) {
         {EAST, WEST, SOUTH, EAST, SOUTH}
     };
 
+
+    
+
     for (int i = 0; i < DEFAULT_SIZE; i++) {
         for (int j = 0; j < DEFAULT_SIZE; j++) {
             if (game_get_piece_shape(g, i, j) != expected_shapes[i][j] ||
@@ -878,6 +881,33 @@ bool test_game_check_edge_border(void){
     return true;
 }
 
+bool test_conected(void){
+    game g = game_new_empty();
+    if (game_is_connected(g) != true){
+        game_delete(g);
+        return false;
+    }
+    game_delete(g);
+    game g2 = game_new_empty();
+    game_set_piece_shape(g2,0,0,ENDPOINT);
+    game_set_piece_orientation(g2,0,0,EAST);
+    game_set_piece_shape(g2,0,1,ENDPOINT);
+    game_set_piece_orientation(g2,0,1,WEST);
+   
+    game_set_piece_shape(g2,0,3,ENDPOINT);
+    game_set_piece_orientation(g2,0,3,EAST);
+    game_set_piece_shape(g2,0,4,ENDPOINT);
+    game_set_piece_orientation(g2,0,4,WEST);
+
+    if (game_is_connected(g2) != false){
+        game_delete(g2);
+        return false;
+    }
+    game_delete(g2);
+    return true;
+}
+
+
 int main(int arg, char* argc[]){
     bool ok = false;
     if (strcmp(argc[1],"dummy") == 0){
@@ -935,6 +965,9 @@ int main(int arg, char* argc[]){
     }
     else if(strcmp(argc[1],"check_edge_border") == 0){
         ok = test_game_check_edge_border();
+    }
+    else if(strcmp(argc[1],"connected") == 0){
+        ok = test_conected();
     }
     if(ok){
         fprintf(stderr, "Test \"%s\" finished: SUCCESS\n", argc[1]);
