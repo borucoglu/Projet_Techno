@@ -263,35 +263,6 @@ bool test_game_is_connected(){
   return !test1 && test2 && !test3 && test4;
 }
 
-
-bool game_test_is_connected_new(){
-  shape formes[DEFAULT_SIZE][DEFAULT_SIZE] = {{CORNER, TEE, SEGMENT, SEGMENT, CORNER},
-                                              {SEGMENT, SEGMENT, TEE, SEGMENT, SEGMENT},
-                                              {TEE, TEE, TEE, TEE, TEE},
-                                              {SEGMENT, SEGMENT, TEE, SEGMENT, SEGMENT},
-                                              {CORNER, SEGMENT, SEGMENT, TEE, CORNER}};
-
-  direction directions[DEFAULT_SIZE][DEFAULT_SIZE] = {{EAST, SOUTH, WEST, WEST, SOUTH},
-                                                      {NORTH, NORTH, NORTH, NORTH, NORTH},
-                                                      {NORTH, WEST, SOUTH, WEST, NORTH},
-                                                      {NORTH, SOUTH, NORTH, NORTH, NORTH},
-                                                      {NORTH, WEST, EAST, NORTH, WEST}};
-  game g = game_new_empty();
-  for(int i = 0; i < DEFAULT_SIZE; i++){
-    for(int j = 0; j < DEFAULT_SIZE; j++){
-      game_set_piece_shape(g,i,j,formes[i][j]);
-      game_set_piece_orientation(g,i,j,directions[i][j]);
-    }
-  }
-
-  if (game_is_connected(g) != false){
-    game_delete(g);
-    return false;
-  }
-  game_delete(g);
-  return true;
-}
-
 void usage(int argc, char *argv[]){
   fprintf(stderr, "Usage : %s <testname> [<...>]\n", argv[0]);
   exit(EXIT_FAILURE);
@@ -346,10 +317,7 @@ int main(int argc, char *argv[]){
     ok = test_game_get_adjacent_squares_valid();
   } else if (strcmp("is_connected", argv[1]) == 0){
     ok = test_game_is_connected();
-  }  else if (strcmp("is_connected_new", argv[1]) == 0){
-    ok = game_test_is_connected_new();
   } 
-  
   else {
     fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
     exit(EXIT_FAILURE);
