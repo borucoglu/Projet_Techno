@@ -43,8 +43,7 @@ add_test(test_hkarapetyan_get_adjacent_square_south ./game_test_hkarapetyan get_
 add_test(test_hkarapetyan_get_adjacent_square_east ./game_test_hkarapetyan get_adjacent_square_east)
 add_test(test_hkarapetyan_get_adjacent_square_west ./game_test_hkarapetyan get_adjacent_square_west)
 add_test(test_hkarapetyan_is_connected ./game_test_hkarapetyan is_connected)
-
-
+add_test(test_hkarapetyan_connected ./game_test_hkarapetyan connected)
 
 add_executable(game_test_tardeven game_test_tardeven.c)
 target_link_libraries(game_test_tardeven libgame.a)
@@ -65,4 +64,3 @@ add_test(test_tardeven_check_edge_north ./game_test_tardeven check_edge_north)
 add_test(test_tardeven_check_edge_east ./game_test_tardeven check_edge_east)
 add_test(test_tardeven_check_edge_west ./game_test_tardeven check_edge_west)
 add_test(test_tardeven_check_edge_border ./game_test_tardeven check_edge_border)
-add_test(test_tardeven_connected ./game_test_tardeven connected)

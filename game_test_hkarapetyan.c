@@ -236,6 +236,33 @@ bool test_game_get_adjacent_square_west(){
   return !test;
 }
 
+bool test_conected(void){
+    game g = game_new_empty();
+    if (game_is_connected(g) != true){
+        game_delete(g);
+        return false;
+    }
+    game_delete(g);
+    game g2 = game_new_empty();
+    game_set_piece_shape(g2,0,0,ENDPOINT);
+    game_set_piece_orientation(g2,0,0,EAST);
+    game_set_piece_shape(g2,0,1,ENDPOINT);
+    game_set_piece_orientation(g2,0,1,WEST);
+   
+    game_set_piece_shape(g2,0,3,ENDPOINT);
+    game_set_piece_orientation(g2,0,3,EAST);
+    game_set_piece_shape(g2,0,4,ENDPOINT);
+    game_set_piece_orientation(g2,0,4,WEST);
+
+    if (game_is_connected(g2) != false){
+        game_delete(g2);
+        return false;
+    }
+    game_delete(g2);
+    return true;
+}
+
+
 bool test_game_is_connected(){
 
   //Game default
@@ -317,7 +344,10 @@ int main(int argc, char *argv[]){
     ok = test_game_get_adjacent_squares_valid();
   } else if (strcmp("is_connected", argv[1]) == 0){
     ok = test_game_is_connected();
+  } else if (strcmp("connected", argv[1]) == 0){
+    ok = test_conected();
   } 
+
   else {
     fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
     exit(EXIT_FAILURE);
