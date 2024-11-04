@@ -40,18 +40,24 @@ bool test_game_won_lose(){
 }
 
 bool test_game_won(){
-  int size = DEFAULT_SIZE*DEFAULT_SIZE;
-  shape shapes[size]; 
-  direction orientations[size];
-
-  for (int i = 0; i < size; i++){
-    shapes[i] = SEGMENT;
-    orientations[i] = EAST; 
-  } 
-  game g1 = game_new(shapes, orientations);
-  bool test1 = game_won(g1);
-  game_delete(g1);
-  return !test1;
+  shape shapes[5 * 5] = {
+    SEGMENT, SEGMENT, SEGMENT, EMPTY, EMPTY,
+    EMPTY, SEGMENT, SEGMENT, SEGMENT, EMPTY,
+    EMPTY, EMPTY, SEGMENT, EMPTY, EMPTY,
+    EMPTY, EMPTY, SEGMENT, SEGMENT, CORNER,
+    EMPTY, EMPTY, EMPTY, EMPTY, EMPTY
+  };
+  direction orientations[5 * 5] = {
+    EAST, EAST, EAST, NORTH, NORTH,
+    NORTH, EAST, EAST, EAST, NORTH,
+    NORTH, NORTH, EAST, NORTH, NORTH,
+    NORTH, NORTH, SOUTH, WEST, NORTH,
+    NORTH, NORTH, NORTH, NORTH, NORTH
+  };
+  game g = game_new(shapes, orientations);
+  bool test = game_won(g);
+  game_delete(g);
+  return !test;
 }
 
 bool test_game_won_empty(){
@@ -65,6 +71,7 @@ bool test_game_won_empty(){
   bool test3 = game_won(g3);
   game_delete(g1);
   game_delete(g2);
+  game_delete(g3);
   return !test1 && test2 && !test3;
 }
 
