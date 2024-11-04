@@ -39,20 +39,26 @@ bool test_game_won_lose(){
   return !test1 && test2;
 }
 
-bool test_game_double_won(){
-  game g1 = game_default_solution();
-  game g2 = game_default_solution();
+bool test_game_won(){
+  int size = DEFAULT_SIZE*DEFAULT_SIZE;
+  shape shapes[size]; 
+  direction orientations[size];
+
+  for (int i = 0; i < size; i++){
+    shapes[i] = SEGMENT;
+    orientations[i] = EAST; 
+  } 
+  game g1 = game_new(shapes, orientations);
   bool test1 = game_won(g1);
-  bool test2 = game_won(g2);
   game_delete(g1);
-  game_delete(g2);
-  return test1 && test2;
+  return !test1;
 }
 
-bool test_game_double_lose(){
+bool test_game_won_empty(){
   game g1 = game_new_empty();
   game g2 = game_new_empty();
   game_set_piece_shape(g1, 2, 2, CORNER);
+  game_set_piece_orientation(g1, 2, 2, WEST);
   game g3 = game_copy(g1);
   bool test1 = game_won(g1);
   bool test2 = game_won(g2);
@@ -319,10 +325,10 @@ int main(int argc, char *argv[]){
     ok = test_game_print();
   } else if (strcmp("won_lose", argv[1]) == 0){
     ok = test_game_won_lose();
-  } else if (strcmp("double_won", argv[1]) == 0){
-    ok = test_game_double_won();
-  } else if (strcmp("double_lose", argv[1]) == 0){
-    ok = test_game_double_lose();
+  } else if (strcmp("won", argv[1]) == 0){
+    ok = test_game_won();
+  } else if (strcmp("won_empty", argv[1]) == 0){
+    ok = test_game_won_empty();
   } else if (strcmp("set_shape", argv[1]) == 0){
     ok = test_game_set_piece_shape();
   } else if (strcmp("set_shape_empty", argv[1]) == 0){
