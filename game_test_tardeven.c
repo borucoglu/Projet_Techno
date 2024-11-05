@@ -881,6 +881,24 @@ bool test_game_check_edge_border(void){
     return true;
 }
 
+bool test_shuffle(void){
+    game g = game_default();
+    game g2 = game_copy(g);
+    game_shuffle_orientation(g);
+    int cp = 0;
+
+    for(int i = 0; i < DEFAULT_SIZE;i++){
+        for(int j = 0; j < DEFAULT_SIZE; j++){
+            if (game_get_piece_orientation(g2,i,j) != game_get_piece_orientation(g,i,j)){
+                cp ++;
+            }
+        }
+    }
+    game_delete(g);
+    game_delete(g2);
+    return (cp > 0);
+}
+
 int main(int arg, char* argc[]){
     bool ok = false;
     if (strcmp(argc[1],"dummy") == 0){
@@ -938,6 +956,9 @@ int main(int arg, char* argc[]){
     }
     else if(strcmp(argc[1],"check_edge_border") == 0){
         ok = test_game_check_edge_border();
+    }
+    else if(strcmp(argc[1],"shuffle") == 0){
+        ok = test_shuffle();
     }
     if(ok){
         fprintf(stderr, "Test \"%s\" finished: SUCCESS\n", argc[1]);
