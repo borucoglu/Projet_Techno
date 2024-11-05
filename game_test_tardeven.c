@@ -890,6 +890,9 @@ bool test_shuffle(void){
     int cp = 0;
     game_shuffle_orientation(g);
     for(int j = 0; j < DEFAULT_SIZE; j++){
+        if (game_get_piece_shape(g,0,j) != ENDPOINT){
+            return false;
+        }
         if (game_get_piece_orientation(g,0,j) != NORTH){
             cp  = cp + 1;
         }
