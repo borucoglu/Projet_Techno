@@ -882,20 +882,18 @@ bool test_game_check_edge_border(void){
 }
 
 bool test_shuffle(void){
-    game g = game_default();
-    game g2 = game_copy(g);
-    game_shuffle_orientation(g);
+    game g = game_new_empty();
+    for(int j = 0; j < DEFAULT_SIZE; j++){
+        game_set_piece_shape(g,0,j,ENDPOINT);
+        game_set_piece_orientation(g,0,j,NORTH);
+    }
     int cp = 0;
-
-    for(int i = 0; i < DEFAULT_SIZE;i++){
-        for(int j = 0; j < DEFAULT_SIZE; j++){
-            if (game_get_piece_orientation(g2,i,j) != game_get_piece_orientation(g,i,j)){
-                cp ++;
-            }
+    game_shuffle_orientation(g);
+    for(int j = 0; j < DEFAULT_SIZE; j++){
+        if (game_get_piece_orientation(g,0,j) != NORTH){
+            cp  = cp + 1;
         }
     }
-    game_delete(g);
-    game_delete(g2);
     return (cp > 0);
 }
 
