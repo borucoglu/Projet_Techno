@@ -881,6 +881,22 @@ bool test_game_check_edge_border(void){
     return true;
 }
 
+bool test_game_won2(void){
+    game g = game_new_empty();
+    for(int i = 0; i < DEFAULT_SIZE; i++){
+        for(int j = 0; j < DEFAULT_SIZE;j++){
+            game_set_piece_shape(g,i,j,SEGMENT);
+            game_set_piece_orientation(g,i,j,NORTH);
+        }
+    }
+    if(game_won(g) != false){
+        game_delete(g);
+        return false;
+    }
+    game_delete(g);
+    return true;
+}
+
 
 int main(int arg, char* argc[]){
     bool ok = false;
@@ -939,6 +955,9 @@ int main(int arg, char* argc[]){
     }
     else if(strcmp(argc[1],"check_edge_border") == 0){
         ok = test_game_check_edge_border();
+    }
+    else if(strcmp(argc[1],"won2") == 0){
+        ok = test_game_won2();
     }
     if(ok){
         fprintf(stderr, "Test \"%s\" finished: SUCCESS\n", argc[1]);
