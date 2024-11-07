@@ -173,18 +173,20 @@ bool test_game_play_move(){
 
 
 
-bool test_game_shuffle_orientation(){
+bool test_game_shuffle_orientation(){  //cant find the bug
     shape s[DEFAULT_SIZE * DEFAULT_SIZE];
     direction d[DEFAULT_SIZE * DEFAULT_SIZE];
     for(int i =0; i<DEFAULT_SIZE * DEFAULT_SIZE;i++){
         s[i] = rand()%NB_SHAPES;
-        d[i] = 0;
+        d[i] = rand()%NB_DIRS;
     }
 
 
     game g2 = game_new(s,d);
     game g3 = game_copy(g2);
+    game g4 = game_copy(g2);
     game_shuffle_orientation(g3);
+    game_shuffle_orientation(g4);
 
     for(int i =0;i<DEFAULT_SIZE;i++){
         for(int j =0; j<DEFAULT_SIZE;j++){
@@ -192,6 +194,7 @@ bool test_game_shuffle_orientation(){
             if((dir>NB_DIRS-1) || (dir<0)){     //checking that shuffle orientation set the directions to a valid direction;
                 game_delete(g2);
                 game_delete(g3);
+                game_delete(g4);
                 return false;
             }
         }
@@ -201,22 +204,32 @@ bool test_game_shuffle_orientation(){
     if(!game_equal(g2,g3,true)){ //making sure that shuffle didn't change any shapes
         game_delete(g2);
         game_delete(g3);
+        game_delete(g4);
         return false;     
     }
 
     if(game_equal(g2,g3,false)){ //checking that shuffle changed the orientations
         game_delete(g2);
         game_delete(g3);
+        game_delete(g4);
         return false; 
+    }
+    if(game_equal(g3,g4,false)){
+
+        game_delete(g2);
+        game_delete(g3);
+        game_delete(g4);
+        return false;
     }
 
     game_delete(g2);
     game_delete(g3);
+    game_delete(g4);
     return true;
 
 }
 
-bool test_game_default_solution(){
+bool test_game_default_solution(){ 
     game def = game_default();
     game sol = game_default_solution();
     if(sol == NULL){
@@ -232,7 +245,7 @@ bool test_game_default_solution(){
     return true;
 }
 
-bool test_game_is_well_paired(){
+bool test_game_is_well_paired(){   //cant find the bug
     shape s[DEFAULT_SIZE * DEFAULT_SIZE];
     direction d[DEFAULT_SIZE * DEFAULT_SIZE];
     for(int i =0; i<DEFAULT_SIZE * DEFAULT_SIZE;i++){
