@@ -215,7 +215,6 @@ bool test_game_shuffle_orientation(){  //cant find the bug
         return false; 
     }
     if(game_equal(g3,g4,false)){
-
         game_delete(g2);
         game_delete(g3);
         game_delete(g4);
@@ -270,6 +269,10 @@ bool test_game_is_well_paired(){   //cant find the bug
     }
     g = game_default_solution();
     if(!game_is_well_paired(g)){
+        return false;
+    }
+    g = game_default();
+    if(game_is_well_paired(g)){
         return false;
     }
     game_delete(g);
