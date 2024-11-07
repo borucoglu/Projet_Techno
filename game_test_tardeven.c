@@ -881,23 +881,26 @@ bool test_game_check_edge_border(void){
     return true;
 }
 
-bool test_shuffle(void){
-    game g = game_new_empty();
-    for(int j = 0; j < DEFAULT_SIZE; j++){
-        game_set_piece_shape(g,0,j,ENDPOINT);
-        game_set_piece_orientation(g,0,j,NORTH);
-    }
-    int cp = 0;
-    game_shuffle_orientation(g);
-    for(int j = 0; j < DEFAULT_SIZE; j++){
-        if (game_get_piece_shape(g,0,j) != ENDPOINT){
-            return false;
-        }
-        if (game_get_piece_orientation(g,0,j) != NORTH){
-            cp  = cp + 1;
+bool well_paired(void){
+    game g = game_default();
+    bool mismatch = false;
+    for(int i = 0; i < DEFAULT_SIZE; i++){
+        for(int j = 0; j < DEFAULT_SIZE; j++){
+            if (game_check_edge(g,i,j,NORTH) == MISMATCH || game_check_edge(g,i,j,SOUTH) == MISMATCH || game_check_edge(g,i,j,EAST) == MISMATCH  || game_check_edge(g,i,j,WEST) == MISMATCH){
+                mismatch = true;
+            }
         }
     }
-    return (cp > 0);
+    if (game_is_well_paired(g) == true && mismatch == true){
+        return false;
+    }
+    if (game_is_well_paired(g) == false && mismatch == false){
+        return false;
+    }
+    else{
+        return true;
+    }
+
 }
 
 int main(int arg, char* argc[]){
@@ -958,8 +961,8 @@ int main(int arg, char* argc[]){
     else if(strcmp(argc[1],"check_edge_border") == 0){
         ok = test_game_check_edge_border();
     }
-    else if(strcmp(argc[1],"shuffle") == 0){
-        ok = test_shuffle();
+    else if(strcmp(argc[1],"paired") == 0){
+        ok = well_paired();
     }
     if(ok){
         fprintf(stderr, "Test \"%s\" finished: SUCCESS\n", argc[1]);
