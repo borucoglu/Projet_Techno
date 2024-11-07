@@ -881,7 +881,7 @@ bool test_game_check_edge_border(void){
     return true;
 }
 
-bool well_paired(void){
+bool test_well_paired(void){
     game g = game_default();
     bool mismatch = false;
     for(int i = 0; i < DEFAULT_SIZE; i++){
@@ -962,7 +962,7 @@ int main(int arg, char* argc[]){
         ok = test_game_check_edge_border();
     }
     else if(strcmp(argc[1],"paired") == 0){
-        ok = well_paired();
+        ok = test_well_paired();
     }
     if(ok){
         fprintf(stderr, "Test \"%s\" finished: SUCCESS\n", argc[1]);
