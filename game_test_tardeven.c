@@ -881,6 +881,42 @@ bool test_game_check_edge_border(void){
     return true;
 }
 
+bool test_won2(void){
+    game g = game_new_empty();
+    game_set_piece_shape(g,0,0,CORNER);
+    game_set_piece_orientation(g,0,0,EAST);
+
+    game_set_piece_shape(g,0,1,CORNER);
+    game_set_piece_orientation(g,0,1,SOUTH);
+
+    game_set_piece_shape(g,1,0,CORNER);
+    game_set_piece_orientation(g,1,0,NORTH);
+
+    game_set_piece_shape(g,1,1,CORNER);
+    game_set_piece_orientation(g,1,1,WEST);
+//------------------------------------------------------
+     game_set_piece_shape(g,3,3,CORNER);
+    game_set_piece_orientation(g,3,3,EAST);
+
+    game_set_piece_shape(g,3,4,CORNER);
+    game_set_piece_orientation(g,3,4,SOUTH);
+
+    game_set_piece_shape(g,4,3,CORNER);
+    game_set_piece_orientation(g,4,3,NORTH);
+
+    game_set_piece_shape(g,4,4,CORNER);
+    game_set_piece_orientation(g,4,4,WEST);
+
+    if (game_won(g) == true){
+        game_delete(g);
+        return false;
+    }
+    game_delete(g);
+    return true;
+    
+
+
+}
 
 
 int main(int arg, char* argc[]){
@@ -940,6 +976,9 @@ int main(int arg, char* argc[]){
     }
     else if(strcmp(argc[1],"check_edge_border") == 0){
         ok = test_game_check_edge_border();
+    }
+    else if(strcmp(argc[1],"won2") == 0){
+        ok = test_won2();
     }
     if(ok){
         fprintf(stderr, "Test \"%s\" finished: SUCCESS\n", argc[1]);
