@@ -47,7 +47,7 @@ game game_default_solution(void);
  * @return true if the adjacent square is inside the grid, false otherwise
  */
 bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
-                             uint* pi_next, uint* pj_next);
+                             uint *pi_next, uint *pj_next);
 
 /**
  * @brief Checks if a piece has a half-edge in a given direction.
@@ -107,4 +107,4 @@ bool game_is_well_paired(cgame g);
  */
 bool game_is_connected(cgame g);
 
-#endif  // __GAME_AUX_H__
+#endif // __GAME_AUX_H__
