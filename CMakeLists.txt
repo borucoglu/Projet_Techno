@@ -10,7 +10,7 @@ target_link_libraries(game_text game)
 add_library(game game.c game_aux.c)
 
 add_executable(game_test_borucoglu game_test_borucoglu.c)
-target_link_libraries(game_test_borucoglu libgame.a)
+target_link_libraries(game_test_borucoglu game)
 add_test(test_borucoglu_dummy ./game_test_borucoglu dummy)
 add_test(test_borucoglu_test_game_new_empty ./game_test_borucoglu game_new_empty)
 add_test(test_borucoglu_test_game_equal ./game_test_borucoglu game_equal)
@@ -22,7 +22,7 @@ add_test(test_borucoglu_test_game_is_well_paired ./game_test_borucoglu game_is_w
 
 
 add_executable(game_test_hkarapetyan game_test_hkarapetyan.c)
-target_link_libraries(game_test_hkarapetyan libgame.a)
+target_link_libraries(game_test_hkarapetyan game)
 add_test(test_hkarapetyan_dummy ./game_test_hkarapetyan dummy)
 add_test(test_hkarapetyan_delete ./game_test_hkarapetyan delete)
 add_test(test_hkarapetyan_delete_null ./game_test_hkarapetyan delete_null)
@@ -45,7 +45,7 @@ add_test(test_hkarapetyan_is_connected ./game_test_hkarapetyan is_connected)
 add_test(test_hkarapetyan_connected ./game_test_hkarapetyan connected)
 
 add_executable(game_test_tardeven game_test_tardeven.c)
-target_link_libraries(game_test_tardeven libgame.a)
+target_link_libraries(game_test_tardeven game)
 add_test(test_tardeven_dummy ./game_test_tardeven dummy)
 add_test(test_tardeven_copy ./game_test_tardeven copy)
 add_test(test_tardeven_set_orientation ./game_test_tardeven set_orientation)
