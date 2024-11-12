@@ -1,6 +1,9 @@
 #include "game.h"
 #include "game_struct.h"
 #include <stdbool.h>
+#include <stdlib.h>
+#include <stdio.h>
+
 
 struct game_s{
     shape shapes[DEFAULT_SIZE*DEFAULT_SIZE];
@@ -10,18 +13,15 @@ struct game_s{
 
 
 game game_new_empty(void){
-    game g;
-    return g;
+    return NULL;
 };
 
 game game_new(shape* shapes, direction* orientations){
-    game g;
-    return g;
+    return NULL;
 };
 
 game game_copy(cgame g){
-    game g1;
-    return g1;
+    return NULL;
 };
 
 bool game_equal(cgame g1, cgame g2, bool ignore_orientation){
