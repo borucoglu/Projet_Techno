@@ -14,14 +14,12 @@ struct game_s {
 
 game game_new_empty(void) { 
   game g = malloc(sizeof(game));
-  shape* s = malloc(DEFAULT_SIZE*DEFAULT_SIZE*sizeof(shape));
-  direction* d = malloc(DEFAULT_SIZE*DEFAULT_SIZE*sizeof(direction));
+  //shape* s = malloc(DEFAULT_SIZE*DEFAULT_SIZE*sizeof(shape));
+  //direction* d = malloc(DEFAULT_SIZE*DEFAULT_SIZE*sizeof(direction));
   for(int i =0;i<DEFAULT_SIZE*DEFAULT_SIZE;i++){
-    s[i] = EMPTY;
-    d[i] = NORTH;
+    g->shapes[i] = EMPTY;
+    g->directions[i] = NORTH;
   }
-  g->directions = d;
-  g->shapes = s;
   return g; 
 };
 
@@ -35,7 +33,16 @@ game game_new(shape *shapes, direction *orientations) {
 };
 
 game game_copy(cgame g) { 
-  game g2 = game_new(g->shapes,g->directions);
+  shape s[DEFAULT_SIZE*DEFAULT_SIZE];
+  direction d[DEFAULT_SIZE*DEFAULT_SIZE];
+  for(int i =0; i<DEFAULT_SIZE;i++){
+    for(int j =0; j<DEFAULT_SIZE;j++){
+      s[i + DEFAULT_SIZE*j] = game_get_piece_shape(g,i,j);
+      d[i+ DEFAULT_SIZE*j] = game_get_piece_orientation(g,i,j);
+    }
+  }
+  
+  game g2 = game_new(s,d);
   return g2; 
 };
 
@@ -66,11 +73,13 @@ void game_set_piece_orientation(game g, uint i, uint j, direction o) {
 };
 
 shape game_get_piece_shape(cgame g, uint i, uint j) { 
-  return g->shapes[i+ DEFAULT_SIZE*j];
+  shape s = g->shapes[i+ DEFAULT_SIZE*j];
+  return s;
 };
 
 direction game_get_piece_orientation(cgame g, uint i, uint j) { 
-  return g->directions[i+ DEFAULT_SIZE*j];
+  direction o = g->directions[i+ DEFAULT_SIZE*j];
+  return o;
 }
 
 void game_play_move(game g, uint i, uint j, int nb_quarter_turns) { 
