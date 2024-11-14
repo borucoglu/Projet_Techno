@@ -1,8 +1,7 @@
-#include "game_aux.h"
-
-#include <stdbool.h>
+#include <stdio.h>
 #include <stdlib.h>
-
+#include <stdbool.h>
+#include "game_aux.h"
 #include "game_struct.h"
 
 void game_print(cgame g) { return; };
@@ -27,8 +26,44 @@ game game_default(void) {
 
 game game_default_solution(void) { return NULL; };
 
-bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
-                             uint *pi_next, uint *pj_next) {
+bool game_get_ajacent_square(cgame g, uint i, uint j, direction d, uint *pi_next, uint *pj_next) {
+  switch (d)
+  {
+  case NORTH:
+    if (i == 0){
+      return false;
+    }
+    *pi_next = i-1;
+    *pj_next = j;
+    break;
+  case SOUTH:
+    if (i == DEFAULT_SIZE-1){
+      return false;
+    }
+    *pi_next = i+1;
+    *pj_next = j;
+    break;
+  case WEST:
+    if (j == 0){
+      return false;
+    }
+    *pi_next = i;
+    *pj_next = j-1;
+    break;
+  case EAST:
+    if (j == DEFAULT_SIZE-1){
+      return false;
+    }
+    *pi_next = i;
+    *pj_next = j+1;
+    break;
+  default:
+    break;
+  }
+  if (*pi_next < 0 || *pi_next > DEFAULT_SIZE || *pj_next < 0 || *pj_next > DEFAULT_SIZE){
+      fprintf(stderr,"Square is outside the grid");
+      return false;
+  }
   return true;
 };
 
