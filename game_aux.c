@@ -7,7 +7,23 @@
 
 void game_print(cgame g) { return; };
 
-game game_default(void) { return NULL; };
+game game_default(void) {
+  shape expected_shapes[DEFAULT_SIZE * DEFAULT_SIZE] = {
+      CORNER,  ENDPOINT, ENDPOINT, CORNER,   ENDPOINT, 
+      TEE,     TEE,      TEE,      TEE,      TEE,      
+      ENDPOINT,ENDPOINT, TEE,      ENDPOINT, SEGMENT, 
+      ENDPOINT, TEE,     TEE,      CORNER,   SEGMENT, 
+      ENDPOINT, TEE,     ENDPOINT, ENDPOINT, ENDPOINT};
+
+  direction expected_directions[DEFAULT_SIZE * DEFAULT_SIZE] = {
+      WEST,  NORTH, WEST,  NORTH, SOUTH, 
+      SOUTH, WEST,  NORTH, EAST, EAST, 
+      EAST,  NORTH, WEST,  WEST, EAST,  
+      SOUTH, SOUTH, NORTH, WEST, NORTH, 
+      EAST,  WEST,  SOUTH, EAST, SOUTH};
+  
+  return game_new(expected_shapes, expected_directions);
+}
 
 game game_default_solution(void) { return NULL; };
 

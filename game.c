@@ -4,7 +4,6 @@
 #include "game.h"
 #include "game_struct.h"
 
-
 game game_new_empty(void) {
   game g = malloc(sizeof(game));
   g->shapes = malloc(DEFAULT_SIZE * DEFAULT_SIZE * sizeof(shape));
@@ -26,22 +25,19 @@ game game_new(shape *shapes, direction *orientations) {
 };
 
 game game_copy(cgame g) {
-  shape s[DEFAULT_SIZE * DEFAULT_SIZE];
-  direction d[DEFAULT_SIZE * DEFAULT_SIZE];
+  game copied_game = game_new_empty();
   for (int i = 0; i < DEFAULT_SIZE; i++) {
     for (int j = 0; j < DEFAULT_SIZE; j++) {
-      s[i + DEFAULT_SIZE * j] = game_get_piece_shape(g, i, j);
-      d[i + DEFAULT_SIZE * j] = game_get_piece_orientation(g, i, j);
+      shape copied_shape = game_get_piece_shape(g, i, j);
+      game_set_piece_shape(copied_game, i, j, copied_shape);
+      direction copied_orientation = game_get_piece_orientation(g, i, j);
+      game_set_piece_orientation(copied_game, i, j, copied_orientation);
     }
   }
-
-  game g2 = game_new(s, d);
-  return g2;
+  return copied_game;
 };
 
-bool game_equal(
-    cgame g1, cgame g2,
-    bool ignore_orientation) { // jsp si c'est plus efficace de faire deux
+bool game_equal(cgame g1, cgame g2, bool ignore_orientation) { // jsp si c'est plus efficace de faire deux
                                // comparaisons de plus dans le boucle au lieu de
                                // le laisser finir et faire tout les
                                // comparaisons a la fin
@@ -75,13 +71,11 @@ void game_set_piece_orientation(game g, uint i, uint j, direction o) {
 };
 
 shape game_get_piece_shape(cgame g, uint i, uint j) {
-  shape s = g->shapes[i * (DEFAULT_SIZE) + j];
-  return s;
+  return g->shapes[i * (DEFAULT_SIZE) + j];
 };
 
 direction game_get_piece_orientation(cgame g, uint i, uint j) {
-  direction o = g->orientations[i * (DEFAULT_SIZE) + j];
-  return o;
+  return g->orientations[i * (DEFAULT_SIZE) + j];
 }
 
 void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
