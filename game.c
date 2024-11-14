@@ -79,6 +79,18 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
 
 bool game_won(cgame g) { return true; };
 
-void game_reset_orientation(game g) { return; };
+void game_reset_orientation(game g) {
+  for(int i =0; i<DEFAULT_SIZE;i++){
+    for(int j =0; j<DEFAULT_SIZE;j++){
+      game_set_piece_orientation(g,i,j,NORTH);
+    }
+  }
+};
 
-void game_shuffle_orientation(game g) { return; };
+void game_shuffle_orientation(game g) { 
+  for(int i =0; i<DEFAULT_SIZE;i++){
+    for(int j =0; j<DEFAULT_SIZE;j++){
+      game_set_piece_orientation(g,i,j,rand()%NB_SHAPES);
+    }
+  }
+};
