@@ -12,27 +12,70 @@ struct game_s {
   int size;
 };
 
-game game_new_empty(void) { return NULL; };
-
-game game_new(shape *shapes, direction *orientations) { return NULL; };
-
-game game_copy(cgame g) { return NULL; };
-
-bool game_equal(cgame g1, cgame g2, bool ignore_orientation) { return true; }
-
-void game_delete(game g) { return; };
-
-void game_set_piece_shape(game g, uint i, uint j, shape s) { return; };
-
-void game_set_piece_orientation(game g, uint i, uint j, direction o) {
-  return;
+game game_new_empty(void) { 
+  game g = malloc(sizeof(game));
+  shape* s = malloc(DEFAULT_SIZE*DEFAULT_SIZE*sizeof(shape));
+  direction* d = malloc(DEFAULT_SIZE*DEFAULT_SIZE*sizeof(direction));
+  for(int i =0;i<DEFAULT_SIZE*DEFAULT_SIZE;i++){
+    s[i] = EMPTY;
+    d[i] = NORTH;
+  }
+  g->directions = d;
+  g->shapes = s;
+  return g; 
 };
 
-shape game_get_piece_shape(cgame g, uint i, uint j) { return SEGMENT; };
+game game_new(shape *shapes, direction *orientations) { 
+  game g = game_new_empty();
+  for(int i = 0; i<DEFAULT_SIZE*DEFAULT_SIZE;i++){
+    g->directions[i] = orientations[i];
+    g->shapes[i] = shapes[i];
+  }
+  return g; 
+};
 
-direction game_get_piece_orientation(cgame g, uint i, uint j) { return NORTH; }
+game game_copy(cgame g) { 
+  game g2 = game_new(g->shapes,g->directions);
+  return g2; 
+};
 
-void game_play_move(game g, uint i, uint j, int nb_quarter_turns) { return; };
+bool game_equal(cgame g1, cgame g2, bool ignore_orientation) { //jsp si c'est plus efficace de faire deux comparaisons de plus dans le boucle au lieu de le laisser finir et faire tout les comparaisons a la fin
+  bool tester1 = true;
+  bool tester2 = true;
+  for(int i =0;i<DEFAULT_SIZE*DEFAULT_SIZE;i++){
+    tester1 = tester1 && (g1->shapes[i] == g2->shapes[i]);
+    tester2 = tester2 && (g1->directions[i] == g2->directions[i]);
+    if(!(tester1) || !(ignore_orientation || tester2)) 
+    return false;
+  }
+  return true; 
+};
+
+void game_delete(game g) { 
+  free(g->shapes);
+  free(g->directions);
+  free(g);
+};
+
+void game_set_piece_shape(game g, uint i, uint j, shape s) { 
+  g->shapes[i+ DEFAULT_SIZE*j] = s; 
+};
+
+void game_set_piece_orientation(game g, uint i, uint j, direction o) {
+  g->directions[i+ DEFAULT_SIZE*j] = o;
+};
+
+shape game_get_piece_shape(cgame g, uint i, uint j) { 
+  return g->shapes[i+ DEFAULT_SIZE*j];
+};
+
+direction game_get_piece_orientation(cgame g, uint i, uint j) { 
+  return g->directions[i+ DEFAULT_SIZE*j];
+}
+
+void game_play_move(game g, uint i, uint j, int nb_quarter_turns) { 
+  game_set_piece_orientation(g,i,j, game_get_piece_orientation(g,i,j)+ nb_quarter_turns%NB_DIRS);
+};
 
 bool game_won(cgame g) { return true; };
 
