@@ -148,6 +148,70 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
 
 
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
+  if (d == NORTH){
+    bool status1 = game_has_half_edge(g,i,j,NORTH);
+    if (i == 0){
+      return status1 ? MISMATCH : NOEDGE;
+    }
+    bool status2 = game_has_half_edge(g,i-1,j,SOUTH);
+    if (status1 && status2){
+      return MATCH;
+    }
+    else if (status1 || status2){
+      return MISMATCH;
+    }
+    else{
+      return NOEDGE;
+    }
+  }
+  if (d == SOUTH){
+    bool status1 = game_has_half_edge(g,i,j,SOUTH);
+    if (i == DEFAULT_SIZE - 1){
+      return status1 ? MISMATCH : NOEDGE;
+    }
+    bool status2 = game_has_half_edge(g,i+1,j,NORTH);
+    if (status1 && status2){
+      return MATCH;
+    }
+    else if (status1 || status2){
+      return MISMATCH;
+    }
+    else{
+      return NOEDGE;
+    }
+  }
+  if (d == WEST){
+    bool status1 = game_has_half_edge(g,i,j,WEST);
+    if (j == 0){
+      return status1 ? MISMATCH : NOEDGE;
+    }
+    bool status2 = game_has_half_edge(g,i,j-1,EAST);
+    if (status1 && status2){
+      return MATCH;
+    }
+    else if (status1 || status2){
+      return MISMATCH;
+    }
+    else{
+      return NOEDGE;
+    }
+  }
+  if (d == EAST){
+    bool status1 = game_has_half_edge(g,i,j,EAST);
+    if (j == DEFAULT_SIZE - 1){
+      return status1 ? MISMATCH : NOEDGE;
+    }
+    bool status2 = game_has_half_edge(g,i,j+1,WEST);
+    if (status1 && status2){
+      return MATCH;
+    }
+    else if (status1 || status2){
+      return MISMATCH;
+    }
+    else{
+      return NOEDGE;
+    }
+  }
   return NOEDGE;
 };
 
