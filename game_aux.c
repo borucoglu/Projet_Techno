@@ -102,6 +102,17 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   return NOEDGE;
 };
 
-bool game_is_well_paired(cgame g) { return true; }
+bool game_is_well_paired(cgame g) {
+  bool tester = true;
+  for (int i = 0; i < DEFAULT_SIZE; i++) {
+    for (int j = 0; j < DEFAULT_SIZE; j++) {
+      tester = tester && ((game_check_edge(g, i, j, 0) != 1) &&
+                (game_check_edge(g, i, j, 1) != 1) &&
+                (game_check_edge(g, i, j, 2) != 1) &&
+                (game_check_edge(g, i, j, 3) != 1));
+    }
+  }
+  
+  return tester; } //#41
 
 bool game_is_connected(cgame g) { return true; }

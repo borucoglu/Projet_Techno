@@ -259,7 +259,7 @@ bool test_game_is_well_paired() { // cant find the bug
   bool tester = true;
   for (int i = 0; i < DEFAULT_SIZE; i++) {
     for (int j = 0; j < DEFAULT_SIZE; j++) {
-      tester = ((game_check_edge(g, i, j, 0) != 1) &&
+      tester = tester && ((game_check_edge(g, i, j, 0) != 1) &&
                 (game_check_edge(g, i, j, 1) != 1) &&
                 (game_check_edge(g, i, j, 2) != 1) &&
                 (game_check_edge(g, i, j, 3) != 1));
