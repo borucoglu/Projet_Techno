@@ -96,7 +96,56 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d, uint *pi_next
   return true;
 };
 
-bool game_has_half_edge(cgame g, uint i, uint j, direction d) { return true; }
+bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
+    shape shape = game_get_piece_shape(g, i, j);
+    direction orientation = game_get_piece_orientation(g, i, j);
+
+    /* Cas SEGMENT */
+    if (shape == SEGMENT) {
+        if ((orientation == NORTH || orientation == SOUTH) && (d == NORTH || d == SOUTH)) {
+            return true;
+        }
+        if ((orientation == EAST || orientation == WEST) && (d == EAST || d == WEST)) {
+            return true;
+        }
+        return false;
+    }
+
+    /* Cas ENDPOINT */
+    if (shape == ENDPOINT) {
+        return orientation == d;
+    }
+
+    /* Cas CORNER */
+    if (shape == CORNER) {
+        if ((orientation == NORTH && (d == NORTH || d == EAST)) ||
+            (orientation == SOUTH && (d == SOUTH || d == WEST)) ||
+            (orientation == EAST && (d == SOUTH || d == EAST)) ||
+            (orientation == WEST && (d == WEST || d == NORTH))) {
+            return true;
+        }
+        return false;
+    }
+
+    /* Cas TEE */
+    if (shape == TEE) {
+        if ((orientation == NORTH && (d == NORTH || d == EAST || d == WEST)) ||
+            (orientation == SOUTH && (d == SOUTH || d == EAST || d == WEST)) ||
+            (orientation == EAST && (d == EAST || d == NORTH || d == SOUTH)) ||
+            (orientation == WEST && (d == WEST || d == NORTH || d == SOUTH))) {
+            return true;
+        }
+        return false;
+    }
+
+    /* Cas EMPTY */
+    if (shape == EMPTY) {
+        return false;
+    }
+
+    return false; // Valeur par défaut si aucune condition n'est remplie
+}
+
 
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   return NOEDGE;
