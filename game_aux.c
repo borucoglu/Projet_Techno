@@ -4,7 +4,19 @@
 #include "game_aux.h"
 #include "game_struct.h"
 
-void game_print(cgame g) { return; };
+void game_print(cgame g) { 
+  
+  char shapes[] = "    ^>v<|-|-└┌┐┘┴├┬┤";
+  for (int i = 0; i < DEFAULT_SIZE; i++){
+    for (int j = 0; j < DEFAULT_SIZE; j++){
+      shape one = game_get_piece_shape(g, i, j);
+      direction two = game_get_piece_orientation(g, i, j);
+      printf("%c ", shapes[one*NB_SHAPES+two-1]);
+    }
+    printf("\n");
+  }
+  return;
+}
 
 game game_default(void) {
   shape expected_shapes[DEFAULT_SIZE * DEFAULT_SIZE] = {
