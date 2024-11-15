@@ -24,7 +24,24 @@ game game_default(void) {
   return game_new(expected_shapes, expected_directions);
 }
 
-game game_default_solution(void) { return NULL; };
+game game_default_solution(void) { 
+  shape s[DEFAULT_SIZE*DEFAULT_SIZE] = {
+      CORNER,  ENDPOINT, ENDPOINT, CORNER,   ENDPOINT, 
+      TEE,     TEE,      TEE,      TEE,      TEE,      
+      ENDPOINT,ENDPOINT, TEE,      ENDPOINT, SEGMENT, 
+      ENDPOINT, TEE,     TEE,      CORNER,   SEGMENT, 
+      ENDPOINT, TEE,     ENDPOINT, ENDPOINT, ENDPOINT};
+  direction o[DEFAULT_SIZE*DEFAULT_SIZE] = {
+      EAST, WEST, EAST, SOUTH, SOUTH,
+      EAST, SOUTH, SOUTH, NORTH, WEST,
+      NORTH, NORTH, EAST, WEST, NORTH,
+      EAST, SOUTH, NORTH, SOUTH, NORTH,
+      EAST, NORTH, WEST, NORTH, NORTH
+  };
+  
+  
+  return game_new(s,o); 
+};
 
 bool game_get_ajacent_square(cgame g, uint i, uint j, direction d, uint *pi_next, uint *pj_next) {
   switch (d)
