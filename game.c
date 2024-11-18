@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <stdbool.h>
 #include "game.h"
+#include "game_aux.h"
 #include "game_struct.h"
 
 game game_new_empty(void) {
@@ -82,7 +83,7 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
   game_set_piece_orientation(g, i, j, (game_get_piece_orientation(g, i, j) + nb_quarter_turns) % NB_DIRS);
 };
 
-bool game_won(cgame g) { return true; };
+bool game_won(cgame g) { return (game_is_well_paired(g) && game_is_connected(g)); };
 
 void game_reset_orientation(game g) {
   for (int i = 0; i < DEFAULT_SIZE; i++) {

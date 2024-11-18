@@ -229,4 +229,5 @@ bool game_is_well_paired(cgame g) {
   return tester; 
 } //#41
 
-bool game_is_connected(cgame g) { return true; }
+bool game_is_connected(cgame g) {
+   return true; }
