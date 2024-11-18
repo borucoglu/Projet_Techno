@@ -216,6 +216,10 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
 };
 
 bool game_is_well_paired(cgame g) {
+  if(g==NULL){
+    fprintf(stderr, "Le jeu donnée n'existe pas");
+    return false;
+  }
   bool tester = true;
   for (int i = 0; i < DEFAULT_SIZE; i++) {
     for (int j = 0; j < DEFAULT_SIZE; j++) {
