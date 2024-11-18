@@ -38,16 +38,13 @@ game game_copy(cgame g) {
   return copied_game;
 };
 
-bool game_equal(cgame g1, cgame g2, bool ignore_orientation) { // jsp si c'est plus efficace de faire deux
-                               // comparaisons de plus dans le boucle au lieu de
-                               // le laisser finir et faire tout les
-                               // comparaisons a la fin
-  bool tester1 = true;
-  bool tester2 = true;
+bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {    
+  bool tester_shape = true;
+  bool tester_direction = true;
   for (int i = 0; i < DEFAULT_SIZE * DEFAULT_SIZE; i++) {
-    tester1 = tester1 && (g1->shapes[i] == g2->shapes[i]);
-    tester2 = tester2 && (g1->orientations[i] == g2->orientations[i]);
-    if (!(tester1) || !(ignore_orientation || tester2))
+    tester_shape = (g1->shapes[i] == g2->shapes[i]);
+    tester_direction = (g1->orientations[i] == g2->orientations[i]);
+    if (!(tester_shape) || !(ignore_orientation || tester_direction))
       return false;
   }
   return true;
