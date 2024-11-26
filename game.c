@@ -6,7 +6,7 @@
 #include "game_struct.h"
 
 game game_new_empty(void) {
-  game g = malloc(sizeof(game));
+  game g = malloc(sizeof(struct game_s));
   g->shapes = malloc(DEFAULT_SIZE * DEFAULT_SIZE * sizeof(shape));
   g->orientations = malloc(DEFAULT_SIZE * DEFAULT_SIZE * sizeof(direction));
   for (int i = 0; i < DEFAULT_SIZE * DEFAULT_SIZE; i++) {
@@ -54,9 +54,9 @@ void game_delete(game g) {
   if (g == NULL){
     return;
   }
-  free(g->shapes);
-  free(g->orientations);
-  free(g);
+  if (g->shapes != NULL) free(g->shapes);
+  if (g->orientations != NULL) free(g->orientations);
+  if (g != NULL) free(g);
   return;
 };
 
