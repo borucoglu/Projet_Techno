@@ -231,7 +231,53 @@ bool game_is_well_paired(cgame g) {
   }
   
   return tester; 
-} //#41
+} 
+
+static void game_connected_rec(cgame g, bool tab[], int cell){
+  tab[cell] = true;
+  if((game_check_edge(g,(cell / DEFAULT_SIZE),(cell % DEFAULT_SIZE),NORTH) != MATCH || tab[cell - DEFAULT_SIZE] == 1) && 
+  (game_check_edge(g,(cell / DEFAULT_SIZE),(cell % DEFAULT_SIZE),EAST) != MATCH || tab[cell +1 ] == 1) && 
+  (game_check_edge(g,(cell / DEFAULT_SIZE),(cell % DEFAULT_SIZE),SOUTH) != MATCH || tab[cell + DEFAULT_SIZE] == 1) && 
+  (game_check_edge(g,(cell / DEFAULT_SIZE),(cell % DEFAULT_SIZE),WEST) != MATCH || tab[cell - 1] == 1)){
+    
+    return;
+  }
+  if (game_check_edge(g,(cell / DEFAULT_SIZE),(cell % DEFAULT_SIZE),NORTH) == MATCH && tab[cell - DEFAULT_SIZE] != true){
+    game_connected_rec(g,tab,cell - DEFAULT_SIZE);
+  }
+   if (game_check_edge(g,(cell / DEFAULT_SIZE),(cell % DEFAULT_SIZE),EAST) == MATCH && tab[cell + 1] != true){
+    game_connected_rec(g,tab,cell + 1);
+  }
+  if (game_check_edge(g,(cell / DEFAULT_SIZE),(cell % DEFAULT_SIZE),SOUTH) == MATCH && tab[cell + DEFAULT_SIZE] != true){
+    game_connected_rec(g,tab,cell + DEFAULT_SIZE);
+  }
+  if (game_check_edge(g,(cell / DEFAULT_SIZE),(cell % DEFAULT_SIZE),WEST) == MATCH && tab[cell - 1] != true){
+    game_connected_rec(g,tab,cell - 1);
+  }
+}
 
 bool game_is_connected(cgame g) {
-   return true; }
+
+  if(game_equal(g,game_new_empty(),true)){
+    return true;
+  }
+  bool find[DEFAULT_SIZE*DEFAULT_SIZE];
+  for(int i = 0; i < DEFAULT_SIZE*DEFAULT_SIZE; i++){
+    find[i] = false;
+  }
+  int cell = 0;
+  while(game_get_piece_shape(g,cell/DEFAULT_SIZE, cell%DEFAULT_SIZE) == EMPTY){
+    cell = rand()%(DEFAULT_SIZE*DEFAULT_SIZE);
+  }
+  game_connected_rec(g,find,cell);
+
+  for(int i =0; i<DEFAULT_SIZE;i++){
+    for(int j =0; j<DEFAULT_SIZE;j++){
+      if(game_get_piece_shape(g,i,j) != EMPTY || find[i * DEFAULT_SIZE +j] == false )
+        return false;
+    }
+  }
+  return true;
+
+}
+
