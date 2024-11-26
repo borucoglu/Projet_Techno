@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
+#include <string.h>
 #include "game_aux.h"
 #include "game_struct.h"
 
@@ -96,7 +97,7 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d, uint *pi_next
   return true;
 };
 
-bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
+bool  game_has_half_edge(cgame g, uint i, uint j, direction d) {
     shape shape = game_get_piece_shape(g, i, j);
     direction orientation = game_get_piece_orientation(g, i, j);
 
@@ -235,49 +236,48 @@ bool game_is_well_paired(cgame g) {
 
 static void game_connected_rec(cgame g, bool tab[], int cell){
   tab[cell] = true;
-  if((game_check_edge(g,(cell / DEFAULT_SIZE),(cell % DEFAULT_SIZE),NORTH) != MATCH || tab[cell - DEFAULT_SIZE] == 1) && 
-  (game_check_edge(g,(cell / DEFAULT_SIZE),(cell % DEFAULT_SIZE),EAST) != MATCH || tab[cell +1 ] == 1) && 
-  (game_check_edge(g,(cell / DEFAULT_SIZE),(cell % DEFAULT_SIZE),SOUTH) != MATCH || tab[cell + DEFAULT_SIZE] == 1) && 
-  (game_check_edge(g,(cell / DEFAULT_SIZE),(cell % DEFAULT_SIZE),WEST) != MATCH || tab[cell - 1] == 1)){
-    
-    return;
-  }
-  if (game_check_edge(g,(cell / DEFAULT_SIZE),(cell % DEFAULT_SIZE),NORTH) == MATCH && tab[cell - DEFAULT_SIZE] != true){
+
+  int ligne = cell / DEFAULT_SIZE;
+  int col = cell % DEFAULT_SIZE;
+
+  if (game_check_edge(g,(ligne),(col),NORTH) == MATCH && !tab[cell - DEFAULT_SIZE]){
     game_connected_rec(g,tab,cell - DEFAULT_SIZE);
   }
-   if (game_check_edge(g,(cell / DEFAULT_SIZE),(cell % DEFAULT_SIZE),EAST) == MATCH && tab[cell + 1] != true){
+   if (game_check_edge(g,(ligne),(col),EAST) == MATCH && !tab[cell + 1]){
     game_connected_rec(g,tab,cell + 1);
   }
-  if (game_check_edge(g,(cell / DEFAULT_SIZE),(cell % DEFAULT_SIZE),SOUTH) == MATCH && tab[cell + DEFAULT_SIZE] != true){
+  if (game_check_edge(g,(ligne),(col),SOUTH) == MATCH && !tab[cell + DEFAULT_SIZE]){
     game_connected_rec(g,tab,cell + DEFAULT_SIZE);
   }
-  if (game_check_edge(g,(cell / DEFAULT_SIZE),(cell % DEFAULT_SIZE),WEST) == MATCH && tab[cell - 1] != true){
+  if (game_check_edge(g,(ligne),(col),WEST) == MATCH && !tab[cell - 1]){
     game_connected_rec(g,tab,cell - 1);
   }
 }
 
 bool game_is_connected(cgame g) {
 
-  if(game_equal(g,game_new_empty(),true)){
+  if(game_equal(g, game_new_empty(), true)){
     return true;
   }
-  bool find[DEFAULT_SIZE*DEFAULT_SIZE];
-  for(int i = 0; i < DEFAULT_SIZE*DEFAULT_SIZE; i++){
-    find[i] = false;
-  }
+
+  bool visited[DEFAULT_SIZE*DEFAULT_SIZE];
+  memset(visited, 0, sizeof(visited));
+
   int cell = 0;
   while(game_get_piece_shape(g,cell/DEFAULT_SIZE, cell%DEFAULT_SIZE) == EMPTY){
     cell = rand()%(DEFAULT_SIZE*DEFAULT_SIZE);
   }
-  game_connected_rec(g,find,cell);
+
+  game_connected_rec(g, visited, cell);
 
   for(int i =0; i<DEFAULT_SIZE;i++){
     for(int j =0; j<DEFAULT_SIZE;j++){
-      if(game_get_piece_shape(g,i,j) != EMPTY || find[i * DEFAULT_SIZE +j] == false )
+      if(game_get_piece_shape(g,i,j) != EMPTY && !visited[i * DEFAULT_SIZE + j]){
         return false;
+        break;
+      }
     }
   }
   return true;
-
 }
 
