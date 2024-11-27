@@ -7,12 +7,17 @@
 
 void game_print(cgame g) { 
   
-  char shapes[] = "    ^>v<|-|-└┌┐┘┴├┬┤";
+  const char *shapes[20] = {" ", " ", " ", " ", 
+                            "^", ">", "v", "<", 
+                            "|", "-", "|", "-", 
+                            "└", "┌", "┐", "┘", 
+                            "┴", "├", "┬", "┤"};
   for (int i = 0; i < DEFAULT_SIZE; i++){
     for (int j = 0; j < DEFAULT_SIZE; j++){
-      shape one = game_get_piece_shape(g, i, j);
-      direction two = game_get_piece_orientation(g, i, j);
-      printf("%c ", shapes[one*NB_SHAPES+two-1]);
+      shape s = game_get_piece_shape(g, i, j);
+      direction d = game_get_piece_orientation(g, i, j);
+      int index_shape = s*(NB_SHAPES - 1)+d;
+      if (index_shape >= 0 && index_shape < 20) printf("%s ", shapes[index_shape]);
     }
     printf("\n");
   }
