@@ -5,6 +5,9 @@ enable_testing()
 link_directories(${CMAKE_SOURCE_DIR})
 set(CMAKE_C_FLAGS "-std=c99 -g -Wall")
 
+set(MEMORYCHECK_COMMAND "valgrind")
+set(MEMORYCHECK_COMMAND_OPTIONS "--leak-check=full --show-reachable=yes")
+
 add_executable(game_text game_text.c)
 target_link_libraries(game_text game)
 add_library(game game.c game_aux.c)
