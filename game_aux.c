@@ -1,23 +1,22 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <stdbool.h>
-#include <string.h>
 #include "game_aux.h"
 #include "game_struct.h"
+#include <assert.h>
+#include <stdbool.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
-void game_print(cgame g) { 
-  
-  const char *shapes[20] = {" ", " ", " ", " ", 
-                            "^", ">", "v", "<", 
-                            "|", "-", "|", "-", 
-                            "└", "┌", "┐", "┘", 
-                            "┴", "├", "┬", "┤"};
-  for (int i = 0; i < DEFAULT_SIZE; i++){
-    for (int j = 0; j < DEFAULT_SIZE; j++){
+void game_print(cgame g) {
+  assert(g != NULL);
+  const char *shapes[20] = {" ", " ", " ", " ", "^", ">", "v", "<", "|", "-",
+                            "|", "-", "└", "┌", "┐", "┘", "┴", "├", "┬", "┤"};
+  for (int i = 0; i < DEFAULT_SIZE; i++) {
+    for (int j = 0; j < DEFAULT_SIZE; j++) {
       shape s = game_get_piece_shape(g, i, j);
       direction d = game_get_piece_orientation(g, i, j);
-      int index_shape = s*(NB_SHAPES - 1)+d;
-      if (index_shape >= 0 && index_shape < 20) printf("%s ", shapes[index_shape]);
+      int index_shape = s * (NB_SHAPES - 1) + d;
+      if (index_shape >= 0 && index_shape < 20)
+        printf("%s ", shapes[index_shape]);
     }
     printf("\n");
   }
@@ -26,195 +25,188 @@ void game_print(cgame g) {
 
 game game_default(void) {
   shape expected_shapes[DEFAULT_SIZE * DEFAULT_SIZE] = {
-      CORNER,  ENDPOINT, ENDPOINT, CORNER,   ENDPOINT, 
-      TEE,     TEE,      TEE,      TEE,      TEE,      
-      ENDPOINT,ENDPOINT, TEE,      ENDPOINT, SEGMENT, 
-      ENDPOINT, TEE,     TEE,      CORNER,   SEGMENT, 
-      ENDPOINT, TEE,     ENDPOINT, ENDPOINT, ENDPOINT};
+      CORNER,  ENDPOINT, ENDPOINT, CORNER,   ENDPOINT, TEE,     TEE,
+      TEE,     TEE,      TEE,      ENDPOINT, ENDPOINT, TEE,     ENDPOINT,
+      SEGMENT, ENDPOINT, TEE,      TEE,      CORNER,   SEGMENT, ENDPOINT,
+      TEE,     ENDPOINT, ENDPOINT, ENDPOINT};
 
   direction expected_directions[DEFAULT_SIZE * DEFAULT_SIZE] = {
-      WEST,  NORTH, WEST,  NORTH, SOUTH, 
-      SOUTH, WEST,  NORTH, EAST, EAST, 
-      EAST,  NORTH, WEST,  WEST, EAST,  
-      SOUTH, SOUTH, NORTH, WEST, NORTH, 
-      EAST,  WEST,  SOUTH, EAST, SOUTH};
-  
+      WEST, NORTH, WEST,  NORTH, SOUTH, SOUTH, WEST,  NORTH, EAST,
+      EAST, EAST,  NORTH, WEST,  WEST,  EAST,  SOUTH, SOUTH, NORTH,
+      WEST, NORTH, EAST,  WEST,  SOUTH, EAST,  SOUTH};
+
   return game_new(expected_shapes, expected_directions);
 }
 
-game game_default_solution(void) { 
-  shape s[DEFAULT_SIZE*DEFAULT_SIZE] = {
-      CORNER,  ENDPOINT, ENDPOINT, CORNER,   ENDPOINT, 
-      TEE,     TEE,      TEE,      TEE,      TEE,      
-      ENDPOINT,ENDPOINT, TEE,      ENDPOINT, SEGMENT, 
-      ENDPOINT, TEE,     TEE,      CORNER,   SEGMENT, 
-      ENDPOINT, TEE,     ENDPOINT, ENDPOINT, ENDPOINT};
-  direction o[DEFAULT_SIZE*DEFAULT_SIZE] = {
-      EAST, WEST, EAST, SOUTH, SOUTH,
-      EAST, SOUTH, SOUTH, NORTH, WEST,
-      NORTH, NORTH, EAST, WEST, NORTH,
-      EAST, SOUTH, NORTH, SOUTH, NORTH,
-      EAST, NORTH, WEST, NORTH, NORTH
-  };
-  
-  
-  return game_new(s,o); 
+game game_default_solution(void) {
+  shape s[DEFAULT_SIZE * DEFAULT_SIZE] = {
+      CORNER,  ENDPOINT, ENDPOINT, CORNER,   ENDPOINT, TEE,     TEE,
+      TEE,     TEE,      TEE,      ENDPOINT, ENDPOINT, TEE,     ENDPOINT,
+      SEGMENT, ENDPOINT, TEE,      TEE,      CORNER,   SEGMENT, ENDPOINT,
+      TEE,     ENDPOINT, ENDPOINT, ENDPOINT};
+  direction o[DEFAULT_SIZE * DEFAULT_SIZE] = {
+      EAST,  WEST,  EAST,  SOUTH, SOUTH, EAST,  SOUTH, SOUTH, NORTH,
+      WEST,  NORTH, NORTH, EAST,  WEST,  NORTH, EAST,  SOUTH, NORTH,
+      SOUTH, NORTH, EAST,  NORTH, WEST,  NORTH, NORTH};
+
+  return game_new(s, o);
 };
 
-bool game_get_ajacent_square(cgame g, uint i, uint j, direction d, uint *pi_next, uint *pj_next) {
-  switch (d)
-  {
+bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
+                             uint *pi_next, uint *pj_next) {
+  assert(g != NULL && i >= 0 && i < DEFAULT_SIZE && j >= 0 &&
+         j < DEFAULT_SIZE && d >= 0 && d < NB_DIRS && pi_next != NULL &&
+         pj_next != NULL);
+  switch (d) {
   case NORTH:
-    if (i == 0){
+    if (i == 0) {
       return false;
     }
-    *pi_next = i-1;
+    *pi_next = i - 1;
     *pj_next = j;
     break;
   case SOUTH:
-    if (i == DEFAULT_SIZE-1){
+    if (i == DEFAULT_SIZE - 1) {
       return false;
     }
-    *pi_next = i+1;
+    *pi_next = i + 1;
     *pj_next = j;
     break;
   case WEST:
-    if (j == 0){
+    if (j == 0) {
       return false;
     }
     *pi_next = i;
-    *pj_next = j-1;
+    *pj_next = j - 1;
     break;
   case EAST:
-    if (j == DEFAULT_SIZE-1){
+    if (j == DEFAULT_SIZE - 1) {
       return false;
     }
     *pi_next = i;
-    *pj_next = j+1;
+    *pj_next = j + 1;
     break;
   default:
     break;
   }
-  if (*pi_next < 0 || *pi_next > DEFAULT_SIZE || *pj_next < 0 || *pj_next > DEFAULT_SIZE){
-      fprintf(stderr,"Square is outside the grid");
-      return false;
+  if (*pi_next < 0 || *pi_next > DEFAULT_SIZE || *pj_next < 0 ||
+      *pj_next > DEFAULT_SIZE) {
+    fprintf(stderr, "Square is outside the grid");
+    return false;
   }
   return true;
 };
 
-bool  game_has_half_edge(cgame g, uint i, uint j, direction d) {
-    shape shape = game_get_piece_shape(g, i, j);
-    direction orientation = game_get_piece_orientation(g, i, j);
+bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
+  assert(g != NULL && i >= 0 && i < DEFAULT_SIZE && j >= 0 &&
+         j < DEFAULT_SIZE && d >= 0 && d < NB_DIRS);
+  shape shape = game_get_piece_shape(g, i, j);
+  direction orientation = game_get_piece_orientation(g, i, j);
 
-    /* Cas SEGMENT */
-    if (shape == SEGMENT) {
-        if ((orientation == NORTH || orientation == SOUTH) && (d == NORTH || d == SOUTH)) {
-            return true;
-        }
-        if ((orientation == EAST || orientation == WEST) && (d == EAST || d == WEST)) {
-            return true;
-        }
-        return false;
+  /* Cas SEGMENT */
+  if (shape == SEGMENT) {
+    if ((orientation == NORTH || orientation == SOUTH) &&
+        (d == NORTH || d == SOUTH)) {
+      return true;
     }
-
-    /* Cas ENDPOINT */
-    if (shape == ENDPOINT) {
-        return orientation == d;
+    if ((orientation == EAST || orientation == WEST) &&
+        (d == EAST || d == WEST)) {
+      return true;
     }
+    return false;
+  }
 
-    /* Cas CORNER */
-    if (shape == CORNER) {
-        if ((orientation == NORTH && (d == NORTH || d == EAST)) ||
-            (orientation == SOUTH && (d == SOUTH || d == WEST)) ||
-            (orientation == EAST && (d == SOUTH || d == EAST)) ||
-            (orientation == WEST && (d == WEST || d == NORTH))) {
-            return true;
-        }
-        return false;
+  /* Cas ENDPOINT */
+  if (shape == ENDPOINT) {
+    return orientation == d;
+  }
+
+  /* Cas CORNER */
+  if (shape == CORNER) {
+    if ((orientation == NORTH && (d == NORTH || d == EAST)) ||
+        (orientation == SOUTH && (d == SOUTH || d == WEST)) ||
+        (orientation == EAST && (d == SOUTH || d == EAST)) ||
+        (orientation == WEST && (d == WEST || d == NORTH))) {
+      return true;
     }
+    return false;
+  }
 
-    /* Cas TEE */
-    if (shape == TEE) {
-        if ((orientation == NORTH && (d == NORTH || d == EAST || d == WEST)) ||
-            (orientation == SOUTH && (d == SOUTH || d == EAST || d == WEST)) ||
-            (orientation == EAST && (d == EAST || d == NORTH || d == SOUTH)) ||
-            (orientation == WEST && (d == WEST || d == NORTH || d == SOUTH))) {
-            return true;
-        }
-        return false;
+  /* Cas TEE */
+  if (shape == TEE) {
+    if ((orientation == NORTH && (d == NORTH || d == EAST || d == WEST)) ||
+        (orientation == SOUTH && (d == SOUTH || d == EAST || d == WEST)) ||
+        (orientation == EAST && (d == EAST || d == NORTH || d == SOUTH)) ||
+        (orientation == WEST && (d == WEST || d == NORTH || d == SOUTH))) {
+      return true;
     }
+    return false;
+  }
 
-    /* Cas EMPTY */
-    if (shape == EMPTY) {
-        return false;
-    }
+  /* Cas EMPTY */
+  if (shape == EMPTY) {
+    return false;
+  }
 
-    return false; // Valeur par défaut si aucune condition n'est remplie
+  return false; // Valeur par défaut si aucune condition n'est remplie
 }
 
-
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
-  if (d == NORTH){
-    bool status1 = game_has_half_edge(g,i,j,NORTH);
-    if (i == 0){
+  assert(g != NULL && i >= 0 && i < DEFAULT_SIZE && j >= 0 &&
+         j < DEFAULT_SIZE && d >= 0 && d < NB_DIRS);
+  if (d == NORTH) {
+    bool status1 = game_has_half_edge(g, i, j, NORTH);
+    if (i == 0) {
       return status1 ? MISMATCH : NOEDGE;
     }
-    bool status2 = game_has_half_edge(g,i-1,j,SOUTH);
-    if (status1 && status2){
+    bool status2 = game_has_half_edge(g, i - 1, j, SOUTH);
+    if (status1 && status2) {
       return MATCH;
-    }
-    else if (status1 || status2){
+    } else if (status1 || status2) {
       return MISMATCH;
-    }
-    else{
+    } else {
       return NOEDGE;
     }
   }
-  if (d == SOUTH){
-    bool status1 = game_has_half_edge(g,i,j,SOUTH);
-    if (i == DEFAULT_SIZE - 1){
+  if (d == SOUTH) {
+    bool status1 = game_has_half_edge(g, i, j, SOUTH);
+    if (i == DEFAULT_SIZE - 1) {
       return status1 ? MISMATCH : NOEDGE;
     }
-    bool status2 = game_has_half_edge(g,i+1,j,NORTH);
-    if (status1 && status2){
+    bool status2 = game_has_half_edge(g, i + 1, j, NORTH);
+    if (status1 && status2) {
       return MATCH;
-    }
-    else if (status1 || status2){
+    } else if (status1 || status2) {
       return MISMATCH;
-    }
-    else{
+    } else {
       return NOEDGE;
     }
   }
-  if (d == WEST){
-    bool status1 = game_has_half_edge(g,i,j,WEST);
-    if (j == 0){
+  if (d == WEST) {
+    bool status1 = game_has_half_edge(g, i, j, WEST);
+    if (j == 0) {
       return status1 ? MISMATCH : NOEDGE;
     }
-    bool status2 = game_has_half_edge(g,i,j-1,EAST);
-    if (status1 && status2){
+    bool status2 = game_has_half_edge(g, i, j - 1, EAST);
+    if (status1 && status2) {
       return MATCH;
-    }
-    else if (status1 || status2){
+    } else if (status1 || status2) {
       return MISMATCH;
-    }
-    else{
+    } else {
       return NOEDGE;
     }
   }
-  if (d == EAST){
-    bool status1 = game_has_half_edge(g,i,j,EAST);
-    if (j == DEFAULT_SIZE - 1){
+  if (d == EAST) {
+    bool status1 = game_has_half_edge(g, i, j, EAST);
+    if (j == DEFAULT_SIZE - 1) {
       return status1 ? MISMATCH : NOEDGE;
     }
-    bool status2 = game_has_half_edge(g,i,j+1,WEST);
-    if (status1 && status2){
+    bool status2 = game_has_half_edge(g, i, j + 1, WEST);
+    if (status1 && status2) {
       return MATCH;
-    }
-    else if (status1 || status2){
+    } else if (status1 || status2) {
       return MISMATCH;
-    }
-    else{
+    } else {
       return NOEDGE;
     }
   }
@@ -222,7 +214,8 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
 };
 
 bool game_is_well_paired(cgame g) {
-  if(g==NULL){
+  assert(g != NULL);
+  if (g == NULL) {
     fprintf(stderr, "Le jeu donnée n'existe pas");
     return false;
   }
@@ -230,59 +223,66 @@ bool game_is_well_paired(cgame g) {
   for (int i = 0; i < DEFAULT_SIZE; i++) {
     for (int j = 0; j < DEFAULT_SIZE; j++) {
       tester = tester && ((game_check_edge(g, i, j, 0) != 1) &&
-                (game_check_edge(g, i, j, 1) != 1) &&
-                (game_check_edge(g, i, j, 2) != 1) &&
-                (game_check_edge(g, i, j, 3) != 1));
+                          (game_check_edge(g, i, j, 1) != 1) &&
+                          (game_check_edge(g, i, j, 2) != 1) &&
+                          (game_check_edge(g, i, j, 3) != 1));
     }
   }
-  
-  return tester; 
-} 
 
-static void game_connected_rec(cgame g, bool tab[], int cell){
+  return tester;
+}
+
+static void game_connected_rec(cgame g, bool tab[], int cell) {
   tab[cell] = true;
 
   int ligne = cell / DEFAULT_SIZE;
   int col = cell % DEFAULT_SIZE;
 
-  if (game_check_edge(g,(ligne),(col),NORTH) == MATCH && !tab[cell - DEFAULT_SIZE]){
-    game_connected_rec(g,tab,cell - DEFAULT_SIZE);
+  if (game_check_edge(g, (ligne), (col), NORTH) == MATCH &&
+      !tab[cell - DEFAULT_SIZE]) {
+    game_connected_rec(g, tab, cell - DEFAULT_SIZE);
   }
-   if (game_check_edge(g,(ligne),(col),EAST) == MATCH && !tab[cell + 1]){
-    game_connected_rec(g,tab,cell + 1);
+  if (game_check_edge(g, (ligne), (col), EAST) == MATCH && !tab[cell + 1]) {
+    game_connected_rec(g, tab, cell + 1);
   }
-  if (game_check_edge(g,(ligne),(col),SOUTH) == MATCH && !tab[cell + DEFAULT_SIZE]){
-    game_connected_rec(g,tab,cell + DEFAULT_SIZE);
+  if (game_check_edge(g, (ligne), (col), SOUTH) == MATCH &&
+      !tab[cell + DEFAULT_SIZE]) {
+    game_connected_rec(g, tab, cell + DEFAULT_SIZE);
   }
-  if (game_check_edge(g,(ligne),(col),WEST) == MATCH && !tab[cell - 1]){
-    game_connected_rec(g,tab,cell - 1);
+  if (game_check_edge(g, (ligne), (col), WEST) == MATCH && !tab[cell - 1]) {
+    game_connected_rec(g, tab, cell - 1);
   }
 }
 
 bool game_is_connected(cgame g) {
-
-  if(game_equal(g, game_new_empty(), true)){
+  assert(g != NULL);
+  game aux = game_new_empty();
+  if (game_equal(g, aux, true)) {
+    game_delete(aux);
     return true;
   }
+  game_delete(aux);
 
-  bool visited[DEFAULT_SIZE*DEFAULT_SIZE];
+  bool visited[DEFAULT_SIZE * DEFAULT_SIZE];
   memset(visited, 0, sizeof(visited));
 
   int cell = 0;
-  while(game_get_piece_shape(g,cell/DEFAULT_SIZE, cell%DEFAULT_SIZE) == EMPTY){
-    cell = rand()%(DEFAULT_SIZE*DEFAULT_SIZE);
+  while (game_get_piece_shape(g, cell / DEFAULT_SIZE, cell % DEFAULT_SIZE) ==
+         EMPTY) {
+    cell = rand() % (DEFAULT_SIZE * DEFAULT_SIZE);
   }
 
   game_connected_rec(g, visited, cell);
 
-  for(int i =0; i<DEFAULT_SIZE;i++){
-    for(int j =0; j<DEFAULT_SIZE;j++){
-      if(game_get_piece_shape(g,i,j) != EMPTY && !visited[i * DEFAULT_SIZE + j]){
+  for (int i = 0; i < DEFAULT_SIZE; i++) {
+    for (int j = 0; j < DEFAULT_SIZE; j++) {
+      if (game_get_piece_shape(g, i, j) != EMPTY &&
+          !visited[i * DEFAULT_SIZE + j]) {
         return false;
         break;
       }
     }
   }
+
   return true;
 }
-

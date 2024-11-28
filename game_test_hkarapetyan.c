@@ -22,8 +22,9 @@ bool test_game_delete_null() {
 }
 
 bool test_game_delete() {
-  cgame g1 = game_default();
+  game g1 = game_default();
   game g2 = game_copy(g1);
+  game_delete(g1);
   game_delete(g2);
   return true;
 }

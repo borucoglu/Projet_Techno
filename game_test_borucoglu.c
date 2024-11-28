@@ -89,7 +89,8 @@ bool test_game_equal() {
   // testing the case where 2 games are completely different s and d exclude
   // the last element of shape and direction respectively, s2 and d2 include
   // only that one excluded element.
-
+  game_delete(g1);
+  game_delete(g2);
   g1 = game_new(s, d);
   g2 = game_new(s2, d2);
   if ((game_equal(g1, g2, true) != false) ||
@@ -99,6 +100,7 @@ bool test_game_equal() {
     return false;
   }
 
+  game_delete(g2);
   g2 = game_new(s2, d); // to make sure it's not just checking the direction
                         // when ignore direction is false
   if (game_equal(g1, g2, false) != false) {
@@ -167,10 +169,12 @@ bool test_game_play_move() {
                 // should be back to what it was before we did anything
 
       if (game_get_piece_orientation(g, i, j) != prev) {
+        game_delete(g);
         return false;
       }
     }
   }
+  game_delete(g);
   return true;
 }
 
@@ -234,17 +238,24 @@ bool test_game_default_solution() {
   game def = game_default();
   game sol = game_default_solution();
   if (sol == NULL) {
+    game_delete(def);
+    game_delete(sol);
     return false;
   }
   if (!game_equal(def, sol,
                   true)) { // the default game and its solution should be equal
     // when orientation is ignored
+    game_delete(def);
+    game_delete(sol);
     return false;
   }
   if (!game_won(sol)) { // the default solution is a solution
+    game_delete(def);
+    game_delete(sol);
     return false;
   }
-
+  game_delete(def);
+  game_delete(sol);
   return true;
 }
 
@@ -260,9 +271,9 @@ bool test_game_is_well_paired() { // cant find the bug
   for (int i = 0; i < DEFAULT_SIZE; i++) {
     for (int j = 0; j < DEFAULT_SIZE; j++) {
       tester = tester && ((game_check_edge(g, i, j, 0) != 1) &&
-                (game_check_edge(g, i, j, 1) != 1) &&
-                (game_check_edge(g, i, j, 2) != 1) &&
-                (game_check_edge(g, i, j, 3) != 1));
+                          (game_check_edge(g, i, j, 1) != 1) &&
+                          (game_check_edge(g, i, j, 2) != 1) &&
+                          (game_check_edge(g, i, j, 3) != 1));
     }
   } // manually checking if a random game is well paired to compare with
     // game_is_well_paired()
@@ -271,14 +282,17 @@ bool test_game_is_well_paired() { // cant find the bug
     game_delete(g);
     return false;
   }
+  game_delete(g);
   g = game_new_empty();
   if (!game_is_well_paired(g)) {
     return false;
   }
+  game_delete(g);
   g = game_default_solution();
   if (!game_is_well_paired(g)) {
     return false;
   }
+  game_delete(g);
   g = game_default();
   if (game_is_well_paired(g)) {
     return false;
