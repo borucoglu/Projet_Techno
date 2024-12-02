@@ -14,6 +14,9 @@ game game_new_empty(void) {
     g->shapes[i] = EMPTY;
     g->orientations[i] = NORTH;
   }
+  g->nb_cols = DEFAULT_SIZE;
+  g->nb_rows = DEFAULT_SIZE;
+  g->wrapping = false;
   return g;
 };
 
@@ -29,8 +32,8 @@ game game_new(shape *shapes, direction *orientations) {
 game game_copy(cgame g) {
   assert(g != NULL);
   game copied_game = game_new_empty();
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  for (int i = 0; i < g->nb_cols; i++) {
+    for (int j = 0; j < g->nb_rows; j++) {
       shape copied_shape = game_get_piece_shape(g, i, j);
       game_set_piece_shape(copied_game, i, j, copied_shape);
       direction copied_orientation = game_get_piece_orientation(g, i, j);
@@ -44,7 +47,11 @@ bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
   assert(g1 != NULL && g2 != NULL);
   bool tester_shape = true;
   bool tester_direction = true;
-  for (int i = 0; i < DEFAULT_SIZE * DEFAULT_SIZE; i++) {
+  if((g1->nb_cols != g2->nb_cols) || (g1->nb_rows != g2->nb_rows)){
+    return false;
+  }
+
+  for (int i = 0; i < g1->nb_rows * g1->nb_cols; i++) {
     tester_shape = (g1->shapes[i] == g2->shapes[i]);
     tester_direction = (g1->orientations[i] == g2->orientations[i]);
     if (!(tester_shape) || !(ignore_orientation || tester_direction))
@@ -64,27 +71,27 @@ void game_delete(game g) {
 };
 
 void game_set_piece_shape(game g, uint i, uint j, shape s) {
-  assert(g != NULL && i >= 0 && i < DEFAULT_SIZE && j >= 0 && j < DEFAULT_SIZE);
+  assert(g != NULL && i >= 0 && i < g->nb_cols && j >= 0 && j < g->nb_rows);
   g->shapes[i * (DEFAULT_SIZE) + j] = s;
 };
 
 void game_set_piece_orientation(game g, uint i, uint j, direction o) {
-  assert(g != NULL && i >= 0 && i < DEFAULT_SIZE && j >= 0 && j < DEFAULT_SIZE);
+  assert(g != NULL && i >= 0 && i < g->nb_cols && j >= 0 && j < g->nb_rows);
   g->orientations[i * (DEFAULT_SIZE) + j] = o;
 };
 
 shape game_get_piece_shape(cgame g, uint i, uint j) {
-  assert(g != NULL && i >= 0 && i < DEFAULT_SIZE && j >= 0 && j < DEFAULT_SIZE);
+  assert(g != NULL && i >= 0 && i < g->nb_cols && j >= 0 && j < g->nb_rows);
   return g->shapes[i * (DEFAULT_SIZE) + j];
 };
 
 direction game_get_piece_orientation(cgame g, uint i, uint j) {
-  assert(g != NULL && i >= 0 && i < DEFAULT_SIZE && j >= 0 && j < DEFAULT_SIZE);
+  assert(g != NULL && i >= 0 && i < g->nb_cols && j >= 0 && j < g->nb_rows);
   return g->orientations[i * (DEFAULT_SIZE) + j];
 }
 
 void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
-  assert(g != NULL && i >= 0 && i < DEFAULT_SIZE && j >= 0 && j < DEFAULT_SIZE);
+  assert(g != NULL && i >= 0 && i < g->nb_cols && j >= 0 && j < g->nb_rows);
   game_set_piece_orientation(
       g, i, j,
       (game_get_piece_orientation(g, i, j) + nb_quarter_turns) % NB_DIRS);
@@ -97,8 +104,8 @@ bool game_won(cgame g) {
 
 void game_reset_orientation(game g) {
   assert(g != NULL);
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  for (int i = 0; i < g->nb_cols; i++) {
+    for (int j = 0; j < g->nb_rows; j++) {
       game_set_piece_orientation(g, i, j, NORTH);
     }
   }
@@ -106,8 +113,8 @@ void game_reset_orientation(game g) {
 
 void game_shuffle_orientation(game g) {
   assert(g != NULL);
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  for (int i = 0; i < g->nb_cols; i++) {
+    for (int j = 0; j < g->nb_rows; j++) {
       game_set_piece_orientation(g, i, j, rand() % NB_DIRS);
     }
   }

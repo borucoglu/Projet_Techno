@@ -7,6 +7,7 @@ struct game_s {
                            // every cell
   int nb_rows; // number of lines 
   int nb_cols; //number of columns
+  bool wrapping;
 };
 // to access the shape or orientation of cell (i,j): (shape or
 // orientation)[i+DEFAULT_SIZE *j]
