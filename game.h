@@ -29,6 +29,7 @@ typedef enum {
   SEGMENT,   /**< segment shape '|' */
   CORNER,    /**< corner shape '└' */
   TEE,       /**< tee shape '┴' */
+  CROSS,     /**< cross shape '┼' */
   NB_SHAPES  /**< nb of shapes */
 } shape;
 
@@ -46,19 +47,19 @@ typedef enum {
 /**
  * @brief The structure pointer that stores the game state.
  **/
-typedef struct game_s *game;
+typedef struct game_s* game;
 
 /**
  * @brief The structure constant pointer that stores the game state.
  * @details That means that it is not possible to modify the game using this
  * pointer.
  **/
-typedef const struct game_s *cgame;
+typedef const struct game_s* cgame;
 
 /**
  * @brief Creates a new empty game with defaut size.
- * @details All squares are initialized with an empty shape, placed in the
- *north orientation.
+ * @details All squares are initialized with an empty shape, placed in the north
+ * orientation.
  * @return the created game
  **/
 game game_new_empty(void);
@@ -76,7 +77,7 @@ game game_new_empty(void);
  * NULL.
  * @return the created game
  **/
-game game_new(shape *shapes, direction *orientations);
+game game_new(shape* shapes, direction* orientations);
 
 /**
  * @brief Duplicates a game.
@@ -174,8 +175,8 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns);
  * @brief Checks if the game is won.
  * @param g the game
  * @details This function checks that all the game rules are satisfied. More
- * precisely, it checks that all the pieces in the grid are well paired and
- *form a connected graph (possibly with cycles).
+ * precisely, it checks that all the pieces in the grid are well paired and form
+ * a connected graph (possibly with cycles).
  * @pre @p g must be a valid pointer toward a game structure.
  * @return true if the game is won, false otherwise
  **/
@@ -195,4 +196,4 @@ void game_reset_orientation(game g);
  */
 void game_shuffle_orientation(game g);
 
-#endif // __GAME_H__
+#endif  // __GAME_H__
