@@ -51,10 +51,7 @@ typedef struct {
 /*+ L'historique lui-même +*/
 /***************************/
 
-/**
- * @brief
- * Le nombre maximal d'entrées que peut contenir l'historique.
- */
+
 
  /**
   * @brief
