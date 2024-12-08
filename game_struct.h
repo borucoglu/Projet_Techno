@@ -1,5 +1,6 @@
 #ifndef game_struct
 #define game_struct
+#include "history.h"
 
 struct game_s {
   shape *shapes; // one single array that stores the shape of every cell
@@ -8,6 +9,7 @@ struct game_s {
   int nb_rows; // number of lines 
   int nb_cols; //number of columns
   bool wrapping;
+  history *log;
 };
 // to access the shape or orientation of cell (i,j): (shape or
 // orientation)[i+DEFAULT_SIZE *j]

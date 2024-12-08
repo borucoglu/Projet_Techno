@@ -10,7 +10,7 @@ set(MEMORYCHECK_COMMAND_OPTIONS "--leak-check=full --show-reachable=yes --show-l
 
 add_executable(game_text game_text.c)
 target_link_libraries(game_text game)
-add_library(game game.c game_aux.c game_ext.c)
+add_library(game game.c game_aux.c game_ext.c stack.c history.c)
 
 add_executable(game_test_borucoglu game_test_borucoglu.c)
 target_link_libraries(game_test_borucoglu game)

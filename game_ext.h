@@ -11,6 +11,7 @@
 #include <stdbool.h>
 
 #include "game.h"
+#include "history.h"
 
 /**
  * @name Extended Functions

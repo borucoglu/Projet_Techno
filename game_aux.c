@@ -34,8 +34,9 @@ game game_default(void) {
       WEST, NORTH, WEST,  NORTH, SOUTH, SOUTH, WEST,  NORTH, EAST,
       EAST, EAST,  NORTH, WEST,  WEST,  EAST,  SOUTH, SOUTH, NORTH,
       WEST, NORTH, EAST,  WEST,  SOUTH, EAST,  SOUTH};
-
-  return game_new(expected_shapes, expected_directions);
+  game g = game_new(expected_shapes, expected_directions);
+  g->log = create_history();
+  return g;
 }
 
 game game_default_solution(void) {
