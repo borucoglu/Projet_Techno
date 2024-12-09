@@ -67,5 +67,7 @@ add_test(test_tardeven_check_edge_east ./game_test_tardeven check_edge_east)
 add_test(test_tardeven_check_edge_west ./game_test_tardeven check_edge_west)
 add_test(test_tardeven_check_edge_border ./game_test_tardeven check_edge_border)
 add_test(test_tardeven_won2 ./game_test_tardeven won2)
+add_test(test_tardeven_nb_rows ./game_test_tardeven nb_rows)
+add_test(test_tardeven_nb_cols ./game_test_tardeven nb_cols)
 
 

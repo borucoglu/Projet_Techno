@@ -5,6 +5,7 @@
 
 #include "game.h"
 #include "game_aux.h"
+#include "game_ext.h"
 
 int test_dummy(void) { return EXIT_SUCCESS; }
 
@@ -954,6 +955,54 @@ bool test_won2(void) {
   return true;
 }
 
+bool test_game_nb_rows(void){
+  game g = game_new_empty_ext(3, 3, false);
+  if (game_nb_rows(g) != 3){
+    game_delete(g);
+    return false;
+  }
+  game_delete(g);
+
+  game g1 = game_new_empty_ext(5, 2, true);
+  if (game_nb_rows(g1) != 5){
+    game_delete(g1);
+    return false;
+  }
+  game_delete(g1);
+
+  game g2 = game_new_empty_ext(4, 8, false);
+  if (game_nb_rows(g2) != 4){
+    game_delete(g2);
+    return false;
+  }
+  game_delete(g2);
+  return true;
+}
+
+bool test_game_nb_cols(void){
+  game g = game_new_empty_ext(3, 3, false);
+  if (game_nb_cols(g) != 3){
+    game_delete(g);
+    return false;
+  }
+  game_delete(g);
+
+  game g1 = game_new_empty_ext(5, 2, true);
+  if (game_nb_cols(g1) != 2){
+    game_delete(g1);
+    return false;
+  }
+  game_delete(g1);
+
+  game g2 = game_new_empty_ext(4, 8, false);
+  if (game_nb_cols(g2) != 8){
+    game_delete(g2);
+    return false;
+  }
+  game_delete(g2);
+  return true;
+}
+
 int main(int arg, char *argc[]) {
   bool ok = false;
   if (strcmp(argc[1], "dummy") == 0) {
@@ -996,8 +1045,11 @@ int main(int arg, char *argc[]) {
     ok = test_game_check_edge_border();
   } else if (strcmp(argc[1], "won2") == 0) {
     ok = test_won2();
+  } else if (strcmp(argc[1], "nb_rows") == 0) {
+    ok = test_game_nb_rows();
+  } else if (strcmp(argc[1], "nb_cols") == 0) {
+    ok = test_game_nb_cols();
   }
-
   else {
     fprintf(stderr, "Error: test \"%s\" not found!\n", argc[1]);
     exit(EXIT_FAILURE);
