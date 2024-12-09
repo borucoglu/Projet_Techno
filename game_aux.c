@@ -54,8 +54,8 @@ game game_default_solution(void) {
 
 bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
                              uint *pi_next, uint *pj_next) {
-  assert(g != NULL && i >= 0 && i < DEFAULT_SIZE && j >= 0 &&
-         j < DEFAULT_SIZE && d >= 0 && d < NB_DIRS && pi_next != NULL &&
+  assert(g != NULL && i >= 0 && i < g->nb_cols && j >= 0 &&
+         j < g->nb_rows && d >= 0 && d < NB_DIRS && pi_next != NULL &&
          pj_next != NULL);
   switch (d) {
   case NORTH:
@@ -66,7 +66,7 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
     *pj_next = j;
     break;
   case SOUTH:
-    if (i == DEFAULT_SIZE - 1) {
+    if (i == g->nb_cols - 1) {
       return false;
     }
     *pi_next = i + 1;
