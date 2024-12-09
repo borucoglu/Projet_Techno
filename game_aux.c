@@ -6,21 +6,101 @@
 #include <stdlib.h>
 #include <string.h>
 
+static void print_caractere(shape s, direction d){
+  switch (s)
+  {
+  case EMPTY:
+    printf(" ");
+    break;
+  case ENDPOINT:
+    switch (d)
+    {
+    case NORTH:
+      printf("^ ");
+      break;
+    case EAST:
+      printf("> ");
+      break;
+    case SOUTH:
+      printf("v ");
+      break;
+    case WEST:
+      printf("< ");
+      break;
+    default:
+      break;
+    }
+  case SEGMENT:
+    switch (d)
+    {
+    case NORTH:
+      printf("| ");
+      break;
+    case EAST:
+      printf("- ");
+      break;
+    case SOUTH:
+      printf("| ");
+      break;
+    case WEST:
+      printf("- ");
+      break;
+    default:
+      break;
+    }
+  case CORNER:
+    switch (d)
+    {
+    case NORTH:
+      printf("└ ");
+      break;
+    case EAST:
+      printf("┌ ");
+      break;
+    case SOUTH:
+      printf("┐ ");
+      break;
+    case WEST:
+      printf("┘ ");
+      break;
+    default:
+      break;
+    }
+  case TEE:
+    switch (d)
+    {
+    case NORTH:
+      printf("┴ ");
+      break;
+    case EAST:
+      printf("├ ");
+      break;
+    case SOUTH:
+      printf("┬ ");
+      break;
+    case WEST:
+      printf("┤ ");
+      break;
+    default:
+      break;
+    }
+  case CROSS:
+    printf("+ ");
+  default:
+    break;
+  }
+}
+
 void game_print(cgame g) {
   assert(g != NULL);
-  const char *shapes[20] = {" ", " ", " ", " ", "^", ">", "v", "<", "|", "-",
-                            "|", "-", "└", "┌", "┐", "┘", "┴", "├", "┬", "┤"};
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  for (int i = 0; i < g->nb_cols; i++) {
+    for (int j = 0; j < g->nb_rows; j++) {
       shape s = game_get_piece_shape(g, i, j);
       direction d = game_get_piece_orientation(g, i, j);
-      int index_shape = s * (NB_SHAPES - 1) + d;
-      if (index_shape >= 0 && index_shape < 20)
-        printf("%s ", shapes[index_shape]);
+      print_caractere(s, d);
     }
     printf("\n");
   }
-  return;
 }
 
 game game_default(void) {
