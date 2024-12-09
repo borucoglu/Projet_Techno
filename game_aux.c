@@ -143,7 +143,10 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
     }
     return false;
   }
-
+  /*Cas CROSS*/
+  if (shape == CROSS){
+    return true;
+  }
   /* Cas EMPTY */
   if (shape == EMPTY) {
     return false;
