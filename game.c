@@ -19,6 +19,7 @@ game game_new_empty(void) {
   g->nb_cols = DEFAULT_SIZE;
   g->nb_rows = DEFAULT_SIZE;
   g->wrapping = false;
+  g->log = create_history();
   return g;
 };
 
