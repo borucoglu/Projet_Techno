@@ -1003,6 +1003,50 @@ bool test_game_nb_cols(void){
   return true;
 }
 
+bool test_game_new_empty_ext(void){
+  game g = game_new_empty_ext(5, 5, true);
+  shape s;
+  direction d;
+  for(int i = 0; i < 5; i++){
+    for(int j = 0; j < 5; j++){
+      s = game_get_piece_shape(g, i, j);
+      d = game_get_piece_orientation(g, i, j);
+      if (s != EMPTY || d != NORTH){
+        game_delete(g);
+        return false;
+      }
+    }
+  }
+  game_delete(g);
+
+  game g1 = game_new_empty_ext(10, 4, true);
+  for(int i = 0; i < 10; i++){
+    for(int j = 0; j < 4; j++){
+      s = game_get_piece_shape(g, i, j);
+      d = game_get_piece_orientation(g, i, j);
+      if (s != EMPTY || d != NORTH){
+        game_delete(g1);
+        return false;
+      }
+    }
+  }
+  game_delete(g1);
+
+  game g2 = game_new_empty_ext(4, 9, true);
+  for(int i = 0; i < 4; i++){
+    for(int j = 0; j < 9; j++){
+      s = game_get_piece_shape(g, i, j);
+      d = game_get_piece_orientation(g, i, j);
+      if (s != EMPTY || d != NORTH){
+        game_delete(g2);
+        return false;
+      }
+    }
+  }
+  game_delete(g2);
+
+}
+
 int main(int arg, char *argc[]) {
   bool ok = false;
   if (strcmp(argc[1], "dummy") == 0) {
@@ -1049,6 +1093,8 @@ int main(int arg, char *argc[]) {
     ok = test_game_nb_rows();
   } else if (strcmp(argc[1], "nb_cols") == 0) {
     ok = test_game_nb_cols();
+  } else if (strcmp(argc[1], "new_empty_ext") == 0) {
+    ok = test_game_new_empty_ext();
   }
   else {
     fprintf(stderr, "Error: test \"%s\" not found!\n", argc[1]);
