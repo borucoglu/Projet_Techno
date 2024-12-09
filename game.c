@@ -19,6 +19,7 @@ game game_new_empty(void) {
   g->nb_cols = DEFAULT_SIZE;
   g->nb_rows = DEFAULT_SIZE;
   g->wrapping = false;
+  g->log = create_history();
   return g;
 };
 
@@ -74,22 +75,22 @@ void game_delete(game g) {
 
 void game_set_piece_shape(game g, uint i, uint j, shape s) {
   assert(g != NULL && i >= 0 && i < g->nb_cols && j >= 0 && j < g->nb_rows);
-  g->shapes[i * (DEFAULT_SIZE) + j] = s;
+  g->shapes[i * (g->nb_cols) + j] = s;
 };
 
 void game_set_piece_orientation(game g, uint i, uint j, direction o) {
   assert(g != NULL && i >= 0 && i < g->nb_cols && j >= 0 && j < g->nb_rows);
-  g->orientations[i * (DEFAULT_SIZE) + j] = o;
+  g->orientations[i * (g->nb_cols) + j] = o;
 };
 
 shape game_get_piece_shape(cgame g, uint i, uint j) {
   assert(g != NULL && i >= 0 && i < g->nb_cols && j >= 0 && j < g->nb_rows);
-  return g->shapes[i * (DEFAULT_SIZE) + j];
+  return g->shapes[i * (g->nb_cols) + j];
 };
 
 direction game_get_piece_orientation(cgame g, uint i, uint j) {
   assert(g != NULL && i >= 0 && i < g->nb_cols && j >= 0 && j < g->nb_rows);
-  return g->orientations[i * (DEFAULT_SIZE) + j];
+  return g->orientations[i * (g->nb_cols) + j];
 }
 
 
