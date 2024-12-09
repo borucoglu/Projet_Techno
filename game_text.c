@@ -57,6 +57,7 @@ int main(void) {
   } else {
     printf("shame\n");
   }
+  free_history(g->log);
   game_delete(g);
   return EXIT_SUCCESS;
 }

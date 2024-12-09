@@ -92,22 +92,14 @@ direction game_get_piece_orientation(cgame g, uint i, uint j) {
   return g->orientations[i * (DEFAULT_SIZE) + j];
 }
 
-static turn *create_turn(int i, int j, int move){
-  turn *t = malloc(sizeof(turn));
-  t->i = i;
-  t->j = j;
-  t->move = move;
-  return t;
-}
-
 
 void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
   assert(g != NULL && i >= 0 && i < g->nb_cols && j >= 0 && j < g->nb_rows);
   game_set_piece_orientation(
       g, i, j,
       (game_get_piece_orientation(g, i, j) + nb_quarter_turns) % NB_DIRS);
-  turn *t = create_turn(i, j, nb_quarter_turns);
-  add_entry_history(*t, g->log);
+  turn t = {.i = i, .j = j, .move = nb_quarter_turns};
+  add_entry_history(t, g->log);
 };
 
 bool game_won(cgame g) {
