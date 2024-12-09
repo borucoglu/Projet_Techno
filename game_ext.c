@@ -29,9 +29,22 @@ bool game_is_wrapping(cgame g){
 }
 
 void game_undo(game g){
-    return;
+    turn *t = last_move_history(g->log);
+    if (t == NULL){
+        printf("rien a annuler :(\n");
+        return;
+    }
+    int inverse_move = (-t->move + NB_DIRS) % NB_DIRS;
+    game_set_piece_orientation(g, t->i, t->j, (game_get_piece_orientation(g, t->i, t->j) + inverse_move) % NB_DIRS);
+    rewind_history(g->log);
 }
 
 void game_redo(game g){
-    return;
+    turn *t = next_move_history(g->log);
+     if (t == NULL){
+        printf("rien a restorer :(\n");
+        return;
+    }
+    game_play_move(g, t->i, t->j, t->move);
+    continue_history(g->log);
 }
