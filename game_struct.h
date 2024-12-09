@@ -6,8 +6,8 @@ struct game_s {
   shape *shapes; // one single array that stores the shape of every cell
   direction *orientations; // one single array that stores the orientation of
                            // every cell
-  int nb_rows; // number of lines 
-  int nb_cols; //number of columns
+  uint nb_rows; // number of lines 
+  uint nb_cols; //number of columns
   bool wrapping;
   history *log;
 };
