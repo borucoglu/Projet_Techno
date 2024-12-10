@@ -2,14 +2,15 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
 #include "game.h"
 #include "game_aux.h"
+#include "game_ext.h"
 
 int test_dummy() { return EXIT_SUCCESS; }
 
 bool test_game_print() {
   game g = game_default();
+  printf("Rows est %u, Cols est %u\n", game_nb_rows(g), game_nb_cols(g));
   game_print(g);
   game_delete(g);
   return true;

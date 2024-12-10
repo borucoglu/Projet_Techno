@@ -30,6 +30,7 @@ static void print_caractere(shape s, direction d){
     default:
       break;
     }
+    break;
   case SEGMENT:
     switch (d)
     {
@@ -48,6 +49,7 @@ static void print_caractere(shape s, direction d){
     default:
       break;
     }
+    break;
   case CORNER:
     switch (d)
     {
@@ -66,6 +68,7 @@ static void print_caractere(shape s, direction d){
     default:
       break;
     }
+    break;
   case TEE:
     switch (d)
     {
@@ -84,6 +87,7 @@ static void print_caractere(shape s, direction d){
     default:
       break;
     }
+    break;
   case CROSS:
     printf("+ ");
   default:
@@ -93,8 +97,8 @@ static void print_caractere(shape s, direction d){
 
 void game_print(cgame g) {
   assert(g != NULL);
-  for (int i = 0; i < g->nb_cols; i++) {
-    for (int j = 0; j < g->nb_rows; j++) {
+  for (int i = 0; i < g->nb_rows; i++) {
+    for (int j = 0; j < g->nb_cols; j++) {
       shape s = game_get_piece_shape(g, i, j);
       direction d = game_get_piece_orientation(g, i, j);
       print_caractere(s, d);

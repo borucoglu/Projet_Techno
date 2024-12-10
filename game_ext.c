@@ -17,24 +17,29 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
     g->shapes = malloc(nb_rows * nb_cols * sizeof(shape));
     g->orientations = malloc(nb_rows * nb_cols * sizeof(direction));
 
-    for (int i = 0; i < nb_cols; i++) {
-        for (int j = 0; j < nb_rows; j++){
+    g->nb_cols = nb_cols;
+    g->nb_rows = nb_rows;
+    g->wrapping = wrapping;
+
+    for (uint i = 0; i < nb_rows; i++) {
+        for (uint j = 0; j < nb_cols; j++){
             game_set_piece_shape(g, i, j, EMPTY);
             game_set_piece_orientation(g, i, j, NORTH);
         }
     }
-    g->nb_cols = nb_cols;
-    g->nb_rows = nb_rows;
-    g->wrapping = wrapping;
     return g;
 }
 
 game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes, direction *orientations, bool wrapping) {
   game g = game_new_empty_ext(nb_rows, nb_cols, wrapping);
-  for (int i = 0; i < nb_cols; i++) {
-    for (int j = 0; j < nb_rows; j++){
-        g->orientations[i * nb_cols + j] = orientations ? orientations[i * nb_cols + j] : NORTH;
-        g->shapes[i * nb_cols + j] = shapes ? shapes[i * nb_cols + j] : EMPTY;
+  if (!g) return NULL; 
+  for (uint i = 0; i < nb_rows; i++) {
+    for (uint j = 0; j < nb_cols; j++){
+        shape s = shapes ? shapes[i * nb_cols + j] : EMPTY;
+        game_set_piece_shape(g, i, j, s);
+
+        direction d = orientations ? orientations[i * nb_cols + j] : NORTH;
+        game_set_piece_orientation(g, i, j, d);
     }
   }
   return g;
