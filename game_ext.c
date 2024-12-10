@@ -51,7 +51,7 @@ uint game_nb_cols(cgame g){
 }
 
 bool game_is_wrapping(cgame g){
-    return false;
+    return g->wrapping;
 }
 
 void game_undo(game g){
