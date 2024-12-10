@@ -7,7 +7,7 @@ typedef struct history {
 } history;
 
 history *create_history(void) {
-  history *h = malloc(sizeof(struct history));
+  history *h = malloc(sizeof(history));
   h->past = create_empty_stack();
   h->futur = create_empty_stack();
   return h;

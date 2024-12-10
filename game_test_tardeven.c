@@ -1044,7 +1044,7 @@ bool test_game_new_empty_ext(void){
     }
   }
   game_delete(g2);
-
+  return true;
 }
 
 int main(int arg, char *argc[]) {

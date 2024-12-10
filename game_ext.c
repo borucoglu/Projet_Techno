@@ -19,8 +19,8 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
 
     for (int i = 0; i < nb_cols; i++) {
         for (int j = 0; j < nb_rows; j++){
-            g->shapes[i * nb_cols + j] = EMPTY;
-            g->orientations[i * nb_cols + j] = NORTH;
+            game_set_piece_shape(g, i, j, EMPTY);
+            game_set_piece_orientation(g, i, j, NORTH);
         }
     }
     g->nb_cols = nb_cols;

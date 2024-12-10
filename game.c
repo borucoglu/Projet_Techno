@@ -69,6 +69,7 @@ void game_delete(game g) {
   }
   free(g->shapes);
   free(g->orientations);
+  free_history(g->log);
   free(g);
   return;
 };
