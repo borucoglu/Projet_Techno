@@ -62,7 +62,7 @@ bool game_is_wrapping(cgame g){
 void game_undo(game g){
     turn *t = last_move_history(g->log);
     if (t == NULL){
-        printf("rien a annuler :(\n");
+        printf("Nothing to undo :(\n");
         return;
     }
     int inverse_move = (-t->move + NB_DIRS) % NB_DIRS;
@@ -73,7 +73,7 @@ void game_undo(game g){
 void game_redo(game g){
     turn *t = next_move_history(g->log);
      if (t == NULL){
-        printf("rien a restorer :(\n");
+        printf("Nothing to redo :(\n");
         return;
     }
     game_play_move(g, t->i, t->j, t->move);

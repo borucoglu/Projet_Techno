@@ -136,6 +136,7 @@ game game_default_solution(void) {
 
   return game_new(s, o);
 };
+
 static bool get_adj_no_wrap(cgame g, uint i, uint j, direction d, uint *pi_next,
                             uint *pj_next) {
   switch (d) {
@@ -180,7 +181,6 @@ static bool get_adj_no_wrap(cgame g, uint i, uint j, direction d, uint *pi_next,
 
 static bool get_adj_wrap(cgame g, uint i, uint j, direction d, uint *pi_next,
                          uint *pj_next) {
-
   switch (d) {
   case NORTH:
     if (i == 0) {
@@ -224,8 +224,8 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
 
 
 bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
-  assert(g != NULL && i >= 0 && i < DEFAULT_SIZE && j >= 0 &&
-         j < DEFAULT_SIZE && d >= 0 && d < NB_DIRS);
+  assert(g != NULL && i >= 0 && i < g->nb_cols && j >= 0 &&
+         j < g->nb_rows && d >= 0 && d < NB_DIRS);
   shape shape = game_get_piece_shape(g, i, j);
   direction orientation = game_get_piece_orientation(g, i, j);
 
@@ -281,8 +281,9 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
 }
 
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
-  assert(g != NULL && i >= 0 && i < DEFAULT_SIZE && j >= 0 &&
-         j < DEFAULT_SIZE && d >= 0 && d < NB_DIRS);
+  assert(g != NULL && i >= 0 && i < g->nb_cols && j >= 0 &&
+         j < g->nb_rows && d >= 0 && d < NB_DIRS);
+
   if (d == NORTH) {
     bool status1 = game_has_half_edge(g, i, j, NORTH);
     if (i == 0) {
@@ -299,7 +300,7 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   }
   if (d == SOUTH) {
     bool status1 = game_has_half_edge(g, i, j, SOUTH);
-    if (i == DEFAULT_SIZE - 1) {
+    if (i == g->nb_cols - 1) {
       return status1 ? MISMATCH : NOEDGE;
     }
     bool status2 = game_has_half_edge(g, i + 1, j, NORTH);
@@ -327,7 +328,7 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   }
   if (d == EAST) {
     bool status1 = game_has_half_edge(g, i, j, EAST);
-    if (j == DEFAULT_SIZE - 1) {
+    if (j == g->nb_rows - 1) {
       return status1 ? MISMATCH : NOEDGE;
     }
     bool status2 = game_has_half_edge(g, i, j + 1, WEST);
@@ -345,12 +346,12 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
 bool game_is_well_paired(cgame g) {
   assert(g != NULL);
   if (g == NULL) {
-    fprintf(stderr, "Le jeu donnée n'existe pas");
+    fprintf(stderr, "Geme ddin't exist\n");
     return false;
   }
   bool tester = true;
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  for (int i = 0; i < g->nb_cols; i++) {
+    for (int j = 0; j < g->nb_rows; j++) {
       tester = tester && ((game_check_edge(g, i, j, 0) != 1) &&
                           (game_check_edge(g, i, j, 1) != 1) &&
                           (game_check_edge(g, i, j, 2) != 1) &&
@@ -364,19 +365,19 @@ bool game_is_well_paired(cgame g) {
 static void game_connected_rec(cgame g, bool tab[], int cell) {
   tab[cell] = true;
 
-  int ligne = cell / DEFAULT_SIZE;
-  int col = cell % DEFAULT_SIZE;
+  int ligne = cell / g->nb_cols;
+  int col = cell % g->nb_cols;
 
   if (game_check_edge(g, (ligne), (col), NORTH) == MATCH &&
-      !tab[cell - DEFAULT_SIZE]) {
-    game_connected_rec(g, tab, cell - DEFAULT_SIZE);
+      !tab[cell - g->nb_cols]) {
+    game_connected_rec(g, tab, cell - g->nb_cols);
   }
   if (game_check_edge(g, (ligne), (col), EAST) == MATCH && !tab[cell + 1]) {
     game_connected_rec(g, tab, cell + 1);
   }
   if (game_check_edge(g, (ligne), (col), SOUTH) == MATCH &&
-      !tab[cell + DEFAULT_SIZE]) {
-    game_connected_rec(g, tab, cell + DEFAULT_SIZE);
+      !tab[cell + g->nb_cols]) {
+    game_connected_rec(g, tab, cell + g->nb_cols);
   }
   if (game_check_edge(g, (ligne), (col), WEST) == MATCH && !tab[cell - 1]) {
     game_connected_rec(g, tab, cell - 1);
@@ -392,21 +393,21 @@ bool game_is_connected(cgame g) {
   }
   game_delete(aux);
 
-  bool visited[DEFAULT_SIZE * DEFAULT_SIZE];
+  bool visited[g->nb_rows * g->nb_cols];
   memset(visited, 0, sizeof(visited));
 
   int cell = 0;
-  while (game_get_piece_shape(g, cell / DEFAULT_SIZE, cell % DEFAULT_SIZE) ==
+  while (game_get_piece_shape(g, cell / g->nb_cols, cell % g->nb_cols) ==
          EMPTY) {
-    cell = rand() % (DEFAULT_SIZE * DEFAULT_SIZE);
+    cell = rand() % (g->nb_cols * g->nb_cols);
   }
 
   game_connected_rec(g, visited, cell);
 
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  for (int i = 0; i < g->nb_cols; i++) {
+    for (int j = 0; j < g->nb_rows; j++) {
       if (game_get_piece_shape(g, i, j) != EMPTY &&
-          !visited[i * DEFAULT_SIZE + j]) {
+          !visited[i * g->nb_cols + j]) {
         return false;
         break;
       }
