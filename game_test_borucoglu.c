@@ -302,7 +302,7 @@ bool test_game_is_well_paired() { // cant find the bug
   return true;
 }
 
-bool test_game_undo_and_redo() {
+bool test_game_undo() {
   game g = game_default();
   shape s = game_get_piece_shape(g, 0, 0);
   direction d = game_get_piece_orientation(g, 0, 0);
@@ -310,11 +310,31 @@ bool test_game_undo_and_redo() {
   game_undo(g);
   bool result_undo = ((s == game_get_piece_shape(g, 0, 0)) &&
                       d == game_get_piece_orientation(g, 0, 0));
+
+  bool undo_nohist;
+  game g2 = game_default();
+  game_reset_orientation(g2);
+  game g3 = game_copy(g2);
+  game_undo(g2);
+  undo_nohist = game_equal(g2, g3, false); // comparing the result of game_undo on a game
+                                          // with no history before and after
+  game_delete(g2);
+  game_delete(g3);
+  return result_undo && undo_nohist;
+}
+
+bool test_game_redo() {
+  game g = game_default();
+  shape s = game_get_piece_shape(g, 0, 0);
+  direction d = game_get_piece_orientation(g, 0, 0);
+  game_play_move(g, 0, 0, 2);
+  game_undo(g);
   game_redo(g);
+  
   bool result_redo = ((s == game_get_piece_shape(g, 0, 0)) &&
                       (d + 2) % 4 == game_get_piece_orientation(g, 0, 0));
   game_delete(g);
-  return result_undo && result_redo;
+  return result_redo;
 }
 
 int main(int argc, char *argv[]) {
@@ -339,8 +359,10 @@ int main(int argc, char *argv[]) {
     ok = test_game_default_solution();
   } else if (strcmp("game_is_well_paired", argv[1]) == 0) {
     ok = test_game_is_well_paired();
-  } else if (strcmp("game_undo_redo", argv[1]) == 0) {
-    ok = test_game_undo_and_redo();
+  } else if (strcmp("game_undo", argv[1]) == 0) {
+    ok = test_game_undo();
+  } else if (strcmp("game_redo", argv[1]) == 0) {
+    ok = test_game_redo();
   }
 
   else {
