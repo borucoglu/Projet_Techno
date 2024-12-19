@@ -1118,6 +1118,10 @@ bool test_game_nb_cols(void){
 
 bool test_game_new_empty_ext(void){
   game g = game_new_empty_ext(5, 5, true);
+  if (game_nb_cols(g) != 5 || game_nb_rows(g) != 5 || game_is_wrapping(g) != true){
+    game_delete(g);
+    return false;
+  }
   shape s;
   direction d;
   for(int i = 0; i < 5; i++){
@@ -1132,7 +1136,11 @@ bool test_game_new_empty_ext(void){
   }
   game_delete(g);
 
-  game g1 = game_new_empty_ext(10, 4, true);
+  game g1 = game_new_empty_ext(10, 4, false);
+   if (game_nb_cols(g1) != 4 || game_nb_rows(g1) != 10 || game_is_wrapping(g1) != false){
+    game_delete(g1);
+    return false;
+  }
   for(int i = 0; i < 10; i++){
     for(int j = 0; j < 4; j++){
       s = game_get_piece_shape(g, i, j);
@@ -1146,6 +1154,10 @@ bool test_game_new_empty_ext(void){
   game_delete(g1);
 
   game g2 = game_new_empty_ext(4, 9, true);
+   if (game_nb_cols(g2) != 9 || game_nb_rows(g2) != 4 || game_is_wrapping(g2) != true){
+    game_delete(g2);
+    return false;
+  }
   for(int i = 0; i < 4; i++){
     for(int j = 0; j < 9; j++){
       s = game_get_piece_shape(g, i, j);
