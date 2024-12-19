@@ -21,7 +21,8 @@ int main(void) {
   // pour debegage ajouter a Makefile -g
   game g = game_default();
   while (!game_won(g)) {
-    printf("movement: %d cancellable - %d restorable\n", sizeprev_history(g->log), sizenext_history(g->log));
+    printf("movement: %d cancellable - %d restorable\n",
+           sizeprev_history(g->log), sizenext_history(g->log));
     game_print(g);
     printf("[h for help]\n");
     char move;
@@ -34,8 +35,7 @@ int main(void) {
         game_undo(g);
       } else if (move == 'y') {
         game_redo(g);
-      }
-      else if (move == 'q') {
+      } else if (move == 'q') {
         printf("shame\n");
         break;
       } else if (move == 'c' || move == 'a') {
