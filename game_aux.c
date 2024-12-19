@@ -97,6 +97,11 @@ static void print_caractere(shape s, direction d){
 
 void game_print(cgame g) {
   assert(g != NULL);
+  printf("+ ");
+  for (int i = 0; i < g->nb_rows - 2; i++){
+    printf("- ");
+  }
+  printf("+ \n");
   for (int i = 0; i < g->nb_rows; i++) {
     for (int j = 0; j < g->nb_cols; j++) {
       shape s = game_get_piece_shape(g, i, j);
@@ -105,6 +110,11 @@ void game_print(cgame g) {
     }
     printf("\n");
   }
+  printf("+ ");
+  for (int i = 0; i < g->nb_rows - 2; i++){
+    printf("- ");
+  }
+  printf("+ \n");
 }
 
 game game_default(void) {
@@ -350,8 +360,8 @@ bool game_is_well_paired(cgame g) {
     return false;
   }
   bool tester = true;
-  for (int i = 0; i < g->nb_cols; i++) {
-    for (int j = 0; j < g->nb_rows; j++) {
+  for (int i = 0; i < g->nb_rows; i++) {
+    for (int j = 0; j < g->nb_cols; j++) {
       tester = tester && ((game_check_edge(g, i, j, 0) != 1) &&
                           (game_check_edge(g, i, j, 1) != 1) &&
                           (game_check_edge(g, i, j, 2) != 1) &&
@@ -404,8 +414,8 @@ bool game_is_connected(cgame g) {
 
   game_connected_rec(g, visited, cell);
 
-  for (int i = 0; i < g->nb_cols; i++) {
-    for (int j = 0; j < g->nb_rows; j++) {
+  for (int i = 0; i < g->nb_rows; i++) {
+    for (int j = 0; j < g->nb_cols; j++) {
       if (game_get_piece_shape(g, i, j) != EMPTY &&
           !visited[i * g->nb_cols + j]) {
         return false;
