@@ -2,7 +2,6 @@
 #include "game_aux.h"
 #include "game_struct.h"
 #include "history.h"
-#include <assert.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -25,6 +24,7 @@ game game_new_empty(void) {
 
 game game_new(shape *shapes, direction *orientations) {
   game g = game_new_empty();
+  if(!g) return NULL;
   for (int i = 0; i < DEFAULT_SIZE * DEFAULT_SIZE; i++) {
     g->orientations[i] = orientations ? orientations[i] : NORTH;
     g->shapes[i] = shapes ? shapes[i] : EMPTY;
@@ -33,7 +33,7 @@ game game_new(shape *shapes, direction *orientations) {
 };
 
 game game_copy(cgame g) {
-  assert(g != NULL);
+  if(!g) return NULL;
   game copied_game = game_new_empty();
   for (int i = 0; i < g->nb_rows; i++) {
     for (int j = 0; j < g->nb_cols; j++) {
@@ -47,7 +47,7 @@ game game_copy(cgame g) {
 };
 
 bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
-  assert(g1 != NULL && g2 != NULL);
+  if(!g1 && !g2) return NULL;
   bool tester_shape = true;
   bool tester_direction = true;
   if((g1->nb_cols != g2->nb_cols) || (g1->nb_rows != g2->nb_rows)){
@@ -96,7 +96,7 @@ direction game_get_piece_orientation(cgame g, uint i, uint j) {
 
 
 void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
-  assert(g != NULL && i >= 0 && i < g->nb_cols && j >= 0 && j < g->nb_rows);
+  if(!g) return;
   game_set_piece_orientation(
       g, i, j,
       (game_get_piece_orientation(g, i, j) + nb_quarter_turns) % NB_DIRS);
@@ -105,12 +105,12 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
 };
 
 bool game_won(cgame g) {
-  assert(g != NULL);
+  if(!g) return false;
   return (game_is_well_paired(g) && game_is_connected(g));
 };
 
 void game_reset_orientation(game g) {
-  assert(g != NULL);
+  if(!g) return;
   for (int i = 0; i < g->nb_rows; i++) {
     for (int j = 0; j < g->nb_cols; j++) {
       game_set_piece_orientation(g, i, j, NORTH);
@@ -119,7 +119,7 @@ void game_reset_orientation(game g) {
 };
 
 void game_shuffle_orientation(game g) {
-  assert(g != NULL);
+  if(!g) return;
   for (int i = 0; i < g->nb_rows; i++) {
     for (int j = 0; j < g->nb_cols; j++) {
       game_set_piece_orientation(g, i, j, rand() % NB_DIRS);

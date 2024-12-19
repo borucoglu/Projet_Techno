@@ -1,7 +1,6 @@
 #include "game_ext.h"
 #include "game_aux.h"
 #include "game_struct.h"
-#include <assert.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -46,20 +45,22 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes, direction *orientat
 };
 
 uint game_nb_rows(cgame g){
-    assert( g != NULL);
+    if(!g) return -1;
     return g->nb_rows;
 }
 
 uint game_nb_cols(cgame g){
-    assert( g != NULL);
+    if(!g) return -1;
     return g->nb_cols;
 }
 
 bool game_is_wrapping(cgame g){
+    if(!g) return false;
     return g->wrapping;
 }
 
 void game_undo(game g){
+    if(!g) return;
     turn *t = last_move_history(g->log);
     if (t == NULL){
         printf("Nothing to undo :(\n");
@@ -71,6 +72,7 @@ void game_undo(game g){
 }
 
 void game_redo(game g){
+    if(!g) return;
     turn *t = next_move_history(g->log);
      if (t == NULL){
         printf("Nothing to redo :(\n");

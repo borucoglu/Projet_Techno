@@ -252,6 +252,44 @@ bool test_game_get_adjacent_square_west() {
   return !test;
 }
 
+bool test_game_get_adjacent_squares_valid_wrapping() {
+  shape tabs2[24];
+  for(int i = 0; i < 24; i++){
+    shape s = rand() % NB_SHAPES;
+    tabs2[i] = s;
+  }
+  direction tabd2[24];
+  for(int i = 0; i < 24; i++){
+    direction d = rand() % NB_DIRS;
+    tabs2[i] = d;
+  }
+  game g = game_new_ext(3,8,tabs2,tabd2,true);
+
+  uint i_next, j_next;
+  bool testNormal = game_get_ajacent_square(g, 2, 2, NORTH, &i_next, &j_next);
+  if (i_next != 1 && j_next != 2) {
+    return false;
+  }
+  bool testNorth = game_get_ajacent_square(g, 0, 2, NORTH, &i_next, &j_next);
+  if (i_next != 4 && j_next != 2) {
+    return false;
+  }
+  bool testSouth = game_get_ajacent_square(g, 4, 3, SOUTH, &i_next, &j_next);
+  if (i_next != 0 && j_next != 3) {
+    return false;
+  }
+  bool testEast = game_get_ajacent_square(g, 3, 0, EAST, &i_next, &j_next);
+  if (i_next != 3 && j_next != 4) {
+    return false;
+  }
+  bool testWest = game_get_ajacent_square(g, 2, 4, WEST, &i_next, &j_next);
+  if (i_next != 2 && j_next != 0) {
+    return false;
+  }
+  game_delete(g);
+  return testNormal && testNorth && testSouth && testEast && testWest;
+}
+
 bool test_conected(void) {
   game g = game_new_empty();
   if (game_is_connected(g) != true) {
@@ -355,6 +393,8 @@ int main(int argc, char *argv[]) {
     ok = test_game_get_adjacent_square_west();
   } else if (strcmp("get_adjacent_square_west", argv[1]) == 0) {
     ok = test_game_get_adjacent_squares_valid();
+  } else if (strcmp("get_adjacent_square_wrapping", argv[1]) == 0) {
+    ok = test_game_get_adjacent_squares_valid_wrapping();
   } else if (strcmp("is_connected", argv[1]) == 0) {
     ok = test_game_is_connected();
   } else if (strcmp("connected", argv[1]) == 0) {
