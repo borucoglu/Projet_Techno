@@ -97,7 +97,7 @@ static void print_caractere(shape s, direction d){
 void game_print(cgame g) {
   if(!g) return;
   printf("+ ");
-  for (int i = 0; i < g->nb_rows - 2; i++){
+  for (int i = 0; i < g->nb_cols - 2; i++){
     printf("- ");
   }
   printf("+ \n");
@@ -110,7 +110,7 @@ void game_print(cgame g) {
     printf("\n");
   }
   printf("+ ");
-  for (int i = 0; i < g->nb_rows - 2; i++){
+  for (int i = 0; i < g->nb_cols - 2; i++){
     printf("- ");
   }
   printf("+ \n");
