@@ -5,6 +5,7 @@
 
 #include "game.h"
 #include "game_aux.h"
+#include "game_ext.h"
 
 bool test_dummy(void) { return true; }
 
@@ -301,6 +302,21 @@ bool test_game_is_well_paired() { // cant find the bug
   return true;
 }
 
+bool test_game_undo_and_redo() {
+  game g = game_default();
+  shape s = game_get_piece_shape(g, 0, 0);
+  direction d = game_get_piece_orientation(g, 0, 0);
+  game_play_move(g, 0, 0, 2);
+  game_undo(g);
+  bool result_undo = ((s == game_get_piece_shape(g, 0, 0)) &&
+                      d == game_get_piece_orientation(g, 0, 0));
+  game_redo(g);
+  bool result_redo = ((s == game_get_piece_shape(g, 0, 0)) &&
+                      (d + 2) % 4 == game_get_piece_orientation(g, 0, 0));
+  game_delete(g);
+  return result_undo && result_redo;
+}
+
 int main(int argc, char *argv[]) {
   if (argc != 2) {
     return EXIT_FAILURE;
@@ -323,6 +339,8 @@ int main(int argc, char *argv[]) {
     ok = test_game_default_solution();
   } else if (strcmp("game_is_well_paired", argv[1]) == 0) {
     ok = test_game_is_well_paired();
+  } else if (strcmp("game_undo_redo", argv[1]) == 0) {
+    ok = test_game_undo_and_redo();
   }
 
   else {

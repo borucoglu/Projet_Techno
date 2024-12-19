@@ -21,42 +21,39 @@
 / / /       \/       \ \ \  [____>   <____]
 */
 
-
 #ifndef GAMEHISTORY_H_
 #define GAMEHISTORY_H_
 
- /*  _   _ _     _             _                        _ _                   */
- /* | | | (_)___| |_ ___  _ __(_) __ _ _   _  ___    __| ( )_   _ _ __   ___  */
- /* | |_| | / __| __/ _ \| '__| |/ _` | | | |/ _ \  / _` |/| | | | '_ \ / _ \ */
- /* |  _  | \__ \ || (_) | |  | | (_| | |_| |  __/ | (_| | | |_| | | | |  __/ */
- /* |_| |_|_|___/\__\___/|_|  |_|\__, |\__,_|\___|  \__,_|  \__,_|_| |_|\___| */
- /*  _ __   __ _ _ __| |_(_) ___    |_|                                       */
- /* | '_ \ / _` | '__| __| |/ _ \                                             */
- /* | |_) | (_| | |  | |_| |  __/                                             */
- /* | .__/ \__,_|_|   \__|_|\___|                                             */
- /* |_|                                                                       */
-
+/*  _   _ _     _             _                        _ _                   */
+/* | | | (_)___| |_ ___  _ __(_) __ _ _   _  ___    __| ( )_   _ _ __   ___  */
+/* | |_| | / __| __/ _ \| '__| |/ _` | | | |/ _ \  / _` |/| | | | '_ \ / _ \ */
+/* |  _  | \__ \ || (_) | |  | | (_| | |_| |  __/ | (_| | | |_| | | | |  __/ */
+/* |_| |_|_|___/\__\___/|_|  |_|\__, |\__,_|\___|  \__,_|  \__,_|_| |_|\___| */
+/*  _ __   __ _ _ __| |_(_) ___    |_|                                       */
+/* | '_ \ / _` | '__| __| |/ _ \                                             */
+/* | |_) | (_| | |  | |_| |  __/                                             */
+/* | .__/ \__,_|_|   \__|_|\___|                                             */
+/* |_|                                                                       */
 
 /**************************************************/
 /*+ Type utilisé pour une entrée de l'historique +*/
 /**************************************************/
 
-typedef struct turn_s{
-    int i;
-    int j;
-    int move;
+typedef struct turn_s {
+  int i;
+  int j;
+  int move;
 } turn;
 
 /***************************/
 /*+ L'historique lui-même +*/
 /***************************/
 
-
-
- /**
-  * @brief
-  * Le type utilisé pour représenter l'historique (la vraie définition est à compléter dans le fichier .c)
-*/
+/**
+ * @brief
+ * Le type utilisé pour représenter l'historique (la vraie définition est à
+ * compléter dans le fichier .c)
+ */
 typedef struct history history;
 
 /**
@@ -66,32 +63,34 @@ typedef struct history history;
  * @return
  * L'historique créé.
  */
-history* create_history(void);
+history *create_history(void);
 
 /**
  * @brief
  * Libération de tout l'historique.
  */
-void free_history(history* //< L'historique.
+void free_history(history * //< L'historique.
 );
 
 /**
-* @brief Insertion d'une nouvelle entrée dans l'historique.
-*
-* @details
-* C'est cette fonction qui est utilisée pour enregistrer une action effectuée
-* par le joueur dans l'historique. Elle devra supprimer TOUTES les entrées de
-* tours futurs. Après l'application de cette fonction:
-* - Il n'y a plus de tours futurs.
-* - Le tour passé le plus récent correspond à l'entrée qu'on vient d'ajouter.
-* - Les tours passés qui étaient déjà présents ont été décalés d'un cran dans
-*   le passé.
-*
-* @attention
-* L'entrée à ajouter n'est pas passée par un pointeur.
-*/
-void add_entry_history(turn //< L'entrée à ajouter (on remarquera que ce paramètre n'est PAS un pointeur).
-    , history* //< L'historique à modifier.
+ * @brief Insertion d'une nouvelle entrée dans l'historique.
+ *
+ * @details
+ * C'est cette fonction qui est utilisée pour enregistrer une action effectuée
+ * par le joueur dans l'historique. Elle devra supprimer TOUTES les entrées de
+ * tours futurs. Après l'application de cette fonction:
+ * - Il n'y a plus de tours futurs.
+ * - Le tour passé le plus récent correspond à l'entrée qu'on vient d'ajouter.
+ * - Les tours passés qui étaient déjà présents ont été décalés d'un cran dans
+ *   le passé.
+ *
+ * @attention
+ * L'entrée à ajouter n'est pas passée par un pointeur.
+ */
+void add_entry_history(turn //< L'entrée à ajouter (on remarquera que ce
+                            //paramètre n'est PAS un pointeur).
+                       ,
+                       history * //< L'historique à modifier.
 );
 
 /**
@@ -99,7 +98,7 @@ void add_entry_history(turn //< L'entrée à ajouter (on remarquera que ce param
  *
  * @return Le nombre d'entrées futures.
  */
-int sizenext_history(history* //!< L'historique.
+int sizenext_history(history * //!< L'historique.
 );
 
 /**
@@ -107,52 +106,51 @@ int sizenext_history(history* //!< L'historique.
  *
  * @return Le nombre d'entrées passées.
  */
-int sizeprev_history(history* //!< L'historique.
+int sizeprev_history(history * //!< L'historique.
 );
 
 /**
  * @brief Remonte l'historique d'un tour (si il y a des entrées passés).
  */
-void rewind_history(history* //< L'historique.
+void rewind_history(history * //< L'historique.
 );
 
 /**
  * @brief Avance l'historique d'un tour (si il y a des entrée futures).
  */
-void continue_history(history* //< L'historique.
+void continue_history(history * //< L'historique.
 );
-
 
 /**
  * @brief
  * Récupération du plus récent des tours passés (si il y en a un).
  *
  * @return
- * Pointeur vers l'entrée du plus récent des tours passés (NULL si il n'y en a pas).
+ * Pointeur vers l'entrée du plus récent des tours passés (NULL si il n'y en a
+ * pas).
  *
  * @remark
- * On ne demande pas ici de créér une copie de l'entrée. Il faut simplement retourner
- * un pointeur vers l'endroit où cette entrée est stockée dans l'historique.
+ * On ne demande pas ici de créér une copie de l'entrée. Il faut simplement
+ * retourner un pointeur vers l'endroit où cette entrée est stockée dans
+ * l'historique.
  */
-turn* last_move_history(history* //!< L'historique.
+turn *last_move_history(history * //!< L'historique.
 );
-
 
 /**
  * @brief
  * Récupération du plus proche des tours futurs (si il y en a un).
  *
  * @return
- * Pointeur vers l'entrée du plus proche des tours futurs (NULL si il n'y en a pas).
+ * Pointeur vers l'entrée du plus proche des tours futurs (NULL si il n'y en a
+ * pas).
  *
  * @remark
- * On ne demande pas ici de créér une copie de l'entrée. Il faut simplement retourner
- * un pointeur vers l'endroit où cette entrée est stockée dans l'historique.
+ * On ne demande pas ici de créér une copie de l'entrée. Il faut simplement
+ * retourner un pointeur vers l'endroit où cette entrée est stockée dans
+ * l'historique.
  */
-turn* next_move_history(history* //!< L'historique.
+turn *next_move_history(history * //!< L'historique.
 );
-
-
-
 
 #endif

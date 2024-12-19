@@ -5,15 +5,13 @@
 #include <stdlib.h>
 #include <string.h>
 
-static void print_caractere(shape s, direction d){
-  switch (s)
-  {
+static void print_caractere(shape s, direction d) {
+  switch (s) {
   case EMPTY:
     printf(" ");
     break;
   case ENDPOINT:
-    switch (d)
-    {
+    switch (d) {
     case NORTH:
       printf("^ ");
       break;
@@ -31,8 +29,7 @@ static void print_caractere(shape s, direction d){
     }
     break;
   case SEGMENT:
-    switch (d)
-    {
+    switch (d) {
     case NORTH:
       printf("| ");
       break;
@@ -50,8 +47,7 @@ static void print_caractere(shape s, direction d){
     }
     break;
   case CORNER:
-    switch (d)
-    {
+    switch (d) {
     case NORTH:
       printf("└ ");
       break;
@@ -69,8 +65,7 @@ static void print_caractere(shape s, direction d){
     }
     break;
   case TEE:
-    switch (d)
-    {
+    switch (d) {
     case NORTH:
       printf("┴ ");
       break;
@@ -95,9 +90,10 @@ static void print_caractere(shape s, direction d){
 }
 
 void game_print(cgame g) {
-  if(!g) return;
+  if (!g)
+    return;
   printf("+ ");
-  for (int i = 0; i < g->nb_cols - 2; i++){
+  for (int i = 0; i < g->nb_cols - 2; i++) {
     printf("- ");
   }
   printf("+ \n");
@@ -110,7 +106,7 @@ void game_print(cgame g) {
     printf("\n");
   }
   printf("+ ");
-  for (int i = 0; i < g->nb_cols - 2; i++){
+  for (int i = 0; i < g->nb_cols - 2; i++) {
     printf("- ");
   }
   printf("+ \n");
@@ -128,7 +124,8 @@ game game_default(void) {
       EAST, EAST,  NORTH, WEST,  WEST,  EAST,  SOUTH, SOUTH, NORTH,
       WEST, NORTH, EAST,  WEST,  SOUTH, EAST,  SOUTH};
   game g = game_new(expected_shapes, expected_directions);
-  if(!g) return NULL;
+  if (!g)
+    return NULL;
   return g;
 }
 
@@ -223,17 +220,17 @@ static bool get_adj_wrap(cgame g, uint i, uint j, direction d, uint *pi_next,
 
 bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
                              uint *pi_next, uint *pj_next) {
-  if(!g && !pi_next && !pj_next) return NULL;
+  if (!g && !pi_next && !pj_next)
+    return NULL;
   if (g->wrapping) {
     return get_adj_wrap(g, i, j, d, pi_next, pj_next);
   }
   return get_adj_no_wrap(g, i, j, d, pi_next, pj_next);
 };
 
-
-
 bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
-  if(!g) return NULL;
+  if (!g)
+    return NULL;
   shape shape = game_get_piece_shape(g, i, j);
   direction orientation = game_get_piece_orientation(g, i, j);
 
@@ -277,7 +274,7 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
     return false;
   }
   /*Cas CROSS*/
-  if (shape == CROSS){
+  if (shape == CROSS) {
     return true;
   }
   /* Cas EMPTY */
@@ -289,7 +286,8 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
 }
 
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
-  if (!g) return MISMATCH;
+  if (!g)
+    return MISMATCH;
   if (d == NORTH) {
     bool status1 = game_has_half_edge(g, i, j, NORTH);
     if (i == 0) {
@@ -350,7 +348,8 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
 };
 
 bool game_is_well_paired(cgame g) {
-  if(!g) return NULL;
+  if (!g)
+    return NULL;
   if (g == NULL) {
     fprintf(stderr, "Geme ddin't exist\n");
     return false;
@@ -391,7 +390,8 @@ static void game_connected_rec(cgame g, bool tab[], int cell) {
 }
 
 bool game_is_connected(cgame g) {
-  if (!g) return NULL;
+  if (!g)
+    return NULL;
   game aux = game_new_empty();
   if (game_equal(g, aux, true)) {
     game_delete(aux);

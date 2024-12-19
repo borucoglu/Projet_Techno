@@ -1,10 +1,10 @@
+#include "game.h"
+#include "game_aux.h"
+#include "game_ext.h"
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "game.h"
-#include "game_aux.h"
-#include "game_ext.h"
 
 int test_dummy() { return EXIT_SUCCESS; }
 
@@ -254,16 +254,16 @@ bool test_game_get_adjacent_square_west() {
 
 bool test_game_get_adjacent_squares_valid_wrapping() {
   shape tabs2[24];
-  for(int i = 0; i < 24; i++){
+  for (int i = 0; i < 24; i++) {
     shape s = rand() % NB_SHAPES;
     tabs2[i] = s;
   }
   direction tabd2[24];
-  for(int i = 0; i < 24; i++){
+  for (int i = 0; i < 24; i++) {
     direction d = rand() % NB_DIRS;
     tabs2[i] = d;
   }
-  game g = game_new_ext(3,8,tabs2,tabd2,true);
+  game g = game_new_ext(3, 8, tabs2, tabd2, true);
 
   uint i_next, j_next;
   bool testNormal = game_get_ajacent_square(g, 2, 2, NORTH, &i_next, &j_next);
@@ -342,20 +342,20 @@ bool test_game_is_connected() {
   return !test1 && test2 && !test3 && test4;
 }
 
-bool test_game_is_wrapping(){
+bool test_game_is_wrapping() {
   game g_no_wrap = game_default();
 
   shape tabs2[24];
-  for(int i = 0; i < 24; i++){
+  for (int i = 0; i < 24; i++) {
     shape s = rand() % NB_SHAPES;
     tabs2[i] = s;
   }
   direction tabd2[24];
-  for(int i = 0; i < 24; i++){
+  for (int i = 0; i < 24; i++) {
     direction d = rand() % NB_DIRS;
     tabs2[i] = d;
   }
-  game g_wrap = game_new_ext(3,8,tabs2,tabd2,true);
+  game g_wrap = game_new_ext(3, 8, tabs2, tabd2, true);
 
   bool result = !game_is_wrapping(g_no_wrap) && game_is_wrapping(g_wrap);
   game_delete(g_no_wrap);

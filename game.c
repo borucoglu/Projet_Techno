@@ -6,7 +6,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-
 game game_new_empty(void) {
   game g = malloc(sizeof(struct game_s));
   g->shapes = malloc(DEFAULT_SIZE * DEFAULT_SIZE * sizeof(shape));
@@ -24,7 +23,8 @@ game game_new_empty(void) {
 
 game game_new(shape *shapes, direction *orientations) {
   game g = game_new_empty();
-  if(!g) return NULL;
+  if (!g)
+    return NULL;
   for (int i = 0; i < DEFAULT_SIZE * DEFAULT_SIZE; i++) {
     g->orientations[i] = orientations ? orientations[i] : NORTH;
     g->shapes[i] = shapes ? shapes[i] : EMPTY;
@@ -33,7 +33,8 @@ game game_new(shape *shapes, direction *orientations) {
 };
 
 game game_copy(cgame g) {
-  if(!g) return NULL;
+  if (!g)
+    return NULL;
   game copied_game = game_new_empty();
   for (int i = 0; i < g->nb_rows; i++) {
     for (int j = 0; j < g->nb_cols; j++) {
@@ -47,10 +48,11 @@ game game_copy(cgame g) {
 };
 
 bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
-  if(!g1 && !g2) return NULL;
+  if (!g1 && !g2)
+    return NULL;
   bool tester_shape = true;
   bool tester_direction = true;
-  if((g1->nb_cols != g2->nb_cols) || (g1->nb_rows != g2->nb_rows)){
+  if ((g1->nb_cols != g2->nb_cols) || (g1->nb_rows != g2->nb_rows)) {
     return false;
   }
 
@@ -75,28 +77,32 @@ void game_delete(game g) {
 };
 
 void game_set_piece_shape(game g, uint i, uint j, shape s) {
-  if (!g) return;
+  if (!g)
+    return;
   g->shapes[i * (g->nb_cols) + j] = s;
 };
 
 void game_set_piece_orientation(game g, uint i, uint j, direction o) {
-  if (!g) return;
+  if (!g)
+    return;
   g->orientations[i * (g->nb_cols) + j] = o;
 };
 
 shape game_get_piece_shape(cgame g, uint i, uint j) {
-  if (!g) return -1;
+  if (!g)
+    return -1;
   return g->shapes[i * (g->nb_cols) + j];
 };
 
 direction game_get_piece_orientation(cgame g, uint i, uint j) {
-  if (!g) return -1;
+  if (!g)
+    return -1;
   return g->orientations[i * (g->nb_cols) + j];
 }
 
-
 void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
-  if(!g) return;
+  if (!g)
+    return;
   game_set_piece_orientation(
       g, i, j,
       (game_get_piece_orientation(g, i, j) + nb_quarter_turns) % NB_DIRS);
@@ -105,12 +111,14 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
 };
 
 bool game_won(cgame g) {
-  if(!g) return false;
+  if (!g)
+    return false;
   return (game_is_well_paired(g) && game_is_connected(g));
 };
 
 void game_reset_orientation(game g) {
-  if(!g) return;
+  if (!g)
+    return;
   for (int i = 0; i < g->nb_rows; i++) {
     for (int j = 0; j < g->nb_cols; j++) {
       game_set_piece_orientation(g, i, j, NORTH);
@@ -119,7 +127,8 @@ void game_reset_orientation(game g) {
 };
 
 void game_shuffle_orientation(game g) {
-  if(!g) return;
+  if (!g)
+    return;
   for (int i = 0; i < g->nb_rows; i++) {
     for (int j = 0; j < g->nb_cols; j++) {
       game_set_piece_orientation(g, i, j, rand() % NB_DIRS);
