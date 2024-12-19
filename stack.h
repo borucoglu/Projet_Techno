@@ -26,7 +26,7 @@
 #include <stdio.h>
 #include <stdbool.h>
 
-typedef struct {
+typedef struct stack_s{
     turn *data; 
     int capacity; 
     int size;

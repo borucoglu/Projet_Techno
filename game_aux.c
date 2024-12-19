@@ -129,7 +129,6 @@ game game_default(void) {
       WEST, NORTH, EAST,  WEST,  SOUTH, EAST,  SOUTH};
   game g = game_new(expected_shapes, expected_directions);
   if(!g) return NULL;
-  g->log = create_history();
   return g;
 }
 

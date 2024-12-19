@@ -19,7 +19,7 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
     g->nb_cols = nb_cols;
     g->nb_rows = nb_rows;
     g->wrapping = wrapping;
-
+    g->log = create_history();
     for (uint i = 0; i < nb_rows; i++) {
         for (uint j = 0; j < nb_cols; j++){
             game_set_piece_shape(g, i, j, EMPTY);

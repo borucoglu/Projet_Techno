@@ -41,7 +41,7 @@
 /*+ Type utilisé pour une entrée de l'historique +*/
 /**************************************************/
 
-typedef struct {
+typedef struct turn_s{
     int i;
     int j;
     int move;

@@ -2,21 +2,21 @@
 
 void double_stack(stack *s){
     int new_capacity = s->capacity * 2;
-    s->data = realloc(s->data, new_capacity * sizeof(turn));
+    s->data = realloc(s->data, new_capacity * sizeof(struct turn_s));
     s->capacity = new_capacity;
 }
 
 void shrink_stack(stack *s){
     int new_capacity = s->capacity / 2;
-    s->data = realloc(s->data, new_capacity * sizeof(turn));
+    s->data = realloc(s->data, new_capacity * sizeof(struct turn_s));
     s->capacity = new_capacity;
 }
 
 stack *create_empty_stack(void){
-    stack *s = malloc(sizeof(stack));
+    stack *s = malloc(sizeof(struct stack_s));
     s->capacity = 1;
     s->size = 0;
-    s->data = malloc(s->capacity*sizeof(turn));
+    s->data = malloc(s->capacity*sizeof(struct turn_s));
     return s;
 }
 
@@ -44,7 +44,7 @@ void push(stack *s, turn t){
 
 turn pull(stack *s){
     if (is_empty_stack(s)){
-        printf("la pile est vide");
+        printf("Stack is empty\n");
         exit(EXIT_FAILURE);
     }
     if (s->size < s->capacity / 4){
