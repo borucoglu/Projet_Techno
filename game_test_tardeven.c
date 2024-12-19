@@ -1235,7 +1235,7 @@ bool test_game_new_ext(void){
   direction tabd[49];
   for(int i = 0; i < 49; i++){
     direction d = rand() % NB_DIRS;
-    tabs[i] = d;
+    tabd[i] = d;
   }
 
   game g = game_new_ext(7,7,tabs,tabd,false);
@@ -1262,7 +1262,7 @@ bool test_game_new_ext(void){
   direction tabd2[24];
   for(int i = 0; i < 24; i++){
     direction d = rand() % NB_DIRS;
-    tabs2[i] = d;
+    tabd2[i] = d;
   }
 
   game g2 = game_new_ext(3,8,tabs2,tabd2,true);
@@ -1289,7 +1289,7 @@ bool test_game_new_ext(void){
   direction tabd3[15];
   for(int i = 0; i < 15; i++){
     direction d = rand() % NB_DIRS;
-    tabs3[i] = d;
+    tabd3[i] = d;
   }
 
   game g3 = game_new_ext(5,3,tabs3,tabd3,true);
