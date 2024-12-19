@@ -1143,8 +1143,8 @@ bool test_game_new_empty_ext(void){
   }
   for(int i = 0; i < 10; i++){
     for(int j = 0; j < 4; j++){
-      s = game_get_piece_shape(g, i, j);
-      d = game_get_piece_orientation(g, i, j);
+      s = game_get_piece_shape(g1, i, j);
+      d = game_get_piece_orientation(g1, i, j);
       if (s != EMPTY || d != NORTH){
         game_delete(g1);
         return false;
@@ -1160,8 +1160,8 @@ bool test_game_new_empty_ext(void){
   }
   for(int i = 0; i < 4; i++){
     for(int j = 0; j < 9; j++){
-      s = game_get_piece_shape(g, i, j);
-      d = game_get_piece_orientation(g, i, j);
+      s = game_get_piece_shape(g2, i, j);
+      d = game_get_piece_orientation(g2, i, j);
       if (s != EMPTY || d != NORTH){
         game_delete(g2);
         return false;
