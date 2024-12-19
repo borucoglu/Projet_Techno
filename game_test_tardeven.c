@@ -1172,6 +1172,145 @@ bool test_game_new_empty_ext(void){
   return true;
 }
 
+bool test_game_new_ext_NULL(void){
+  game g = game_new_ext(6,6,NULL,NULL,false);
+  if (game_nb_rows(g) != 6 || game_nb_cols(g) != 6 || game_is_wrapping(g) != false){
+    game_delete(g);
+    return false;
+  }
+  for(int i = 0; i < 6; i++){
+    for(int j = 0; j < 6; j++){
+      shape s = game_get_piece_shape(g, i, j);
+      direction d = game_get_piece_orientation(g, i, j);
+      if (s != EMPTY || d != NORTH){
+        game_delete(g);
+        return false;
+      }
+    }
+  }
+  game_delete(g);
+
+  game g1 = game_new_ext(4,8,NULL,NULL,true);
+  if (game_nb_rows(g1) != 4 || game_nb_cols(g1) != 8 || game_is_wrapping(g1) != true){
+    game_delete(g1);
+    return false;
+  }
+  for(int i = 0; i < 4; i++){
+    for(int j = 0; j < 8; j++){
+      shape s = game_get_piece_shape(g1, i, j);
+      direction d = game_get_piece_orientation(g1, i, j);
+      if (s != EMPTY || d != NORTH){
+        game_delete(g1);
+        return false;
+      }
+    }
+  }
+  game_delete(g1);
+
+  game g2 = game_new_ext(9,3,NULL,NULL,false);
+  if (game_nb_rows(g2) != 9 || game_nb_cols(g2) != 3 || game_is_wrapping(g2) != false){
+    game_delete(g2);
+    return false;
+  }
+  for(int i = 0; i < 9; i++){
+    for(int j = 0; j < 3; j++){
+      shape s = game_get_piece_shape(g2, i, j);
+      direction d = game_get_piece_orientation(g2, i, j);
+      if (s != EMPTY || d != NORTH){
+        game_delete(g2);
+        return false;
+      }
+    }
+  }
+  game_delete(g2);
+  return true;
+}
+
+bool test_game_new_ext(void){
+  shape tabs[49];
+  for(int i = 0; i < 49; i++){
+    shape s = rand() % NB_SHAPES;
+    tabs[i] = s;
+  }
+  direction tabd[49];
+  for(int i = 0; i < 49; i++){
+    direction d = rand() % NB_DIRS;
+    tabs[i] = d;
+  }
+
+  game g = game_new_ext(7,7,tabs,tabd,false);
+  if (game_nb_cols(g) != 7 || game_nb_rows(g) != 7 || game_is_wrapping(g) != false){
+    game_delete(g);
+    return false;
+  }
+  for(int i = 0; i < 7; i++){
+    for(int j = 0; j < 7; j++){
+      int index = i * 7 + j;
+      if (game_get_piece_shape(g, i, j) != tabs[index] || game_get_piece_orientation(g, i, j) != tabd[index]){
+        game_delete(g);
+        return false;
+      }
+    }
+  }
+  game_delete(g);
+  /*---------------------------------------------------------------------------------*/
+  shape tabs2[24];
+  for(int i = 0; i < 24; i++){
+    shape s = rand() % NB_SHAPES;
+    tabs2[i] = s;
+  }
+  direction tabd2[24];
+  for(int i = 0; i < 24; i++){
+    direction d = rand() % NB_DIRS;
+    tabs2[i] = d;
+  }
+
+  game g2 = game_new_ext(3,8,tabs2,tabd2,true);
+  if (game_nb_cols(g2) != 8 || game_nb_rows(g2) != 3 || game_is_wrapping(g2) != true){
+    game_delete(g2);
+    return false;
+  }
+  for(int i = 0; i < 3; i++){
+    for(int j = 0; j < 8; j++){
+      int index = i * 8 + j;
+      if (game_get_piece_shape(g2, i, j) != tabs2[index] || game_get_piece_orientation(g2, i, j) != tabd2[index]){
+        game_delete(g2);
+        return false;
+      }
+    }
+  }
+  game_delete(g2);
+  /*--------------------------------------------------------------------------------------------------------*/
+  shape tabs3[15];
+  for(int i = 0; i < 15; i++){
+    shape s = rand() % NB_SHAPES;
+    tabs3[i] = s;
+  }
+  direction tabd3[15];
+  for(int i = 0; i < 15; i++){
+    direction d = rand() % NB_DIRS;
+    tabs3[i] = d;
+  }
+
+  game g3 = game_new_ext(5,3,tabs3,tabd3,true);
+  if (game_nb_cols(g3) != 3 || game_nb_rows(g3) != 5 || game_is_wrapping(g3) != true){
+    game_delete(g3);
+    return false;
+  }
+  for(int i = 0; i < 5; i++){
+    for(int j = 0; j < 3; j++){
+      int index = i * 3 + j;
+      if (game_get_piece_shape(g3, i, j) != tabs3[index] || game_get_piece_orientation(g3, i, j) != tabd3[index]){
+        game_delete(g3);
+        return false;
+      }
+    }
+  }
+  game_delete(g3);
+  return true;
+}
+
+
 int main(int arg, char *argc[]) {
   bool ok = false;
   if (strcmp(argc[1], "dummy") == 0) {
@@ -1222,6 +1361,10 @@ int main(int arg, char *argc[]) {
     ok = test_game_nb_cols();
   } else if (strcmp(argc[1], "new_empty_ext") == 0) {
     ok = test_game_new_empty_ext();
+  } else if (strcmp(argc[1], "new_ext_NULL") == 0) {
+    ok = test_game_new_ext_NULL();
+  } else if (strcmp(argc[1], "new_ext") == 0) {
+    ok = test_game_new_ext();
   }
   else {
     fprintf(stderr, "Error: test \"%s\" not found!\n", argc[1]);

@@ -71,5 +71,7 @@ add_test(test_tardeven_won2 ./game_test_tardeven won2)
 add_test(test_tardeven_nb_rows ./game_test_tardeven nb_rows)
 add_test(test_tardeven_nb_cols ./game_test_tardeven nb_cols)
 add_test(test_tardeven_new_empty_ext ./game_test_tardeven new_empty_ext)
+add_test(test_tardeven_new_ext_NULL ./game_test_tardeven new_ext_NULL)
+add_test(test_tardeven_new_ext ./game_test_tardeven new_ext)
 
 
