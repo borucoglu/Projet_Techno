@@ -292,8 +292,18 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   if (!g) return MISMATCH;
   if (d == NORTH) {
     bool status1 = game_has_half_edge(g, i, j, NORTH);
-    if (i == 0) {
+    if (i == 0 && !g->wrapping) {
       return status1 ? MISMATCH : NOEDGE;
+    }
+    if (i == 0 && g->wrapping){
+      bool tmp  = game_has_half_edge(g, g->nb_rows - 1, j, SOUTH);
+      if (status1 && tmp) {
+        return MATCH;
+      } else if (status1 || tmp) {
+        return MISMATCH;
+      } else {
+        return NOEDGE;
+      }
     }
     bool status2 = game_has_half_edge(g, i - 1, j, SOUTH);
     if (status1 && status2) {
@@ -306,8 +316,18 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   }
   if (d == SOUTH) {
     bool status1 = game_has_half_edge(g, i, j, SOUTH);
-    if (i == g->nb_cols - 1) {
+    if (i == g->nb_rows - 1 && !g->wrapping) {
       return status1 ? MISMATCH : NOEDGE;
+    }
+    if (i == g->nb_rows - 1 && g->wrapping) {
+      bool tmp  = game_has_half_edge(g, 0, j, NORTH);
+      if (status1 && tmp) {
+        return MATCH;
+      } else if (status1 || tmp) {
+        return MISMATCH;
+      } else {
+        return NOEDGE;
+      }
     }
     bool status2 = game_has_half_edge(g, i + 1, j, NORTH);
     if (status1 && status2) {
@@ -320,8 +340,18 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   }
   if (d == WEST) {
     bool status1 = game_has_half_edge(g, i, j, WEST);
-    if (j == 0) {
+    if (j == 0 && !g->wrapping) {
       return status1 ? MISMATCH : NOEDGE;
+    }
+     if (j == 0 && g->wrapping) {
+      bool tmp  = game_has_half_edge(g, i, g->nb_cols - 1, EAST);
+      if (status1 && tmp) {
+        return MATCH;
+      } else if (status1 || tmp) {
+        return MISMATCH;
+      } else {
+        return NOEDGE;
+      }
     }
     bool status2 = game_has_half_edge(g, i, j - 1, EAST);
     if (status1 && status2) {
@@ -334,8 +364,18 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   }
   if (d == EAST) {
     bool status1 = game_has_half_edge(g, i, j, EAST);
-    if (j == g->nb_rows - 1) {
+    if (j == g->nb_cols - 1 && !g->wrapping) {
       return status1 ? MISMATCH : NOEDGE;
+    }
+    if (j == g->nb_cols - 1 && g->wrapping) {
+      bool tmp  = game_has_half_edge(g, i, 0, WEST);
+      if (status1 && tmp) {
+        return MATCH;
+      } else if (status1 || tmp) {
+        return MISMATCH;
+      } else {
+        return NOEDGE;
+      }
     }
     bool status2 = game_has_half_edge(g, i, j + 1, WEST);
     if (status1 && status2) {
