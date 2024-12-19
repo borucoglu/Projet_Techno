@@ -342,6 +342,27 @@ bool test_game_is_connected() {
   return !test1 && test2 && !test3 && test4;
 }
 
+bool test_game_is_wrapping(){
+  game g_no_wrap = game_default();
+
+  shape tabs2[24];
+  for(int i = 0; i < 24; i++){
+    shape s = rand() % NB_SHAPES;
+    tabs2[i] = s;
+  }
+  direction tabd2[24];
+  for(int i = 0; i < 24; i++){
+    direction d = rand() % NB_DIRS;
+    tabs2[i] = d;
+  }
+  game g_wrap = game_new_ext(3,8,tabs2,tabd2,true);
+
+  bool result = !game_is_wrapping(g_no_wrap) && game_is_wrapping(g_wrap);
+  game_delete(g_no_wrap);
+  game_delete(g_wrap);
+  return result;
+}
+
 void usage(int argc, char *argv[]) {
   fprintf(stderr, "Usage : %s <testname> [<...>]\n", argv[0]);
   exit(EXIT_FAILURE);
@@ -399,6 +420,8 @@ int main(int argc, char *argv[]) {
     ok = test_game_is_connected();
   } else if (strcmp("connected", argv[1]) == 0) {
     ok = test_conected();
+  } else if (strcmp("wrapping", argv[1]) == 0) {
+    ok = test_game_is_wrapping();
   }
 
   else {

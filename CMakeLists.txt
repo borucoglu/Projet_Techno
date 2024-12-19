@@ -47,6 +47,7 @@ add_test(test_hkarapetyan_get_adjacent_square_west ./game_test_hkarapetyan get_a
 add_test(test_hkarapetyan_get_adjacent_square_wrapping ./game_test_hkarapetyan get_adjacent_square_wrapping)
 add_test(test_hkarapetyan_is_connected ./game_test_hkarapetyan is_connected)
 add_test(test_hkarapetyan_connected ./game_test_hkarapetyan connected)
+add_test(test_hkarapetyan_is_wrapping ./game_test_hkarapetyan wrapping)
 
 add_executable(game_test_tardeven game_test_tardeven.c)
 target_link_libraries(game_test_tardeven game)
