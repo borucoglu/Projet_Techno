@@ -285,8 +285,11 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
   return false; // Valeur par défaut si aucune condition n'est remplie
 }
 
-static edge_status game_check_edge_no_wrapping(cgame g, uint i, uint j, direction d){
-  if (!g)
+
+
+
+edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
+   if (!g)
     return MISMATCH;
   if (d == NORTH) {
     bool status1 = game_has_half_edge(g, i, j, NORTH);
@@ -345,68 +348,6 @@ static edge_status game_check_edge_no_wrapping(cgame g, uint i, uint j, directio
     }
   }
   return NOEDGE;
-}
-
-static edge_status game_check_edge_wrapping(cgame g, uint i, uint j, direction d){
-  if (d == NORTH){
-    bool status1 = game_has_half_edge(g, i, j, NORTH);
-    bool status2  = game_has_half_edge(g, ((i - 1 + g->nb_rows) % g->nb_rows), j, SOUTH);
-    if (status1 && status2) {
-      return MATCH;
-    } else if (status1 || status2) {
-      return MISMATCH;
-    } else {
-      return NOEDGE;
-    }
-  }
-
-  if (d == SOUTH){
-    bool status1 = game_has_half_edge(g, i, j, SOUTH);
-    bool status2  = game_has_half_edge(g, ((i + 1) % g->nb_rows), j, NORTH);
-    if (status1 && status2) {
-      return MATCH;
-    } else if (status1 || status2) {
-      return MISMATCH;
-    } else {
-      return NOEDGE;
-    }
-  }
-
-  if (d == EAST){
-    bool status1 = game_has_half_edge(g, i, j, EAST);
-    bool status2  = game_has_half_edge(g, i, ((j + 1) % g->nb_cols), WEST);
-    printf("%d-%d\n", status1, status2);
-    if (status1 && status2) {
-      return MATCH;
-    } else if (status1 || status2) {
-      return MISMATCH;
-    } else {
-      return NOEDGE;
-    }
-  }
-
-  if (d == WEST){
-    bool status1 = game_has_half_edge(g, i, j, WEST);
-    bool status2  = game_has_half_edge(g, i, ((j - 1 + g->nb_cols) % g->nb_cols), EAST);
-    if (status1 && status2) {
-      return MATCH;
-    } else if (status1 || status2) {
-      return MISMATCH;
-    } else {
-      return NOEDGE;
-    }
-  }
-  return NOEDGE;
-}
-
-
-edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
-  if (!g || i >= g->nb_rows || j >= g->nb_cols || d >= NB_DIRS || g->nb_cols == 0 || g->nb_rows == 0)
-    return -1;
-  if (g->wrapping){
-    return game_check_edge_wrapping(g, i, j, d);
-  }
-  return game_check_edge_no_wrapping(g, i, j, d);
 }
 
 bool game_is_well_paired(cgame g) {
