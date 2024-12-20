@@ -154,7 +154,7 @@ static bool get_adj_no_wrap(cgame g, uint i, uint j, direction d, uint *pi_next,
     *pj_next = j;
     break;
   case SOUTH:
-    if (i == g->nb_cols - 1) {
+    if (i == g->nb_rows - 1) {
       return false;
     }
     *pi_next = i + 1;
@@ -168,7 +168,7 @@ static bool get_adj_no_wrap(cgame g, uint i, uint j, direction d, uint *pi_next,
     *pj_next = j - 1;
     break;
   case EAST:
-    if (j == DEFAULT_SIZE - 1) {
+    if (j == g->nb_cols - 1) {
       return false;
     }
     *pi_next = i;
@@ -177,8 +177,8 @@ static bool get_adj_no_wrap(cgame g, uint i, uint j, direction d, uint *pi_next,
   default:
     break;
   }
-  if (*pi_next < 0 || *pi_next > DEFAULT_SIZE || *pj_next < 0 ||
-      *pj_next > DEFAULT_SIZE) {
+  if (*pi_next < 0 || *pi_next > g->nb_rows || *pj_next < 0 ||
+      *pj_next > g->nb_cols) {
     fprintf(stderr, "Square is outside the grid");
     return false;
   }
@@ -220,8 +220,8 @@ static bool get_adj_wrap(cgame g, uint i, uint j, direction d, uint *pi_next,
 
 bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
                              uint *pi_next, uint *pj_next) {
-  if (!g && !pi_next && !pj_next)
-    return NULL;
+  if (!g || !pi_next || !pj_next || i >= g->nb_rows || j >= g->nb_cols)
+    return false;
   if (g->wrapping) {
     return get_adj_wrap(g, i, j, d, pi_next, pj_next);
   }
