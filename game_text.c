@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <time.h>  
+#include <time.h>
 
 #include "game.h"
 #include "game_aux.h"

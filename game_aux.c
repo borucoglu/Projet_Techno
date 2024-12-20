@@ -285,11 +285,8 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
   return false; // Valeur par défaut si aucune condition n'est remplie
 }
 
-
-
-
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
-   if (!g)
+  if (!g)
     return MISMATCH;
   if (d == NORTH) {
     bool status1 = game_has_half_edge(g, i, j, NORTH);

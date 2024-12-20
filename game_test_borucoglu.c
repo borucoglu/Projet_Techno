@@ -317,8 +317,9 @@ bool test_game_undo() {
   game_reset_orientation(g2);
   game g3 = game_copy(g2);
   game_undo(g2);
-  undo_nohist = game_equal(g2, g3, false); // comparing the result of game_undo on a game
-                                          // with no history before and after
+  undo_nohist =
+      game_equal(g2, g3, false); // comparing the result of game_undo on a game
+                                 // with no history before and after
   game_delete(g2);
   game_delete(g3);
   return result_undo && undo_nohist;
@@ -331,7 +332,7 @@ bool test_game_redo() {
   game_play_move(g, 0, 0, 2);
   game_undo(g);
   game_redo(g);
-  
+
   bool result_redo = ((s == game_get_piece_shape(g, 0, 0)) &&
                       (d + 2) % 4 == game_get_piece_orientation(g, 0, 0));
   game_delete(g);
