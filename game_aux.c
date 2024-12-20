@@ -349,7 +349,6 @@ static edge_status game_check_edge_no_wrapping(cgame g, uint i, uint j, directio
 
 static edge_status game_check_edge_wrapping(cgame g, uint i, uint j, direction d){
   if (d == NORTH){
-    printf("1\n");
     bool status1 = game_has_half_edge(g, i, j, NORTH);
     bool status2  = game_has_half_edge(g, ((i - 1 + g->nb_rows) % g->nb_rows), j, SOUTH);
     if (status1 && status2) {
@@ -362,7 +361,6 @@ static edge_status game_check_edge_wrapping(cgame g, uint i, uint j, direction d
   }
 
   if (d == SOUTH){
-    printf("2\n");
     bool status1 = game_has_half_edge(g, i, j, SOUTH);
     bool status2  = game_has_half_edge(g, ((i + 1) % g->nb_rows), j, NORTH);
     if (status1 && status2) {
@@ -375,7 +373,6 @@ static edge_status game_check_edge_wrapping(cgame g, uint i, uint j, direction d
   }
 
   if (d == EAST){
-    printf("3\n");
     bool status1 = game_has_half_edge(g, i, j, EAST);
     bool status2  = game_has_half_edge(g, i, ((j + 1) % g->nb_cols), WEST);
     if (status1 && status2) {
@@ -388,7 +385,6 @@ static edge_status game_check_edge_wrapping(cgame g, uint i, uint j, direction d
   }
 
   if (d == WEST){
-    printf("4\n");
     bool status1 = game_has_half_edge(g, i, j, WEST);
     bool status2  = game_has_half_edge(g, i, ((j - 1 + g->nb_cols) % g->nb_cols), EAST);
     if (status1 && status2) {
