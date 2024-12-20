@@ -311,6 +311,7 @@ bool test_game_undo() {
   bool result_undo = ((s == game_get_piece_shape(g, 0, 0)) &&
                       d == game_get_piece_orientation(g, 0, 0));
 
+  game_delete(g);
   bool undo_nohist;
   game g2 = game_default();
   game_reset_orientation(g2);
