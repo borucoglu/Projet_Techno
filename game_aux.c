@@ -334,6 +334,7 @@ static edge_status game_check_edge_no_wrapping(cgame g, uint i, uint j, directio
     bool status1 = game_has_half_edge(g, i, j, EAST);
     if (j == g->nb_cols - 1) {
       return status1 ? MISMATCH : NOEDGE;
+    }
     bool status2 = game_has_half_edge(g, i, j + 1, WEST);
     if (status1 && status2) {
       return MATCH;
@@ -344,7 +345,6 @@ static edge_status game_check_edge_no_wrapping(cgame g, uint i, uint j, directio
     }
   }
   return NOEDGE;
-  }
 }
 
 static edge_status game_check_edge_wrapping(cgame g, uint i, uint j, direction d){
@@ -400,8 +400,8 @@ static edge_status game_check_edge_wrapping(cgame g, uint i, uint j, direction d
 
 
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
-  if (!g)
-    return MISMATCH;
+  if (!g || i >= g->nb_rows || j >= g->nb_cols || d > NB_DIRS)
+    return -1;
   if (g->wrapping){
     return game_check_edge_wrapping(g, i, j, d);
   }
