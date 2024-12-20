@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <time.h>  
 
 #include "game.h"
 #include "game_aux.h"
@@ -18,6 +19,7 @@ void help() {
 }
 
 int main(void) {
+  srand(time(NULL));
   // pour debegage ajouter a Makefile -g
   game g = game_default();
   while (!game_won(g)) {
@@ -57,7 +59,6 @@ int main(void) {
   } else {
     printf("shame\n");
   }
-  free_history(g->log);
   game_delete(g);
   return EXIT_SUCCESS;
 }

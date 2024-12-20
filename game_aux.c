@@ -294,6 +294,7 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
       return status1 ? MISMATCH : NOEDGE;
     }
     if (i == 0 && g->wrapping){
+      printf("%d-%d", g->nb_rows - 1, j);
       bool tmp  = game_has_half_edge(g, g->nb_rows - 1, j, SOUTH);
       if (status1 && tmp) {
         return MATCH;
