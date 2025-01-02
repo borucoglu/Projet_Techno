@@ -50,3 +50,6 @@ void push(stack *, turn);
 
 /*retire un elment de la pile et le renvoie*/
 turn pull(stack *);
+
+/*copie les elements de la premiere pile dans deuxieme*/
+void copy_stack(stack *, stack *);
