@@ -451,7 +451,7 @@ static void game_connected_rec(cgame g, bool tab[], int cell) {
 
 bool game_is_connected(cgame g) {
   if (!g)
-    return NULL;
+    return false;
   game aux = game_new_empty();
   if (game_equal(g, aux, true)) {
     game_delete(aux);
