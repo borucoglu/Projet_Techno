@@ -1,5 +1,6 @@
 #include "game.h"
 #include "game_aux.h"
+#include "game_ext.h"
 #include "game_struct.h"
 #include "history.h"
 #include <stdbool.h>
@@ -35,17 +36,16 @@ game game_new(shape *shapes, direction *orientations) {
 game game_copy(cgame g) {
   if (!g)
     return NULL;
-  game copied_game = game_new_empty();
-  for (int i = 0; i < g->nb_rows; i++) {
-    for (int j = 0; j < g->nb_cols; j++) {
+  int rows = game_nb_rows(g);
+  int cols = game_nb_cols(g);
+  game copied_game = game_new_empty_ext(rows, cols, game_is_wrapping(g));
+  for (int i = 0; i < rows; i++) {
+    for (int j = 0; j < cols; j++) {
       shape copied_shape = game_get_piece_shape(g, i, j);
       game_set_piece_shape(copied_game, i, j, copied_shape);
       direction copied_orientation = game_get_piece_orientation(g, i, j);
       game_set_piece_orientation(copied_game, i, j, copied_orientation);
     }
-  }
-  if (g->wrapping){
-    copied_game->wrapping = g->wrapping;
   }
   copied_game->log = copy_history(g->log);
   return copied_game;
