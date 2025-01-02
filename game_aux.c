@@ -409,7 +409,7 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
 
 bool game_is_well_paired(cgame g) {
   if (!g)
-    return NULL;
+    return false;
   if (g == NULL) {
     fprintf(stderr, "Geme ddin't exist\n");
     return false;
