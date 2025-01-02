@@ -51,17 +51,16 @@ turn pull(stack *s) {
 }
 
 void copy_stack(stack *p1, stack *p2) {
-    stack *pinv = create_empty_stack();
+  stack *pinv = create_empty_stack();
 
-    while (!is_empty_stack(p1)){
-        turn val1 = pull(p1);
-        push(pinv, val1);
-    }
-    while (!is_empty_stack(pinv)){
-        turn val2 = pull(pinv);
-        push(p1, val2);
-        push(p2, val2);
-    }
-    free_stack(pinv);  
+  while (!is_empty_stack(p1)) {
+    turn val1 = pull(p1);
+    push(pinv, val1);
+  }
+  while (!is_empty_stack(pinv)) {
+    turn val2 = pull(pinv);
+    push(p1, val2);
+    push(p2, val2);
+  }
+  free_stack(pinv);
 }
-

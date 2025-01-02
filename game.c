@@ -53,12 +53,14 @@ game game_copy(cgame g) {
 
 bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
   if (!g1 && !g2)
-    return NULL;
-  bool tester_shape = true;
-  bool tester_direction = true;
-  if ((g1->nb_cols != g2->nb_cols) || (g1->nb_rows != g2->nb_rows)) {
+    return false;
+  if ((g1->nb_cols != g2->nb_cols) || (g1->nb_rows != g2->nb_rows) ||
+      (g1->wrapping != g2->wrapping)) {
     return false;
   }
+
+  bool tester_shape = true;
+  bool tester_direction = true;
 
   for (int i = 0; i < g1->nb_rows * g1->nb_cols; i++) {
     tester_shape = (g1->shapes[i] == g2->shapes[i]);

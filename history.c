@@ -63,7 +63,7 @@ turn *next_move_history(history *h) {
   return &(h->futur->data[h->futur->size - 1]);
 }
 
-history *copy_history(history *h){
+history *copy_history(history *h) {
   if (sizenext_history(h) <= 0) {
     return NULL;
   }
