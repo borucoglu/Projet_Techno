@@ -41,11 +41,6 @@ game game_copy(cgame g) {
   game copied_game = game_new_empty_ext(rows, cols, game_is_wrapping(g));
   if (!copied_game)
     return NULL;
-  copied_game->log = copy_history(g->log);
-  if (!copied_game->log) {
-    game_delete(copied_game);
-    return NULL;
-  }
   for (int i = 0; i < rows; i++) {
     for (int j = 0; j < cols; j++) {
       shape copied_shape = game_get_piece_shape(g, i, j);
@@ -54,6 +49,7 @@ game game_copy(cgame g) {
       game_set_piece_orientation(copied_game, i, j, copied_orientation);
     }
   }
+  copied_game->log = copy_history(g->log);
   return copied_game;
 };
 
