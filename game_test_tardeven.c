@@ -1575,43 +1575,79 @@ bool test_game_new_ext(void) {
   return true;
 }
 
-bool test_game_copy2(void){
-  shape tab_shape[15];
-  for (int i = 0; i < 15; i++) {
-    shape s = rand() % NB_SHAPES;
-    tab_shape[i] = s;
-  }
-  direction tab_direction[15];
-  for (int i = 0; i < 15; i++) {
-    direction d = rand() % NB_DIRS;
-    tab_direction[i] = d;
-  }
-  game g = game_new_ext(5, 3, tab_shape, tab_direction, true);
+static game create_random_game(uint rows, uint cols) {
+    shape *tab_shape = malloc(rows * cols * sizeof(shape));
+    direction *tab_direction = malloc(rows * cols * sizeof(direction));
+   
+    for (uint i = 0; i < rows * cols; i++) {
+        tab_shape[i] = rand() % NB_SHAPES;
+        tab_direction[i] = rand() % NB_DIRS;
+    }
 
-  game copy = game_copy(g);
-  if (game_nb_rows(g) != game_nb_rows(copy) || game_nb_cols(g) != game_nb_cols(copy)){
-    game_delete(g);
-    game_delete(copy);
-    return false;
-  }
+    game g = game_new_ext(rows, cols, tab_shape, tab_direction, true);
 
-  for (uint i = 0; i < game_nb_rows(g); i++) {
-    for (uint j = 0; j < game_nb_cols(g); j++) {
-        if (game_get_piece_shape(g, i, j) != game_get_piece_shape(copy, i, j) ||
-            game_get_piece_orientation(g, i, j) != game_get_piece_orientation(copy, i, j)) {
-            game_delete(g);
-            game_delete(copy);
-            return false;
+    free(tab_shape);
+    free(tab_direction);
+
+    return g;
+}
+
+static bool check_game_copy(game g, game copy) {
+    if (game_nb_rows(g) != game_nb_rows(copy) || game_nb_cols(g) != game_nb_cols(copy)) {
+        return false;
+    }
+
+    for (uint i = 0; i < game_nb_rows(g); i++) {
+        for (uint j = 0; j < game_nb_cols(g); j++) {
+            if (game_get_piece_shape(g, i, j) != game_get_piece_shape(copy, i, j) ||
+                game_get_piece_orientation(g, i, j) != game_get_piece_orientation(copy, i, j)) {
+                return false;
+            }
         }
     }
-  }
-  game_delete(g);
-  game_delete(copy);
-  return true;
-
-
-
+    return true;
 }
+
+bool test_game_copy2(void) {
+    game square_game = create_random_game(4, 4);
+    game square_copy = game_copy(square_game);
+
+    if (!check_game_copy(square_game, square_copy)) {
+        game_delete(square_game);
+        game_delete(square_copy);
+        return false;
+    }
+
+    game_delete(square_game);
+    game_delete(square_copy);
+
+    game tall_game = create_random_game(6, 3);
+    game tall_copy = game_copy(tall_game);
+
+    if (!check_game_copy(tall_game, tall_copy)) {
+        game_delete(tall_game);
+        game_delete(tall_copy);
+        return false;
+    }
+
+    game_delete(tall_game);
+    game_delete(tall_copy);
+
+    game wide_game = create_random_game(3, 6);
+    game wide_copy = game_copy(wide_game);
+
+    if (!check_game_copy(wide_game, wide_copy)) {
+        game_delete(wide_game);
+        game_delete(wide_copy);
+        return false;
+    }
+
+    game_delete(wide_game);
+    game_delete(wide_copy);
+
+    return true;
+}
+
 
 int main(int arg, char *argc[]) {
   srand(time(NULL));
