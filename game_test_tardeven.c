@@ -1,4 +1,5 @@
 #include <stdbool.h>
+#include <time.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1574,7 +1575,46 @@ bool test_game_new_ext(void) {
   return true;
 }
 
+bool test_game_copy2(void){
+  shape tab_shape[15];
+  for (int i = 0; i < 15; i++) {
+    shape s = rand() % NB_SHAPES;
+    tab_shape[i] = s;
+  }
+  direction tab_direction[15];
+  for (int i = 0; i < 15; i++) {
+    direction d = rand() % NB_DIRS;
+    tab_direction[i] = d;
+  }
+  game g = game_new_ext(5, 3, tab_shape, tab_direction, true);
+
+  game copy = game_copy(g);
+  if (game_nb_rows(g) != game_nb_rows(copy) || game_nb_cols(g) != game_nb_cols(copy)){
+    game_delete(g);
+    game_delete(copy);
+    return false;
+  }
+
+  for (uint i = 0; i < game_nb_rows(g); i++) {
+    for (uint j = 0; j < game_nb_cols(g); j++) {
+        if (game_get_piece_shape(g, i, j) != game_get_piece_shape(copy, i, j) ||
+            game_get_piece_orientation(g, i, j) != game_get_piece_orientation(copy, i, j)) {
+            game_delete(g);
+            game_delete(copy);
+            return false;
+        }
+    }
+  }
+  game_delete(g);
+  game_delete(copy);
+  return true;
+
+
+
+}
+
 int main(int arg, char *argc[]) {
+  srand(time(NULL));
   bool ok = false;
   if (strcmp(argc[1], "dummy") == 0) {
     if (arg == 2) {
@@ -1632,7 +1672,10 @@ int main(int arg, char *argc[]) {
     ok = test_game_check_edge_wrapping_north();
   } else if (strcmp(argc[1], "wrapping_south") == 0) {
     ok = test_game_check_edge_wrapping_south();
-  } else {
+  } else if (strcmp(argc[1], "copy2") == 0) {
+    ok = test_game_copy2();
+  }
+  else {
     fprintf(stderr, "Error: test \"%s\" not found!\n", argc[1]);
     exit(EXIT_FAILURE);
   }
