@@ -7,8 +7,9 @@
 #include "game.h"
 #include "game_aux.h"
 #include "game_ext.h"
-
+//--------------------------------------------------------------------------------------
 int test_dummy(void) { return EXIT_SUCCESS; }
+//---------------------------------------------------------------------------------------
 
 bool test_game_copy(void) {
   game initial_game = game_default();
@@ -30,6 +31,7 @@ bool test_game_copy(void) {
 
   return same_piece;
 }
+//---------------------------------------------------------------------------------------------
 
 bool test_game_set_piece_orientation(void) {
   game g = game_new_empty();
@@ -60,6 +62,7 @@ bool test_game_get_piece_orientation(void) {
   game_delete(g);
   return true;
 }
+//-------------------------------------------------------------------------------------------------------
 
 bool test_game_reset_orientation(void) {
   game g = game_default();
@@ -80,8 +83,7 @@ bool test_game_reset_orientation(void) {
   game_delete(g);
   return true;
 }
-
-#include <stdbool.h>
+//-------------------------------------------------------------------------------------------------------------
 
 bool test_game_default(void) {
   game g = game_default();
@@ -116,6 +118,7 @@ bool test_game_default(void) {
   game_delete(g);
   return true;
 }
+//---------------------------------------------------------------------------------------------------------
 
 bool test_game_has_half_edge(void) {
   game g = game_default();
