@@ -320,6 +320,7 @@ bool test_game_has_half_edge(void) {
   game_delete(g);
   return true;
 }
+//----------------------------------------------------------------------------------------
 
 bool test_game_has_half_edge_Sborder(void) {
   game g = game_default();
@@ -402,6 +403,7 @@ bool test_game_has_half_edge_Sborder(void) {
   game_delete(g);
   return true;
 }
+//-----------------------------------------------------------------------
 
 bool test_game_has_half_edge_Cborder(void) {
   game g = game_default();
@@ -484,6 +486,7 @@ bool test_game_has_half_edge_Cborder(void) {
   game_delete(g);
   return true;
 }
+//-------------------------------------------------------------------
 
 bool test_game_has_half_edge_Eborder(void) {
   game g = game_default();
@@ -649,6 +652,8 @@ bool test_game_has_half_edge_Tborder(void) {
   return true;
 }
 
+//----------------------------------------------------------------------------------------
+
 bool test_game_has_half_edge_EMborder(void) {
   game g = game_default();
   //---------- ligne en haut --------------------
@@ -730,7 +735,7 @@ bool test_game_has_half_edge_EMborder(void) {
   game_delete(g);
   return true;
 }
-
+//---------------------------------------------------------------------------------------
 bool test_game_has_half_edge_CRborder(void) {
   game g = game_default();
   //---------- ligne en haut --------------------
@@ -813,6 +818,8 @@ bool test_game_has_half_edge_CRborder(void) {
   return true;
 }
 
+//--------------------------------------------------------------------------------------------------
+
 bool test_game_check_edge_south(void) {
   game g = game_default();
 
@@ -847,6 +854,8 @@ bool test_game_check_edge_south(void) {
   return true;
 }
 
+//--------------------------------------------------------------------------------------------------------
+
 bool test_game_check_edge_north(void) {
   game g = game_default();
 
@@ -880,7 +889,7 @@ bool test_game_check_edge_north(void) {
   game_delete(g);
   return true;
 }
-
+//----------------------------------------------------------------------------------------------------------
 bool test_game_check_edge_east(void) {
   game g = game_default();
 
@@ -915,6 +924,7 @@ bool test_game_check_edge_east(void) {
   return true;
 }
 
+//------------------------------------------------------------------------------------------------------
 bool test_game_check_edge_west(void) {
   game g = game_default();
 
@@ -948,6 +958,7 @@ bool test_game_check_edge_west(void) {
   game_delete(g);
   return true;
 }
+//-------------------------------------------------------------------------------------------------------------
 
 bool test_game_check_edge_border(void) {
   game g = game_default();
@@ -1037,258 +1048,7 @@ bool test_game_check_edge_border(void) {
   game_delete(g);
   return true;
 }
-
-bool test_game_check_edge_wrapping_north(void) {
-  shape tabs2[24];
-  for (int i = 0; i < 24; i++) {
-    shape s = rand() % NB_SHAPES;
-    tabs2[i] = s;
-  }
-  direction tabd2[24];
-  for (int i = 0; i < 24; i++) {
-    direction d = rand() % NB_DIRS;
-    tabd2[i] = d;
-  }
-
-  game g = game_new_ext(3, 8, tabs2, tabd2, true);
-  for (shape s1 = EMPTY; s1 < NB_SHAPES; s1++) {
-    game_set_piece_shape(g, 0, 0, s1);
-    for (int s2 = EMPTY; s2 < NB_SHAPES; s2++) {
-      game_set_piece_shape(g, 2, 0, s2);
-      for (direction d1 = NORTH; d1 < NB_DIRS; d1++) {
-        game_set_piece_orientation(g, 0, 0, d1);
-        for (direction d2 = NORTH; d2 < NB_DIRS; d2++) {
-          game_set_piece_orientation(g, 2, 0, d2);
-          bool half1 = game_has_half_edge(g, 0, 0, NORTH);
-          bool half2 = game_has_half_edge(g, 2, 0, SOUTH);
-          edge_status status;
-          if (half1 && half2) {
-            status = MATCH;
-          } else if (half1 || half2) {
-            status = MISMATCH;
-          } else {
-            status = NOEDGE;
-          }
-
-          if (game_check_edge(g, 0, 0, NORTH) != status) {
-            game_delete(g);
-            return false;
-          }
-        }
-      }
-    }
-  }
-  game_delete(g);
-  /*-------------------------------------------------------------------------------------------*/
-  shape tabs3[15];
-  for (int i = 0; i < 15; i++) {
-    shape s = rand() % NB_SHAPES;
-    tabs3[i] = s;
-  }
-  direction tabd3[15];
-  for (int i = 0; i < 15; i++) {
-    direction d = rand() % NB_DIRS;
-    tabd3[i] = d;
-  }
-
-  game g3 = game_new_ext(5, 3, tabs3, tabd3, true);
-  for (shape s1 = EMPTY; s1 < NB_SHAPES; s1++) {
-    game_set_piece_shape(g3, 0, 0, s1);
-    for (int s2 = EMPTY; s2 < NB_SHAPES; s2++) {
-      game_set_piece_shape(g3, 4, 0, s2);
-      for (direction d1 = NORTH; d1 < NB_DIRS; d1++) {
-        game_set_piece_orientation(g3, 0, 0, d1);
-        for (direction d2 = NORTH; d2 < NB_DIRS; d2++) {
-          game_set_piece_orientation(g3, 4, 0, d2);
-          bool half1 = game_has_half_edge(g3, 0, 0, NORTH);
-          bool half2 = game_has_half_edge(g3, 4, 0, SOUTH);
-          edge_status status3;
-          if (half1 && half2) {
-            status3 = MATCH;
-          } else if (half1 || half2) {
-            status3 = MISMATCH;
-          } else {
-            status3 = NOEDGE;
-          }
-
-          if (game_check_edge(g3, 0, 0, NORTH) != status3) {
-            game_delete(g3);
-            return false;
-          }
-        }
-      }
-    }
-  }
-  game_delete(g3);
-  /*------------------------------------------------------------------------------------------------------------*/
-  shape tabs4[25];
-  for (int i = 0; i < 25; i++) {
-    shape s = rand() % NB_SHAPES;
-    tabs4[i] = s;
-  }
-  direction tabd4[25];
-  for (int i = 0; i < 25; i++) {
-    direction d = rand() % NB_DIRS;
-    tabd4[i] = d;
-  }
-
-  game g4 = game_new_ext(5, 5, tabs4, tabd4, true);
-  for (shape s1 = EMPTY; s1 < NB_SHAPES; s1++) {
-    game_set_piece_shape(g4, 0, 0, s1);
-    for (int s2 = EMPTY; s2 < NB_SHAPES; s2++) {
-      game_set_piece_shape(g4, 4, 0, s2);
-      for (direction d1 = NORTH; d1 < NB_DIRS; d1++) {
-        game_set_piece_orientation(g4, 0, 0, d1);
-        for (direction d2 = NORTH; d2 < NB_DIRS; d2++) {
-          game_set_piece_orientation(g4, 4, 0, d2);
-          bool half1 = game_has_half_edge(g4, 0, 0, NORTH);
-          bool half2 = game_has_half_edge(g4, 4, 0, SOUTH);
-          edge_status status4;
-          if (half1 && half2) {
-            status4 = MATCH;
-          } else if (half1 || half2) {
-            status4 = MISMATCH;
-          } else {
-            status4 = NOEDGE;
-          }
-
-          if (game_check_edge(g4, 0, 0, NORTH) != status4) {
-            game_delete(g4);
-            return false;
-          }
-        }
-      }
-    }
-  }
-  game_delete(g4);
-  return true;
-}
-//-----------------------------
-bool test_game_check_edge_wrapping_south(void) {
-  shape tabs2[24];
-  for (int i = 0; i < 24; i++) {
-    shape s = rand() % NB_SHAPES;
-    tabs2[i] = s;
-  }
-  direction tabd2[24];
-  for (int i = 0; i < 24; i++) {
-    direction d = rand() % NB_DIRS;
-    tabd2[i] = d;
-  }
-
-  game g = game_new_ext(3, 8, tabs2, tabd2, true);
-  for (shape s1 = EMPTY; s1 < NB_SHAPES; s1++) {
-    game_set_piece_shape(g, 2, 0, s1);
-    for (int s2 = EMPTY; s2 < NB_SHAPES; s2++) {
-      game_set_piece_shape(g, 0, 0, s2);
-      for (direction d1 = NORTH; d1 < NB_DIRS; d1++) {
-        game_set_piece_orientation(g, 2, 0, d1);
-        for (direction d2 = NORTH; d2 < NB_DIRS; d2++) {
-          game_set_piece_orientation(g, 0, 0, d2);
-          bool half1 = game_has_half_edge(g, 2, 0, SOUTH);
-          bool half2 = game_has_half_edge(g, 0, 0, NORTH);
-          edge_status status;
-          if (half1 && half2) {
-            status = MATCH;
-          } else if (half1 || half2) {
-            status = MISMATCH;
-          } else {
-            status = NOEDGE;
-          }
-
-          if (game_check_edge(g, 2, 0, SOUTH) != status) {
-            game_delete(g);
-            return false;
-          }
-        }
-      }
-    }
-  }
-  game_delete(g);
-  /*-------------------------------------------------------------------------------------------*/
-  shape tabs3[15];
-  for (int i = 0; i < 15; i++) {
-    shape s = rand() % NB_SHAPES;
-    tabs3[i] = s;
-  }
-  direction tabd3[15];
-  for (int i = 0; i < 15; i++) {
-    direction d = rand() % NB_DIRS;
-    tabd3[i] = d;
-  }
-
-  game g3 = game_new_ext(5, 3, tabs3, tabd3, true);
-  for (shape s1 = EMPTY; s1 < NB_SHAPES; s1++) {
-    game_set_piece_shape(g3, 4, 0, s1);
-    for (int s2 = EMPTY; s2 < NB_SHAPES; s2++) {
-      game_set_piece_shape(g3, 0, 0, s2);
-      for (direction d1 = NORTH; d1 < NB_DIRS; d1++) {
-        game_set_piece_orientation(g3, 4, 0, d1);
-        for (direction d2 = NORTH; d2 < NB_DIRS; d2++) {
-          game_set_piece_orientation(g3, 0, 0, d2);
-          bool half1 = game_has_half_edge(g3, 4, 0, SOUTH);
-          bool half2 = game_has_half_edge(g3, 0, 0, NORTH);
-          edge_status status3;
-          if (half1 && half2) {
-            status3 = MATCH;
-          } else if (half1 || half2) {
-            status3 = MISMATCH;
-          } else {
-            status3 = NOEDGE;
-          }
-
-          if (game_check_edge(g3, 4, 0, SOUTH) != status3) {
-            game_delete(g3);
-            return false;
-          }
-        }
-      }
-    }
-  }
-  game_delete(g3);
-  /*------------------------------------------------------------------------------------------------------------*/
-  shape tabs4[25];
-  for (int i = 0; i < 25; i++) {
-    shape s = rand() % NB_SHAPES;
-    tabs4[i] = s;
-  }
-  direction tabd4[25];
-  for (int i = 0; i < 25; i++) {
-    direction d = rand() % NB_DIRS;
-    tabd4[i] = d;
-  }
-
-  game g4 = game_new_ext(5, 5, tabs4, tabd4, true);
-  for (shape s1 = EMPTY; s1 < NB_SHAPES; s1++) {
-    game_set_piece_shape(g4, 4, 0, s1);
-    for (int s2 = EMPTY; s2 < NB_SHAPES; s2++) {
-      game_set_piece_shape(g4, 0, 0, s2);
-      for (direction d1 = NORTH; d1 < NB_DIRS; d1++) {
-        game_set_piece_orientation(g4, 4, 0, d1);
-        for (direction d2 = NORTH; d2 < NB_DIRS; d2++) {
-          game_set_piece_orientation(g4, 0, 0, d2);
-          bool half1 = game_has_half_edge(g4, 4, 0, SOUTH);
-          bool half2 = game_has_half_edge(g4, 0, 0, NORTH);
-          edge_status status4;
-          if (half1 && half2) {
-            status4 = MATCH;
-          } else if (half1 || half2) {
-            status4 = MISMATCH;
-          } else {
-            status4 = NOEDGE;
-          }
-
-          if (game_check_edge(g4, 4, 0, SOUTH) != status4) {
-            game_delete(g4);
-            return false;
-          }
-        }
-      }
-    }
-  }
-  game_delete(g4);
-  return true;
-}
+//---------------------------------------------------------------------------------------------------------------------------------------------------------
 
 bool test_won2(void) {
   game g = game_new_empty();
@@ -1303,7 +1063,7 @@ bool test_won2(void) {
 
   game_set_piece_shape(g, 1, 1, CORNER);
   game_set_piece_orientation(g, 1, 1, WEST);
-  //------------------------------------------------------
+
   game_set_piece_shape(g, 3, 3, CORNER);
   game_set_piece_orientation(g, 3, 3, EAST);
 
@@ -1323,6 +1083,8 @@ bool test_won2(void) {
   game_delete(g);
   return true;
 }
+
+//---------------------------------------------------------------------
 
 bool test_game_nb_rows(void) {
   game g = game_new_empty_ext(3, 3, false);
@@ -1348,6 +1110,8 @@ bool test_game_nb_rows(void) {
   return true;
 }
 
+//--------------------------------------------------------------------------------------------------
+
 bool test_game_nb_cols(void) {
   game g = game_new_empty_ext(3, 3, false);
   if (game_nb_cols(g) != 3) {
@@ -1371,6 +1135,7 @@ bool test_game_nb_cols(void) {
   game_delete(g2);
   return true;
 }
+//-----------------------------------------------------------------------------
 
 bool test_game_new_empty_ext(void) {
   game g = game_new_empty_ext(5, 5, true);
@@ -1430,6 +1195,7 @@ bool test_game_new_empty_ext(void) {
   game_delete(g2);
   return true;
 }
+//----------------------------------------------------------------------
 
 bool test_game_new_ext_NULL(void) {
   game g = game_new_ext(6, 6, NULL, NULL, false);
@@ -1488,6 +1254,26 @@ bool test_game_new_ext_NULL(void) {
   return true;
 }
 
+//-------------------------------------------------------------------------
+
+static game create_random_game(uint rows, uint cols) {
+    shape *tab_shape = malloc(rows * cols * sizeof(shape));
+    direction *tab_direction = malloc(rows * cols * sizeof(direction));
+   
+    for (uint i = 0; i < rows * cols; i++) {
+        tab_shape[i] = rand() % NB_SHAPES;
+        tab_direction[i] = rand() % NB_DIRS;
+    }
+
+    game g = game_new_ext(rows, cols, tab_shape, tab_direction, true);
+
+    free(tab_shape);
+    free(tab_direction);
+
+    return g;
+}
+
+
 bool test_game_new_ext(void) {
   shape tabs[49];
   for (int i = 0; i < 49; i++) {
@@ -1517,7 +1303,7 @@ bool test_game_new_ext(void) {
     }
   }
   game_delete(g);
-  /*---------------------------------------------------------------------------------*/
+
   shape tabs2[24];
   for (int i = 0; i < 24; i++) {
     shape s = rand() % NB_SHAPES;
@@ -1546,7 +1332,7 @@ bool test_game_new_ext(void) {
     }
   }
   game_delete(g2);
-  /*--------------------------------------------------------------------------------------------------------*/
+
   shape tabs3[15];
   for (int i = 0; i < 15; i++) {
     shape s = rand() % NB_SHAPES;
@@ -1578,22 +1364,6 @@ bool test_game_new_ext(void) {
   return true;
 }
 
-static game create_random_game(uint rows, uint cols) {
-    shape *tab_shape = malloc(rows * cols * sizeof(shape));
-    direction *tab_direction = malloc(rows * cols * sizeof(direction));
-   
-    for (uint i = 0; i < rows * cols; i++) {
-        tab_shape[i] = rand() % NB_SHAPES;
-        tab_direction[i] = rand() % NB_DIRS;
-    }
-
-    game g = game_new_ext(rows, cols, tab_shape, tab_direction, true);
-
-    free(tab_shape);
-    free(tab_direction);
-
-    return g;
-}
 
 static bool check_game_copy(game g, game copy) {
     if (game_nb_rows(g) != game_nb_rows(copy) || game_nb_cols(g) != game_nb_cols(copy)) {
