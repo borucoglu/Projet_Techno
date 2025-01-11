@@ -1429,7 +1429,7 @@ bool test_game_is_connected_with_wrapping() {
   }
   game_delete(g1);
  
-  // Test 2: Connexion via le bord gauche et droit
+  // Test 1: gauche-droit
   game g2 = game_new_empty_ext(3, 3, true);
   game_set_piece_shape(g2, 0, 0, SEGMENT);  
   game_set_piece_orientation(g2, 0, 0, EAST);
@@ -1442,7 +1442,7 @@ bool test_game_is_connected_with_wrapping() {
   }
   game_delete(g2);
 
-  // Test 3: Connexion via le bord haut et bas
+  // Test 2: haut-bas
   game g3 = game_new_empty_ext(3, 3, true);
   game_set_piece_shape(g3, 0, 1, SEGMENT); 
   game_set_piece_orientation(g3, 0, 1, SOUTH);
@@ -1455,7 +1455,7 @@ bool test_game_is_connected_with_wrapping() {
   }
   game_delete(g3);
 
-  // Test 4: Jeu non connecté avec wrapping
+  // Test 3: Jeu non connecté avec wrapping
   game g4 = game_new_empty_ext(3, 3, true); 
   game_set_piece_shape(g4, 0, 0, ENDPOINT);
   game_set_piece_orientation(g4, 0, 0, EAST);
@@ -1471,6 +1471,37 @@ bool test_game_is_connected_with_wrapping() {
   return true;
 }
 
+bool test_game_is_well_paired_with_wrapping(void){
+  game g = game_new_empty_ext(3, 1, true);
+  for(uint i = 0; i < 3; i++){
+    for(uint j = 0; j < 1 ; j++){
+      game_set_piece_shape(g, i, j, SEGMENT);
+      game_set_piece_orientation(g, i, j, NORTH);
+    }
+  }
+
+  if (game_is_well_paired(g) != true){
+    game_delete(g);
+    return false;
+  }
+  game_delete(g);
+
+  game g2 = game_new_empty_ext(3, 1, true);
+  for(uint i = 0; i < 3; i++){
+    for(uint j = 0; j < 1 ; j++){
+      game_set_piece_shape(g2, i, j, SEGMENT);
+      game_set_piece_orientation(g2, i, j, NORTH);
+    }
+  }
+  game_set_piece_orientation(g2, 2, 0, EAST);
+
+  if (game_is_well_paired(g2) != false){
+    game_delete(g2);
+    return false;
+  }
+  game_delete(g2);
+  return true;
+}
 
 
 
@@ -1535,6 +1566,8 @@ int main(int arg, char *argc[]) {
     ok = test_game_copy2();
   } else if (strcmp(argc[1], "connected_wrapping") == 0) {
     ok = test_game_is_connected_with_wrapping();
+  } else if (strcmp(argc[1], "paired_wrapping") == 0) {
+    ok = test_game_is_well_paired_with_wrapping();
   }
   else {
     fprintf(stderr, "Error: test \"%s\" not found!\n", argc[1]);

@@ -78,4 +78,5 @@ add_test(test_tardeven_new_ext_NULL ./game_test_tardeven new_ext_NULL)
 add_test(test_tardeven_new_ext ./game_test_tardeven new_ext)
 add_test(test_tardeven_copy2 ./game_test_tardeven copy2)
 add_test(test_tardeven_connected_wrapping ./game_test_tardeven connected_wrapping)
+add_test(test_tardeven_paired_wrapping ./game_test_tardeven paired_wrapping)
 
