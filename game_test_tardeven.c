@@ -1378,6 +1378,9 @@ static bool check_game_copy(game g, game copy) {
             }
         }
     }
+    if (game_is_wrapping(g) != game_is_wrapping(copy)){
+      return false;
+    }
     return true;
 }
 
