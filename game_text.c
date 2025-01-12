@@ -23,7 +23,6 @@ int main(void) {
   // pour debegage ajouter a Makefile -g
   game g = game_default();
   while (!game_won(g)) {
-    printf("annulable : %d - restorable : %d\n", sizeprev_history(g->log), sizenext_history(g->log));
     game_print(g);
     printf("[h for help]\n");
     char move;
