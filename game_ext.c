@@ -86,6 +86,8 @@ void game_redo(game g) {
     printf("Nothing to redo :(\n");
     return;
   }
-  game_play_move(g, t->i, t->j, t->move);
+  game_set_piece_orientation(
+      g, t->i, t->j,
+      (game_get_piece_orientation(g, t->i, t->j) + t->move) % NB_DIRS);
   continue_history(g->log);
 }
