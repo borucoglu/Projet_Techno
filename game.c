@@ -49,7 +49,6 @@ game game_copy(cgame g) {
       game_set_piece_orientation(copied_game, i, j, copied_orientation);
     }
   }
-  copied_game->log = copy_history(g->log);
   return copied_game;
 };
 
