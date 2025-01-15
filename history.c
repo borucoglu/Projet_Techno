@@ -62,13 +62,3 @@ turn *next_move_history(history *h) {
   }
   return &(h->futur->data[h->futur->size - 1]);
 }
-
-history *copy_history(history *h) {
-  if (sizenext_history(h) <= 0) {
-    return NULL;
-  }
-  history *copied_h = create_history();
-  copy_stack(h->past, copied_h->past);
-  copy_stack(h->futur, copied_h->futur);
-  return copied_h;
-}

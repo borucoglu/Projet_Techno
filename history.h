@@ -88,7 +88,7 @@ void free_history(history * //< L'historique.
  * L'entrée à ajouter n'est pas passée par un pointeur.
  */
 void add_entry_history(turn //< L'entrée à ajouter (on remarquera que ce
-                            //paramètre n'est PAS un pointeur).
+                            // paramètre n'est PAS un pointeur).
                        ,
                        history * //< L'historique à modifier.
 );
@@ -153,13 +153,4 @@ turn *last_move_history(history * //!< L'historique.
 turn *next_move_history(history * //!< L'historique.
 );
 
-/**
- * @brief
- * Copie l'historique d'un jeu.
- *
- * @return
- * Historique copié
- */
-history *copy_history(history * //!< L'historique.
-);
 #endif

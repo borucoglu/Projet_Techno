@@ -1431,46 +1431,6 @@ bool test_game_is_connected_with_wrapping() {
     return false;
   }
   game_delete(g1);
-
-  /*  // Test 1: gauche-droit
-   game g2 = game_new_empty_ext(3, 3, true);
-   game_set_piece_shape(g2, 0, 0, SEGMENT);
-   game_set_piece_orientation(g2, 0, 0, EAST);
-   game_set_piece_shape(g2, 0, 2, SEGMENT);
-   game_set_piece_orientation(g2, 0, 2, WEST);
-
-   if (game_is_connected(g2) != true) {
-     game_delete(g2);
-     return false;
-   }
-   game_delete(g2);
-
-   // Test 2: haut-bas
-   game g3 = game_new_empty_ext(3, 3, true);
-   game_set_piece_shape(g3, 0, 1, SEGMENT);
-   game_set_piece_orientation(g3, 0, 1, SOUTH);
-   game_set_piece_shape(g3, 2, 1, SEGMENT);
-   game_set_piece_orientation(g3, 2, 1, NORTH);
-
-   if (game_is_connected(g3) != true) {
-     game_delete(g3);
-     return false;
-   }
-   game_delete(g3);
-
-   // Test 3: Jeu non connecté avec wrapping
-   game g4 = game_new_empty_ext(3, 3, true);
-   game_set_piece_shape(g4, 0, 0, ENDPOINT);
-   game_set_piece_orientation(g4, 0, 0, EAST);
-   game_set_piece_shape(g4, 2, 2, ENDPOINT);
-   game_set_piece_orientation(g4, 2, 2, WEST);
-
-   if (game_is_connected(g4) != false) {
-     game_delete(g4);
-     return false;
-   }
-   game_delete(g4);
-  */
   return true;
 }
 
