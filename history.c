@@ -62,4 +62,3 @@ turn *next_move_history(history *h) {
   }
   return &(h->futur->data[h->futur->size - 1]);
 }
-

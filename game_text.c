@@ -23,7 +23,6 @@ int main(void) {
   // pour debegage ajouter a Makefile -g
   game g = game_default();
   while (!game_won(g)) {
-    game_print(g);
     printf("[h for help]\n");
     char move;
     if (scanf(" %c", &move) == 1) {
@@ -53,8 +52,6 @@ int main(void) {
   }
   if (game_won(g)) {
     printf("congratulation\n");
-  } else {
-    printf("shame\n");
   }
   game_delete(g);
   return EXIT_SUCCESS;
