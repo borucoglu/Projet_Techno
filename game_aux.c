@@ -401,7 +401,7 @@ bool game_is_well_paired(cgame g) {
   if (!g)
     return false;
   if (g == NULL) {
-    fprintf(stderr, "Geme ddin't exist\n");
+    fprintf(stderr, "Geme doesn't exist\n");
     return false;
   }
   bool tester = true;
@@ -417,23 +417,25 @@ bool game_is_well_paired(cgame g) {
   return tester;
 }
 
-static void game_connected_rec(cgame g, bool tab[], int cell) {
-  tab[cell] = true;
+static void game_connected_rec(cgame g, bool tab[], int cell) { // recursively visit every possible cell starting from given cell
+  tab[cell] = true; //set cell to visited
 
-  int ligne = cell / g->nb_cols;
+//extracting line and column of the cell from its position in array
+  int ligne = cell / g->nb_cols; 
   int col = cell % g->nb_cols;
 
   // Nord
   int north_cell =
-      ligne > 0 ? cell - g->nb_cols
-                : (g->wrapping ? cell + (g->nb_rows - 1) * g->nb_cols : -1);
+      ligne > 0 ? cell - g->nb_cols //if not north edge, north_cell is the cell above current cell 
+                : (g->wrapping ? cell + (g->nb_rows - 1) * g->nb_cols : -1); // else, if wrapping, north_cell is on bottom row, if not north cell is -1
   if (north_cell >= 0 && game_check_edge(g, ligne, col, NORTH) == MATCH &&
-      !tab[north_cell]) {
-    game_connected_rec(g, tab, north_cell);
+      !tab[north_cell]) { // if (north cell is valid, the current cell and north cell share an edge and, north cell is not yet visited)
+    game_connected_rec(g, tab, north_cell); //visit north cell
   }
 
   // Est
-  int east_cell = col < g->nb_cols - 1
+  //refer to commentary of north 
+  int east_cell = col < g->nb_cols - 1 
                       ? cell + 1
                       : (g->wrapping ? cell - (g->nb_cols - 1) : -1);
   if (east_cell >= 0 && game_check_edge(g, ligne, col, EAST) == MATCH &&
@@ -442,9 +444,10 @@ static void game_connected_rec(cgame g, bool tab[], int cell) {
   }
 
   // Sud
+  //refer to commentary of north 
   int south_cell =
       ligne < g->nb_rows - 1
-          ? cell + g->nb_cols
+          ? cell + g->nb_cols 
           : (g->wrapping ? cell - (g->nb_rows - 1) * g->nb_cols : -1);
   if (south_cell >= 0 && game_check_edge(g, ligne, col, SOUTH) == MATCH &&
       !tab[south_cell]) {
@@ -452,8 +455,9 @@ static void game_connected_rec(cgame g, bool tab[], int cell) {
   }
 
   // Ouest
+  //refer to commentary of north 
   int west_cell =
-      col > 0 ? cell - 1 : (g->wrapping ? cell + (g->nb_cols - 1) : -1);
+      col > 0 ? cell - 1 : (g->wrapping ? cell + (g->nb_cols - 1) : -1); 
   if (west_cell >= 0 && game_check_edge(g, ligne, col, WEST) == MATCH &&
       !tab[west_cell]) {
     game_connected_rec(g, tab, west_cell);
@@ -465,16 +469,17 @@ bool game_is_connected(cgame g) {
     return false;
 
   game aux = game_new_empty();
-  if (game_equal(g, aux, true)) {
+  if (game_equal(g, aux, true)) { //check if game is empty
     game_delete(aux);
     return true;
   }
   game_delete(aux);
 
-  bool visited[g->nb_rows * g->nb_cols];
-  memset(visited, 0, sizeof(visited));
+  bool visited[g->nb_rows * g->nb_cols]; //table that we will use to check if we have visited every possible cell
+  memset(visited, 0, sizeof(visited)); //initialize visited to false for every cell
 
   int cell = 0;
+  //searching for non empty cell from where we can check if every possible cell is connected
   while (cell < g->nb_rows * g->nb_cols &&
          game_get_piece_shape(g, cell / g->nb_cols, cell % g->nb_cols) ==
              EMPTY) {
@@ -482,15 +487,15 @@ bool game_is_connected(cgame g) {
   }
 
   game_connected_rec(g, visited, cell);
-
+  //for loops to check that every non empty cell is visited
   for (int i = 0; i < g->nb_rows; i++) {
     for (int j = 0; j < g->nb_cols; j++) {
       if (game_get_piece_shape(g, i, j) != EMPTY &&
-          !visited[i * g->nb_cols + j]) {
+          !visited[i * g->nb_cols + j]) { //if a cell isn't empty and not visited, game is not connected, return false
         return false;
       }
     }
   }
 
-  return true;
+  return true; 
 }

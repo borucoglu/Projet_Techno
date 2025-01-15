@@ -26,7 +26,7 @@ int main(void) {
     game_print(g);
     printf("[h for help]\n");
     char move;
-    if (scanf(" %c", &move) == 1) {
+    if (scanf(" %c", &move) == 1) { //if cases for every move that can be played
       if (move == 'h') {
         help();
       } else if (move == 'r') {
