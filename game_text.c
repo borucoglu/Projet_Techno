@@ -36,7 +36,6 @@ int main(void) {
       } else if (move == 'y') {
         game_redo(g);
       } else if (move == 'q') {
-        printf("shame\n");
         break;
       } else if (move == 'c' || move == 'a') {
         int x, y;
@@ -51,7 +50,6 @@ int main(void) {
       }
     }
   }
-  game_print(g);
   if (game_won(g)) {
     printf("congratulation\n");
   } else {
