@@ -475,7 +475,7 @@ bool game_is_connected(cgame g) {
   if (!g)
     return false;
 
-  game aux = game_new_empty();
+  game aux = game_new_empty_ext(game_nb_rows(g), game_nb_cols(g), game_is_wrapping(g));
   if (game_equal(g, aux, true)) { // check if game is empty
     game_delete(aux);
     return true;
