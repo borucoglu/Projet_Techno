@@ -24,6 +24,7 @@ int main(void) {
   game g = game_default();
   while (!game_won(g)) {
     printf("[h for help]\n");
+    game_print(g);
     char move;
     if (scanf(" %c", &move) == 1) {
       if (move == 'h') {
@@ -50,7 +51,6 @@ int main(void) {
       }
     }
   }
-  game_print(g);
   if (game_won(g)) {
     printf("congratulation\n");
   }
