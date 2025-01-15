@@ -153,13 +153,4 @@ turn *last_move_history(history * //!< L'historique.
 turn *next_move_history(history * //!< L'historique.
 );
 
-/**
- * @brief
- * Copie l'historique d'un jeu.
- *
- * @return
- * Historique copié
- */
-history *copy_history(history * //!< L'historique.
-);
 #endif
