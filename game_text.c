@@ -50,6 +50,7 @@ int main(void) {
       }
     }
   }
+  game_print(g);
   if (game_won(g)) {
     printf("congratulation\n");
   }
