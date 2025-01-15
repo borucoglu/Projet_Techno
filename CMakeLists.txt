@@ -3,7 +3,7 @@ project(net-d11)
 include(CTest)
 enable_testing()
 link_directories(${CMAKE_SOURCE_DIR})
-set(CMAKE_C_FLAGS "-std=c99 -g -Wall")
+set(CMAKE_C_FLAGS "-std=c99 -g -Wall --coverage")
 
 set(MEMORYCHECK_COMMAND "valgrind")
 set(MEMORYCHECK_COMMAND_OPTIONS "--leak-check=full --show-reachable=yes --show-leak-kinds=reachable")

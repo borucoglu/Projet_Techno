@@ -51,9 +51,9 @@ int main(void) {
     }
   }
   if (game_won(g)) {
-    return 1;
+    printf("congratulation\n");
   } else {
-    return 0;
+    printf("shame\n");
   }
   game_delete(g);
   return EXIT_SUCCESS;
