@@ -8,8 +8,8 @@ struct game_s {
                            // every cell
   uint nb_rows; // number of lines 
   uint nb_cols; //number of columns
-  bool wrapping;
-  history *log;
+  bool wrapping; 
+  history *log; //the history of the game
 };
 // to access the shape or orientation of cell (i,j): (shape or
 // orientation)[i+DEFAULT_SIZE *j]

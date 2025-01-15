@@ -225,7 +225,7 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
   shape shape = game_get_piece_shape(g, i, j);
   direction orientation = game_get_piece_orientation(g, i, j);
 
-  /* Cas SEGMENT */
+  /* Case SEGMENT */
   if (shape == SEGMENT) {
     if ((orientation == NORTH || orientation == SOUTH) &&
         (d == NORTH || d == SOUTH)) {
@@ -238,12 +238,12 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
     return false;
   }
 
-  /* Cas ENDPOINT */
+  /* Case ENDPOINT */
   if (shape == ENDPOINT) {
     return orientation == d;
   }
 
-  /* Cas CORNER */
+  /* Case CORNER */
   if (shape == CORNER) {
     if ((orientation == NORTH && (d == NORTH || d == EAST)) ||
         (orientation == SOUTH && (d == SOUTH || d == WEST)) ||
@@ -254,7 +254,7 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
     return false;
   }
 
-  /* Cas TEE */
+  /* Case TEE */
   if (shape == TEE) {
     if ((orientation == NORTH && (d == NORTH || d == EAST || d == WEST)) ||
         (orientation == SOUTH && (d == SOUTH || d == EAST || d == WEST)) ||
@@ -264,16 +264,16 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
     }
     return false;
   }
-  /*Cas CROSS*/
+  /*Case CROSS*/
   if (shape == CROSS) {
     return true;
   }
-  /* Cas EMPTY */
+  /* Case EMPTY */
   if (shape == EMPTY) {
     return false;
   }
 
-  return false; // Valeur par défaut si aucune condition n'est remplie
+  return false;
 }
 
 static edge_status game_check_edge_no_wrap(cgame g, uint i, uint j,
