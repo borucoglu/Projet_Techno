@@ -58,6 +58,7 @@ int main(void) {
     }
   }
   if (game_won(g)) {
+    game_print(g);
     printf("congratulation\n");
   }
   game_delete(g);

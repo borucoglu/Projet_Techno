@@ -93,12 +93,12 @@ static void print_caractere(shape s, direction d) {
 void game_print(cgame g) {
   if (!g)
     return;
-  for (int i = 0; i < g->nb_rows + 3; i++){
-    (i >= 3) ? printf("%d ", i - 3): printf(" ");
+  for (int i = 0; i < g->nb_rows + 3; i++) {
+    (i >= 3) ? printf("%d ", i - 3) : printf(" ");
   }
   printf("\n");
-  for (int i = 0; i < g->nb_rows + 3; i++){
-    (i >= 3) ? printf("--"): printf(" ");
+  for (int i = 0; i < g->nb_rows + 3; i++) {
+    (i >= 3) ? printf("--") : printf(" ");
   }
   printf("\n");
   // game print
@@ -113,8 +113,8 @@ void game_print(cgame g) {
     printf("|\n");
   }
   // end of main part
-  for (int i = 0; i < g->nb_rows + 3; i++){
-    (i >= 3) ? printf("--"): printf(" ");
+  for (int i = 0; i < g->nb_rows + 3; i++) {
+    (i >= 3) ? printf("--") : printf(" ");
   }
   printf("\n");
 }
