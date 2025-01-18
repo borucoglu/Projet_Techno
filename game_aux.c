@@ -93,14 +93,30 @@ static void print_caractere(shape s, direction d) {
 void game_print(cgame g) {
   if (!g)
     return;
+  for (int i = 0; i < g->nb_rows + 3; i++){
+    (i >= 3) ? printf("%d ", i - 3): printf(" ");
+  }
+  printf("\n");
+  for (int i = 0; i < g->nb_rows + 3; i++){
+    (i >= 3) ? printf("--"): printf(" ");
+  }
+  printf("\n");
+  // game print
+  // start of main part of function
   for (int i = 0; i < g->nb_rows; i++) {
+    printf("%d |", i);
     for (int j = 0; j < g->nb_cols; j++) {
       shape s = game_get_piece_shape(g, i, j);
       direction d = game_get_piece_orientation(g, i, j);
       print_caractere(s, d);
     }
-    printf("\n");
+    printf("|\n");
   }
+  // end of main part
+  for (int i = 0; i < g->nb_rows + 3; i++){
+    (i >= 3) ? printf("--"): printf(" ");
+  }
+  printf("\n");
 }
 
 game game_default(void) {

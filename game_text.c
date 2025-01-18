@@ -8,7 +8,6 @@
 #include "game_struct.h"
 
 void help() {
-  printf("actiion help\n");
   printf("- press 'c <i> <j> to rotate piece clockwise to square (i, j)\n");
   printf(
       "- press 'a <i> <j> to rotate piece anti clockwise to square (i, j)\n");
@@ -23,25 +22,31 @@ int main(void) {
   // pour debegage ajouter a Makefile -g
   game g = game_default();
   while (!game_won(g)) {
-    printf("[h for help]\n");
     game_print(g);
+    printf("? [h for help]\n");
     char move;
     if (scanf(" %c", &move) == 1) { // if cases for every move that can be
                                     // played
       if (move == 'h') {
+        printf("action: help\n");
         help();
       } else if (move == 'r') {
+        printf("action: restart\n");
         game_shuffle_orientation(g);
       } else if (move == 'z') {
+        printf("action: cancel\n");
         game_undo(g);
       } else if (move == 'y') {
+        printf("action: restore\n");
         game_redo(g);
       } else if (move == 'q') {
+        printf("action: quit\n");
         printf("shame\n");
         break;
       } else if (move == 'c' || move == 'a') {
         int x, y;
         if (scanf("%d %d", &x, &y) == 2) {
+          printf("action: play move '%c' into square (%d, %d)\n", move, x, y);
           if (move == 'c') {
             game_play_move(g, x, y, 1);
           }

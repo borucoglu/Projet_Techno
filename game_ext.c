@@ -68,7 +68,7 @@ void game_undo(game g) {
     return;
   turn *t = last_move_history(g->log);
   if (t == NULL) {
-    printf("Nothing to undo :(\n");
+    printf("warning: nothing to undo :(\n");
     return;
   }
   int inverse_move = (-t->move + NB_DIRS) % NB_DIRS;
@@ -83,7 +83,7 @@ void game_redo(game g) {
     return;
   turn *t = next_move_history(g->log);
   if (t == NULL) {
-    printf("Nothing to redo :(\n");
+    printf("warning: nothing to redo :(\n");
     return;
   }
   game_set_piece_orientation(
