@@ -57,8 +57,8 @@ game game_copy(
   return copied_game;
 };
 
-bool game_equal(cgame g1, cgame g2,
-                bool ignore_orientation) { // checks if two games are identical
+bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
+  // checks if two games are identical
   if (!g1 && !g2)
     return false;
   if ((g1->nb_cols != g2->nb_cols) || (g1->nb_rows != g2->nb_rows) ||
@@ -72,11 +72,10 @@ bool game_equal(cgame g1, cgame g2,
   for (int i = 0; i < g1->nb_rows * g1->nb_cols; i++) {
     tester_shape = (g1->shapes[i] == g2->shapes[i]);
     tester_direction = (g1->orientations[i] == g2->orientations[i]);
-    if (!(tester_shape) ||
-        !(ignore_orientation ||
-          tester_direction)) // if incorrect shape or (not ignoring orientation
-                             // and incorrect direction) (NOT(A OR B) == (NOT A)
-                             // and (NOT B)
+    // if incorrect shape or (not ignoring orientation and incorrect direction)
+    // (NOT(A OR B) == (NOT A) and (NOT B)
+    if (!(tester_shape) || !(ignore_orientation || tester_direction))
+
       return false;
   }
   return true;
@@ -93,32 +92,30 @@ void game_delete(game g) { // frees game
   return;
 };
 
-void game_set_piece_shape(game g, uint i, uint j,
-                          shape s) { // sets given cell to given orientation
+void game_set_piece_shape(game g, uint i, uint j, shape s) {
+  // sets given cell to given orientation
   if (!g)
     return;
-  g->shapes[i * (g->nb_cols) + j] =
-      s; // i*(number of columns) + j (in array) == [i][j] (in array of arrays)
+  // i*(number of columns) + j (in array) == [i][j] (in array of arrays)
+  g->shapes[i * (g->nb_cols) + j] = s;
 };
 
-void game_set_piece_orientation(
-    game g, uint i, uint j,
-    direction o) { // sets given cell to given orientations
+void game_set_piece_orientation(game g, uint i, uint j, direction o) {
+  // sets given cell to given orientations
   if (!g)
     return;
   g->orientations[i * (g->nb_cols) + j] = o; // refer to set piece shape
 };
 
-shape game_get_piece_shape(cgame g, uint i,
-                           uint j) { // returns the shape of a given cell
+shape game_get_piece_shape(cgame g, uint i, uint j) {
+  // returns the shape of a given cell
   if (!g)
     return -1;
   return g->shapes[i * (g->nb_cols) + j]; // refer to set piece shape
 };
 
-direction
-game_get_piece_orientation(cgame g, uint i,
-                           uint j) { // returns the orientation of a given cell
+direction game_get_piece_orientation(cgame g, uint i, uint j) {
+  // returns the orientation of a given cell
   if (!g)
     return -1;
   return g->orientations[i * (g->nb_cols) + j]; // refer to set piece shape
@@ -127,28 +124,28 @@ game_get_piece_orientation(cgame g, uint i,
 void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
   if (!g)
     return;
+  // setting the orientation of cell i,j
+  // add number of turns we want to make to the current orientation of the cell,
+  // (%NB_DIRS to ensure it's a valid direction)
   game_set_piece_orientation(
-      g, i, j, // setting the orientation of cell i,j
-      (game_get_piece_orientation(g, i, j) + nb_quarter_turns) %
-          NB_DIRS); // add number of turns we want to make to the current
-                    // orientation of the cell, (%NB_DIRS to ensure it's a valid
-                    // direction)
-  turn t = {
-      .i = i,
-      .j = j,
-      .move =
-          nb_quarter_turns}; // creating an entry of type turn for the history
+      g, i, j,
+      (game_get_piece_orientation(g, i, j) + nb_quarter_turns) % NB_DIRS);
+  // creating an entry of type turn for the history
+  turn t = {.i = i, .j = j, .move = nb_quarter_turns};
   add_entry_history(t, g->log);
 };
 
-bool game_won(cgame g) { // checks that no cell has a mismatch and every cell is
-                         // accessible from every other cell
+bool game_won(cgame g) {
+  // checks that no cell has a mismatch and every cell is accessible from every
+  // other cell
+
   if (!g)
     return false;
   return (game_is_well_paired(g) && game_is_connected(g));
 };
 
 void game_reset_orientation(game g) {
+  // setting every orientation to NORTH
   if (!g)
     return;
   for (int i = 0; i < g->nb_rows; i++) {
@@ -159,6 +156,7 @@ void game_reset_orientation(game g) {
 };
 
 void game_shuffle_orientation(game g) {
+  // setting every orientation to random
   if (!g)
     return;
   for (int i = 0; i < g->nb_rows; i++) {

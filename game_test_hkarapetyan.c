@@ -41,6 +41,7 @@ bool test_game_won_lose() {
 }
 
 bool test_game_won() {
+  // non connected game
   shape shapes[5 * 5] = {SEGMENT, SEGMENT, SEGMENT, EMPTY,   EMPTY,
                          EMPTY,   SEGMENT, SEGMENT, SEGMENT, EMPTY,
                          EMPTY,   EMPTY,   SEGMENT, EMPTY,   EMPTY,
@@ -62,7 +63,9 @@ bool test_game_won_empty() {
   game_set_piece_shape(g1, 2, 2, CORNER);
   game_set_piece_orientation(g1, 2, 2, WEST);
   game g3 = game_copy(g1);
+  // empty game not won
   bool test1 = game_won(g1);
+  // only one shape means game won
   bool test2 = game_won(g2);
   bool test3 = game_won(g3);
   game_delete(g1);
@@ -72,6 +75,7 @@ bool test_game_won_empty() {
 }
 
 bool test_game_set_piece_shape(void) {
+  // sets piece and checks
   game g = game_new_empty();
   shape newShape = CORNER;
   game_set_piece_shape(g, 0, 0, newShape);
@@ -85,6 +89,7 @@ bool test_game_set_piece_shape(void) {
 }
 
 bool test_game_set_piece_shape_empty(void) {
+  // same as previous test but for empty
   game g = game_new_empty();
   game_set_piece_shape(g, 0, 0, EMPTY);
   bool test = true;
@@ -97,6 +102,7 @@ bool test_game_set_piece_shape_empty(void) {
 }
 
 bool test_game_new_with_valid_parametres() {
+  // creates new game and then checks every cell to make sure its what we set it
   int size = DEFAULT_SIZE * DEFAULT_SIZE;
   shape shapes[size];
   direction orientations[size];
@@ -123,6 +129,7 @@ bool test_game_new_with_valid_parametres() {
 }
 
 bool test_game_new_with_both_null_parametres() {
+  // NULL parameters create empty game
   game g = game_new(NULL, NULL);
   if (!g)
     return false;
@@ -140,6 +147,7 @@ bool test_game_new_with_both_null_parametres() {
 }
 
 bool test_game_new_with_null_orientation() {
+  // NULL orientation leads to NORTH for every cell
   int size = DEFAULT_SIZE * DEFAULT_SIZE;
   shape shapes[size];
 
@@ -253,6 +261,7 @@ bool test_game_get_adjacent_square_west() {
 }
 
 bool test_game_get_adjacent_squares_valid_wrapping() {
+  // same as previous but accounts for wrapping
   shape tabs2[24];
   for (int i = 0; i < 24; i++) {
     shape s = rand() % NB_SHAPES;
@@ -291,6 +300,7 @@ bool test_game_get_adjacent_squares_valid_wrapping() {
 }
 
 bool test_conected(void) {
+  // creating a non connected game and a connected game and checking
   game g = game_new_empty();
   if (game_is_connected(g) != true) {
     game_delete(g);
@@ -346,6 +356,7 @@ bool test_game_is_wrapping() {
   game g_no_wrap = game_default();
 
   shape tabs2[24];
+  // creating table full of random shapes and directions
   for (int i = 0; i < 24; i++) {
     shape s = rand() % NB_SHAPES;
     tabs2[i] = s;
@@ -356,7 +367,7 @@ bool test_game_is_wrapping() {
     tabs2[i] = d;
   }
   game g_wrap = game_new_ext(3, 8, tabs2, tabd2, true);
-
+  // verifying wrapping for game that wraps and one that doesn't
   bool result = !game_is_wrapping(g_no_wrap) && game_is_wrapping(g_wrap);
   game_delete(g_no_wrap);
   game_delete(g_wrap);

@@ -64,3 +64,5 @@ void copy_stack(stack *p1, stack *p2) {
   }
   free_stack(pinv);
 }
+
+// RESOURCE: Our own code from different project for Data Structure Algorithms

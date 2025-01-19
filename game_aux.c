@@ -7,6 +7,7 @@
 #include <string.h>
 
 static void print_caractere(shape s, direction d) {
+  //switch cases for every possible combination of shape and direction
   switch (s) {
   case EMPTY:
     printf(" ");
@@ -120,6 +121,7 @@ void game_print(cgame g) {
 }
 
 game game_default(void) {
+  // default game shapes and directions
   shape expected_shapes[DEFAULT_SIZE * DEFAULT_SIZE] = {
       CORNER,  ENDPOINT, ENDPOINT, CORNER,   ENDPOINT, TEE,     TEE,
       TEE,     TEE,      TEE,      ENDPOINT, ENDPOINT, TEE,     ENDPOINT,
@@ -137,6 +139,7 @@ game game_default(void) {
 }
 
 game game_default_solution(void) {
+  // default solution shapes and directions
   shape s[DEFAULT_SIZE * DEFAULT_SIZE] = {
       CORNER,  ENDPOINT, ENDPOINT, CORNER,   ENDPOINT, TEE,     TEE,
       TEE,     TEE,      TEE,      ENDPOINT, ENDPOINT, TEE,     ENDPOINT,
@@ -152,6 +155,11 @@ game game_default_solution(void) {
 
 static bool get_adj_no_wrap(cgame g, uint i, uint j, direction d, uint *pi_next,
                             uint *pj_next) {
+  // switch cases for all possible directions
+  // for each direction:
+  // first - check edge case (if on edge then no adjacent)
+  // second - calculate edge by moving in direction d by one (i for north or
+  // south and j for east or west)
   switch (d) {
   case NORTH:
     if (i == 0) {
@@ -194,6 +202,11 @@ static bool get_adj_no_wrap(cgame g, uint i, uint j, direction d, uint *pi_next,
 
 static bool get_adj_wrap(cgame g, uint i, uint j, direction d, uint *pi_next,
                          uint *pj_next) {
+  // switch cases for all possible directions
+  // for each direction:
+  // first - check edge case (if on edge then wrap around for adjacent cell)
+  // second - calculate edge by moving in direction d by one (i for north or
+  // south and j for east or west)
   switch (d) {
   case NORTH:
     if (i == 0) {
@@ -227,6 +240,7 @@ static bool get_adj_wrap(cgame g, uint i, uint j, direction d, uint *pi_next,
 
 bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
                              uint *pi_next, uint *pj_next) {
+  // testing incorrect inputs
   if (!g || !pi_next || !pj_next || i >= g->nb_rows || j >= g->nb_cols)
     return false;
   if (g->wrapping) {
@@ -295,21 +309,29 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
 static edge_status game_check_edge_no_wrap(cgame g, uint i, uint j,
                                            direction d) {
   if (d == NORTH) {
+    // checking the half edge from current cell to the the cell in direction d
     bool status1 = game_has_half_edge(g, i, j, NORTH);
+    // accomodating for edge case (first row)
     if (i == 0) {
       return status1 ? MISMATCH : NOEDGE;
     }
+    // checkin reverse edge from adjacent cell to current cell
     bool status2 = game_has_half_edge(g, i - 1, j, SOUTH);
     if (status1 && status2) {
+      // both half edges means match
       return MATCH;
     } else if (status1 || status2) {
+      // one half edge means mismatch
       return MISMATCH;
     } else {
+      // no half edges means no edge
       return NOEDGE;
     }
   }
+  // same thing for each direction
   if (d == SOUTH) {
     bool status1 = game_has_half_edge(g, i, j, SOUTH);
+    // edge case (last row)
     if (i == g->nb_rows - 1) {
       return status1 ? MISMATCH : NOEDGE;
     }
@@ -324,6 +346,7 @@ static edge_status game_check_edge_no_wrap(cgame g, uint i, uint j,
   }
   if (d == WEST) {
     bool status1 = game_has_half_edge(g, i, j, WEST);
+    // edge case (first column)
     if (j == 0) {
       return status1 ? MISMATCH : NOEDGE;
     }
@@ -338,6 +361,7 @@ static edge_status game_check_edge_no_wrap(cgame g, uint i, uint j,
   }
   if (d == EAST) {
     bool status1 = game_has_half_edge(g, i, j, EAST);
+    // edge case (eastern most column)
     if (j == g->nb_cols - 1) {
       return status1 ? MISMATCH : NOEDGE;
     }
@@ -355,17 +379,23 @@ static edge_status game_check_edge_no_wrap(cgame g, uint i, uint j,
 
 static edge_status game_check_edge_wrap(cgame g, uint i, uint j, direction d) {
   if (d == NORTH) {
+    // checking the half edge from current cell to the the cell in direction d
     bool status1 = game_has_half_edge(g, i, j, NORTH);
+    // checking the match in inverse direction
     bool status2 =
         game_has_half_edge(g, (i - 1 + g->nb_rows) % g->nb_rows, j, SOUTH);
     if (status1 && status2) {
+      // if both sides have half edge we have a match
       return MATCH;
     } else if (status1 || status2) {
+      // only one match means mismatch
       return MISMATCH;
     } else {
+      // no match means no edge
       return NOEDGE;
     }
   }
+  // same thing for every direction
   if (d == SOUTH) {
     bool status1 = game_has_half_edge(g, i, j, SOUTH);
     bool status2 = game_has_half_edge(g, (i + 1) % g->nb_rows, j, NORTH);
@@ -406,6 +436,7 @@ static edge_status game_check_edge_wrap(cgame g, uint i, uint j, direction d) {
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   if (!g)
     return MISMATCH;
+  // using static functions to handle wrapping
   if (!game_is_wrapping(g)) {
     return game_check_edge_no_wrap(g, i, j, d);
   } else {
@@ -416,13 +447,12 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
 bool game_is_well_paired(cgame g) {
   if (!g)
     return false;
-  if (g == NULL) {
-    fprintf(stderr, "Geme doesn't exist\n");
-    return false;
-  }
+  // boolean to check every possible match
   bool tester = true;
   for (int i = 0; i < g->nb_rows; i++) {
     for (int j = 0; j < g->nb_cols; j++) {
+      // checking that none of the edges has a mismatch and updating tester
+      // accordingly
       tester = tester && ((game_check_edge(g, i, j, 0) != 1) &&
                           (game_check_edge(g, i, j, 1) != 1) &&
                           (game_check_edge(g, i, j, 2) != 1) &&
@@ -433,26 +463,29 @@ bool game_is_well_paired(cgame g) {
   return tester;
 }
 
-static void game_connected_rec(cgame g, bool tab[],
-                               int cell) { // recursively visit every possible
-                                           // cell starting from given cell
-  tab[cell] = true;                        // set cell to visited
+static void game_connected_rec(cgame g, bool tab[], int cell) {
+  // recursively visit every possible cell starting from given cell set cell to
+  // visited
+
+  // set current cell to visited
+  tab[cell] = true;
 
   // extracting line and column of the cell from its position in array
   int ligne = cell / g->nb_cols;
   int col = cell % g->nb_cols;
 
   // Nord
+  // if not north edge, north_cell is the cell above current cell
   int north_cell =
-      ligne > 0 ? cell - g->nb_cols // if not north edge, north_cell is the cell
-                                    // above current cell
-                : (g->wrapping ? cell + (g->nb_rows - 1) * g->nb_cols
-                               : -1); // else, if wrapping, north_cell is on
-                                      // bottom row, if not north cell is -1
+      ligne > 0 ? cell - g->nb_cols
+                : (g->wrapping ? cell + (g->nb_rows - 1) * g->nb_cols : -1);
+  // else, if wrapping, north_cell is on bottom row, if not north cell is -1
+
+  // if (north cell is valid, the current cell and north cell share an edge and,
+  // north cell is not yet visited)
   if (north_cell >= 0 && game_check_edge(g, ligne, col, NORTH) == MATCH &&
-      !tab[north_cell]) { // if (north cell is valid, the current cell and north
-                          // cell share an edge and, north cell is not yet
-                          // visited)
+      !tab[north_cell]) {
+
     game_connected_rec(g, tab, north_cell); // visit north cell
   }
 
@@ -499,10 +532,10 @@ bool game_is_connected(cgame g) {
   }
   game_delete(aux);
 
-  bool visited[g->nb_rows * g->nb_cols]; // table that we will use to check if
-                                         // we have visited every possible cell
-  memset(visited, 0,
-         sizeof(visited)); // initialize visited to false for every cell
+  // table that we will use to check if we have visited every possible cell
+  bool visited[g->nb_rows * g->nb_cols];
+  // initialize visited to false for every cell
+  memset(visited, 0, sizeof(visited));
 
   int cell = 0;
   // searching for non empty cell from where we can check if every possible cell
@@ -517,10 +550,11 @@ bool game_is_connected(cgame g) {
   // for loops to check that every non empty cell is visited
   for (int i = 0; i < g->nb_rows; i++) {
     for (int j = 0; j < g->nb_cols; j++) {
+      // if a cell isn't empty and not visited, game is not connected, return
+      // false
       if (game_get_piece_shape(g, i, j) != EMPTY &&
-          !visited[i * g->nb_cols +
-                   j]) { // if a cell isn't empty and not visited, game is not
-                         // connected, return false
+          !visited[i * g->nb_cols + j]) {
+
         return false;
       }
     }

@@ -13,15 +13,18 @@ int test_dummy(void) { return EXIT_SUCCESS; }
 
 bool test_game_copy(void) {
   game initial_game = game_default();
+  // copy created game
   game copied_game = game_copy(initial_game);
 
   bool same_piece = true;
+  // two for loops to check every single cell between the two games
   for (int i = 0; i < DEFAULT_SIZE; i++) {
     for (int j = 0; j < DEFAULT_SIZE; j++) {
       if (game_get_piece_shape(initial_game, i, j) !=
               game_get_piece_shape(copied_game, i, j) ||
           game_get_piece_orientation(initial_game, i, j) !=
               game_get_piece_orientation(copied_game, i, j)) {
+        // if any piece is different, return false
         same_piece = false;
       }
     }
@@ -37,8 +40,10 @@ bool test_game_set_piece_orientation(void) {
   game g = game_new_empty();
   direction d[] = {NORTH, SOUTH, EAST, WEST};
   for (int i = 0; i < 4; i++) {
+    // set orientation to every possible orientation and check that it's correct
+    // for each one
     game_set_piece_orientation(g, 0, 0, d[i]);
-
+    // if not return false
     if (game_get_piece_orientation(g, 0, 0) != d[i]) {
       game_delete(g);
       return false;
@@ -49,6 +54,7 @@ bool test_game_set_piece_orientation(void) {
 }
 
 bool test_game_get_piece_orientation(void) {
+  // works the same way as test_game_set_piece_orientation
   game g = game_new_empty();
   direction d[] = {NORTH, SOUTH, EAST, WEST};
   for (int i = 0; i < 4; i++) {
@@ -66,6 +72,7 @@ bool test_game_get_piece_orientation(void) {
 
 bool test_game_reset_orientation(void) {
   game g = game_default();
+  // creat default game and mess with a few directions
   game_set_piece_orientation(g, 0, 0, WEST);
   game_set_piece_orientation(g, 0, 1, SOUTH);
   game_set_piece_orientation(g, 1, 1, EAST);
@@ -74,6 +81,7 @@ bool test_game_reset_orientation(void) {
 
   for (int i = 0; i < DEFAULT_SIZE; i++) {
     for (int j = 0; j < DEFAULT_SIZE; j++) {
+      // verify that every cell faces north
       if (game_get_piece_orientation(g, i, j) != NORTH) {
         game_delete(g);
         return false;
@@ -92,7 +100,8 @@ bool test_game_default(void) {
     game_delete(g);
     return false;
   }
-
+  // creating two arrays of arrays of shapes and directions of the expected
+  // default game to check it against what the function returns
   shape expected_shapes[5][5] = {{CORNER, ENDPOINT, ENDPOINT, CORNER, ENDPOINT},
                                  {TEE, TEE, TEE, TEE, TEE},
                                  {ENDPOINT, ENDPOINT, TEE, ENDPOINT, SEGMENT},
@@ -104,7 +113,7 @@ bool test_game_default(void) {
                                          {EAST, NORTH, WEST, WEST, EAST},
                                          {SOUTH, SOUTH, NORTH, WEST, NORTH},
                                          {EAST, WEST, SOUTH, EAST, SOUTH}};
-
+  // two for loops to verify against our two arrays of arrays
   for (int i = 0; i < DEFAULT_SIZE; i++) {
     for (int j = 0; j < DEFAULT_SIZE; j++) {
       if (game_get_piece_shape(g, i, j) != expected_shapes[i][j] ||
@@ -121,6 +130,8 @@ bool test_game_default(void) {
 //---------------------------------------------------------------------------------------------------------
 
 bool test_game_has_half_edge(void) {
+  // Very long function that simply checks that has half edge returns the
+  // expected values in different cases
   game g = game_default();
   /* test segment*/
   game_set_piece_shape(g, 2, 2, SEGMENT);
@@ -323,6 +334,8 @@ bool test_game_has_half_edge(void) {
 //----------------------------------------------------------------------------------------
 
 bool test_game_has_half_edge_Sborder(void) {
+  // More situations for has half edge specifically for cells on the edges of
+  // the game
   game g = game_default();
   //---------- ligne en haut --------------------
   game_set_piece_shape(g, 0, 0, SEGMENT);
@@ -407,6 +420,7 @@ bool test_game_has_half_edge_Sborder(void) {
 
 bool test_game_has_half_edge_Cborder(void) {
   game g = game_default();
+  // More border checks
   //---------- ligne en haut --------------------
   game_set_piece_shape(g, 0, 1, CORNER);
   game_set_piece_orientation(g, 0, 1, NORTH);
@@ -822,7 +836,9 @@ bool test_game_has_half_edge_CRborder(void) {
 
 bool test_game_check_edge_south(void) {
   game g = game_default();
-
+  // checking every possible combination of shapes and orientations between two
+  // cells and verifying that check edge returns correct values in each case
+  // This will be repeated many times for each side of a cell
   for (shape s1 = EMPTY; s1 < NB_SHAPES; s1++) {
     game_set_piece_shape(g, 2, 2, s1);
     for (shape s2 = EMPTY; s2 < NB_SHAPES; s2++) {
@@ -961,6 +977,7 @@ bool test_game_check_edge_west(void) {
 //-------------------------------------------------------------------------------------------------------------
 
 bool test_game_check_edge_border(void) {
+  // Continuing previous trend for border cases
   game g = game_default();
   //---------- ligne haut-------------------------
   for (int j = 0; j < DEFAULT_SIZE; j++) {
@@ -1051,6 +1068,7 @@ bool test_game_check_edge_border(void) {
 //---------------------------------------------------------------------------------------------------------------------------------------------------------
 
 bool test_won2(void) {
+  // Creating a game that is not won to verify the function returns false
   game g = game_new_empty();
   game_set_piece_shape(g, 0, 0, CORNER);
   game_set_piece_orientation(g, 0, 0, EAST);
@@ -1087,6 +1105,8 @@ bool test_won2(void) {
 //---------------------------------------------------------------------
 
 bool test_game_nb_rows(void) {
+  // creating 3 different games with different rows and checking that nb_rows
+  // returns the correct value
   game g = game_new_empty_ext(3, 3, false);
   if (game_nb_rows(g) != 3) {
     game_delete(g);
@@ -1113,6 +1133,7 @@ bool test_game_nb_rows(void) {
 //--------------------------------------------------------------------------------------------------
 
 bool test_game_nb_cols(void) {
+  // Same thing as nb_rows
   game g = game_new_empty_ext(3, 3, false);
   if (game_nb_cols(g) != 3) {
     game_delete(g);
@@ -1138,6 +1159,7 @@ bool test_game_nb_cols(void) {
 //-----------------------------------------------------------------------------
 
 bool test_game_new_empty_ext(void) {
+  // testing game_new_empty_ext first with default size and wrapping
   game g = game_new_empty_ext(5, 5, true);
   if (game_nb_cols(g) != 5 || game_nb_rows(g) != 5 ||
       game_is_wrapping(g) != true) {
@@ -1157,7 +1179,7 @@ bool test_game_new_empty_ext(void) {
     }
   }
   game_delete(g);
-
+  // new game with non default size and no wrapping
   game g1 = game_new_empty_ext(10, 4, false);
   if (game_nb_cols(g1) != 4 || game_nb_rows(g1) != 10 ||
       game_is_wrapping(g1) != false) {
@@ -1175,7 +1197,7 @@ bool test_game_new_empty_ext(void) {
     }
   }
   game_delete(g1);
-
+  // game with non default size and wrapping
   game g2 = game_new_empty_ext(4, 9, true);
   if (game_nb_cols(g2) != 9 || game_nb_rows(g2) != 4 ||
       game_is_wrapping(g2) != true) {
@@ -1198,6 +1220,7 @@ bool test_game_new_empty_ext(void) {
 //----------------------------------------------------------------------
 
 bool test_game_new_ext_NULL(void) {
+  // null shape and orientation arrays create EMPTY cells facing NORTH
   game g = game_new_ext(6, 6, NULL, NULL, false);
   if (game_nb_rows(g) != 6 || game_nb_cols(g) != 6 ||
       game_is_wrapping(g) != false) {
@@ -1215,7 +1238,7 @@ bool test_game_new_ext_NULL(void) {
     }
   }
   game_delete(g);
-
+  // rectangular shape instead of a square
   game g1 = game_new_ext(4, 8, NULL, NULL, true);
   if (game_nb_rows(g1) != 4 || game_nb_cols(g1) != 8 ||
       game_is_wrapping(g1) != true) {
@@ -1233,7 +1256,7 @@ bool test_game_new_ext_NULL(void) {
     }
   }
   game_delete(g1);
-
+  // different rectangular shape and wrapping off
   game g2 = game_new_ext(9, 3, NULL, NULL, false);
   if (game_nb_rows(g2) != 9 || game_nb_cols(g2) != 3 ||
       game_is_wrapping(g2) != false) {
@@ -1257,6 +1280,7 @@ bool test_game_new_ext_NULL(void) {
 //-------------------------------------------------------------------------
 
 static game create_random_game(uint rows, uint cols) {
+  // used later, creates a game with random shapes and sizes.
   shape *tab_shape = malloc(rows * cols * sizeof(shape));
   direction *tab_direction = malloc(rows * cols * sizeof(direction));
 
@@ -1274,6 +1298,7 @@ static game create_random_game(uint rows, uint cols) {
 }
 
 bool test_game_new_ext(void) {
+  // creating random shapes and directions
   shape tabs[49];
   for (int i = 0; i < 49; i++) {
     shape s = rand() % NB_SHAPES;
@@ -1284,7 +1309,7 @@ bool test_game_new_ext(void) {
     direction d = rand() % NB_DIRS;
     tabd[i] = d;
   }
-
+  // testing basic parameters of created game and then each cell one by one
   game g = game_new_ext(7, 7, tabs, tabd, false);
   if (game_nb_cols(g) != 7 || game_nb_rows(g) != 7 ||
       game_is_wrapping(g) != false) {
@@ -1302,7 +1327,7 @@ bool test_game_new_ext(void) {
     }
   }
   game_delete(g);
-
+  // another random game
   shape tabs2[24];
   for (int i = 0; i < 24; i++) {
     shape s = rand() % NB_SHAPES;
@@ -1342,7 +1367,7 @@ bool test_game_new_ext(void) {
     direction d = rand() % NB_DIRS;
     tabd3[i] = d;
   }
-
+  // yet another random game
   game g3 = game_new_ext(5, 3, tabs3, tabd3, true);
   if (game_nb_cols(g3) != 3 || game_nb_rows(g3) != 5 ||
       game_is_wrapping(g3) != true) {
@@ -1364,11 +1389,12 @@ bool test_game_new_ext(void) {
 }
 
 static bool check_game_copy(game g, game copy) {
+  // first check that the basic parameters are correct
   if (game_nb_rows(g) != game_nb_rows(copy) ||
       game_nb_cols(g) != game_nb_cols(copy)) {
     return false;
   }
-
+  // check each cell one by one
   for (uint i = 0; i < game_nb_rows(g); i++) {
     for (uint j = 0; j < game_nb_cols(g); j++) {
       if (game_get_piece_shape(g, i, j) != game_get_piece_shape(copy, i, j) ||
@@ -1385,6 +1411,8 @@ static bool check_game_copy(game g, game copy) {
 }
 
 bool test_game_copy2(void) {
+  // creating and testing different games and their respective copies through
+  // previously written static functions
   game square_game = create_random_game(4, 4);
   game square_copy = game_copy(square_game);
 
@@ -1425,6 +1453,7 @@ bool test_game_copy2(void) {
 }
 
 bool test_game_is_connected_with_wrapping() {
+  // checking connection with empty game
   game g1 = game_new_empty_ext(5, 5, true);
   if (game_is_connected(g1) != true) {
     game_delete(g1);
@@ -1435,6 +1464,7 @@ bool test_game_is_connected_with_wrapping() {
 }
 
 bool test_game_is_well_paired_with_wrapping(void) {
+  // creating a game that will be well paired
   game g = game_new_empty_ext(3, 1, true);
   for (uint i = 0; i < 3; i++) {
     for (uint j = 0; j < 1; j++) {
@@ -1448,7 +1478,8 @@ bool test_game_is_well_paired_with_wrapping(void) {
     return false;
   }
   game_delete(g);
-
+  // this time creating a game that will not be connected (same game but we
+  // modified one cell by turning it sideways)
   game g2 = game_new_empty_ext(3, 1, true);
   for (uint i = 0; i < 3; i++) {
     for (uint j = 0; j < 1; j++) {
