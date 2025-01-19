@@ -19,16 +19,15 @@ bool test_game_new_empty(void) {
   int size = DEFAULT_SIZE;
   int shape;
   int orientation;
+  // testing that every single cell is EMPTY and facing NORTH
   for (int i = 0; i < size; i++) {
     for (int j = 0; j < size; j++) {
       shape = game_get_piece_orientation(g, i, j);
       orientation = game_get_piece_orientation(g, i, j);
-      if (shape != 0) {
-        printf("shape not empty");
+      if (shape != EMPTY) {
         game_delete(g);
         return false;
-      } else if (orientation != 0) {
-        printf("orientation not north");
+      } else if (orientation != NORTH) {
         game_delete(g);
         return false;
       }
@@ -42,35 +41,31 @@ bool test_game_new_empty(void) {
 bool test_game_equal() {
   shape s[DEFAULT_SIZE * DEFAULT_SIZE];
   direction d[DEFAULT_SIZE * DEFAULT_SIZE];
-
+  // creating random shapes and orientations
   for (int i = 0; i < DEFAULT_SIZE * DEFAULT_SIZE; i++) {
     s[i] = rand() % NB_SHAPES;
     d[i] = rand() % NB_DIRS;
   }
-
+  // creating a game g1 using s and d and copying it into g2
   game g1 = game_new(s, d);
   game g2 = game_copy(g1);
   bool tester = game_equal(g1, g2, false); // two equal games
   if (tester != true) {
-    printf("can't detect when true");
     game_delete(g1);
     game_delete(g2);
     return false;
   }
 
   game_play_move(g1, 0, 0, 1);
-  tester = game_equal(g1, g2,
-                      false); // two equal games except the orientation of 0,0
+  // two equal games except the orientation of 0,0
+  tester = game_equal(g1, g2, false);
   if (tester != false) {
-    printf("can't detect difference on case 0,0");
     game_delete(g1);
     game_delete(g2);
     return false;
   }
-
-  tester = game_equal(
-      g1, g2,
-      true); // same two games but ignoring orientation so should be true;
+  // same two games but ignoring orientation so should be true;
+  tester = game_equal(g1, g2, true);
   if (tester != true) {
     printf("issue with ignoring orientation");
     game_delete(g1);
@@ -89,7 +84,8 @@ bool test_game_equal() {
   }
   // testing the case where 2 games are completely different s and d exclude
   // the last element of shape and direction respectively, s2 and d2 include
-  // only that one excluded element.
+  // only that one excluded element. This way we can assure randomness without
+  // any crossover
   game_delete(g1);
   game_delete(g2);
   g1 = game_new(s, d);
@@ -102,8 +98,10 @@ bool test_game_equal() {
   }
 
   game_delete(g2);
-  g2 = game_new(s2, d); // to make sure it's not just checking the direction
-                        // when ignore direction is false
+  // to make sure it's not just checking the direction when ignore direction is
+  // false
+  g2 = game_new(s2, d);
+
   if (game_equal(g1, g2, false) != false) {
     game_delete(g1);
     game_delete(g2);
@@ -117,7 +115,8 @@ bool test_game_equal() {
 
 bool test_game_get_piece_shape() {
   game g = game_new_empty();
-
+  // first check the shapes of an empty game, then setting shape to random and
+  // extracting again
   for (int i = 0; i < DEFAULT_SIZE; i++) {
     for (int j = 0; j < DEFAULT_SIZE; j++) {
       if (game_get_piece_shape(g, i, j) != EMPTY) {
@@ -156,18 +155,16 @@ bool test_game_play_move() {
 
       game_play_move(g, i, j, num);
       direction n = num;
-      if (game_get_piece_orientation(g, i, j) !=
-          (prev + n) % NB_DIRS) { // checking that the move played is the one
-        // we asked for
+      // checking that the move played is the one we asked for
+      if (game_get_piece_orientation(g, i, j) != (prev + n) % NB_DIRS) {
 
         return false;
       }
 
       num = -1 * num;
-      game_play_move(
-          g, i, j,
-          num); // applying the opposite of the move we just played so we
-                // should be back to what it was before we did anything
+      // applying the opposite of the move we just played so we should be back
+      // to what it was before we did anything
+      game_play_move(g, i, j, num);
 
       if (game_get_piece_orientation(g, i, j) != prev) {
         game_delete(g);
@@ -179,7 +176,7 @@ bool test_game_play_move() {
   return true;
 }
 
-bool test_game_shuffle_orientation() { // cant find the bug
+bool test_game_shuffle_orientation() {
   shape s[DEFAULT_SIZE * DEFAULT_SIZE];
   direction d[DEFAULT_SIZE * DEFAULT_SIZE];
   for (int i = 0; i < DEFAULT_SIZE * DEFAULT_SIZE; i++) {
@@ -196,9 +193,10 @@ bool test_game_shuffle_orientation() { // cant find the bug
   for (int i = 0; i < DEFAULT_SIZE; i++) {
     for (int j = 0; j < DEFAULT_SIZE; j++) {
       direction dir = game_get_piece_orientation(g3, i, j);
-      if ((dir > NB_DIRS - 1) ||
-          (dir < 0)) { // checking that shuffle orientation set the directions
-        // to a valid direction;
+      // checking that shuffle orientation set the directions to a valid
+      // direction;
+      if ((dir > NB_DIRS - 1) || (dir < 0)) {
+
         game_delete(g2);
         game_delete(g3);
         game_delete(g4);
@@ -206,17 +204,15 @@ bool test_game_shuffle_orientation() { // cant find the bug
       }
     }
   }
-
-  if (!game_equal(g2, g3,
-                  true)) { // making sure that shuffle didn't change any shapes
+  // making sure that shuffle didn't change any shapes
+  if (!game_equal(g2, g3, true)) {
     game_delete(g2);
     game_delete(g3);
     game_delete(g4);
     return false;
   }
-
-  if (game_equal(g2, g3,
-                 false)) { // checking that shuffle changed the orientations
+  // checking that shuffle changed the orientations
+  if (game_equal(g2, g3, false)) {
     game_delete(g2);
     game_delete(g3);
     game_delete(g4);
@@ -243,14 +239,16 @@ bool test_game_default_solution() {
     game_delete(sol);
     return false;
   }
-  if (!game_equal(def, sol,
-                  true)) { // the default game and its solution should be equal
-    // when orientation is ignored
+  // the default game and its solution should be equal when orientation is
+  // ignored
+  if (!game_equal(def, sol, true)) {
+
     game_delete(def);
     game_delete(sol);
     return false;
   }
-  if (!game_won(sol)) { // the default solution is a solution
+  // the default solution is a solution
+  if (!game_won(sol)) {
     game_delete(def);
     game_delete(sol);
     return false;
@@ -260,7 +258,7 @@ bool test_game_default_solution() {
   return true;
 }
 
-bool test_game_is_well_paired() { // cant find the bug
+bool test_game_is_well_paired() {
   shape s[DEFAULT_SIZE * DEFAULT_SIZE];
   direction d[DEFAULT_SIZE * DEFAULT_SIZE];
   for (int i = 0; i < DEFAULT_SIZE * DEFAULT_SIZE; i++) {
@@ -276,8 +274,9 @@ bool test_game_is_well_paired() { // cant find the bug
                           (game_check_edge(g, i, j, 2) != 1) &&
                           (game_check_edge(g, i, j, 3) != 1));
     }
-  } // manually checking if a random game is well paired to compare with
-    // game_is_well_paired()
+  }
+  // manually checking if a random game is well paired to compare with
+  // game_is_well_paired()
 
   if (game_is_well_paired(g) != tester) {
     game_delete(g);
@@ -317,9 +316,10 @@ bool test_game_undo() {
   game_reset_orientation(g2);
   game g3 = game_copy(g2);
   game_undo(g2);
-  undo_nohist =
-      game_equal(g2, g3, false); // comparing the result of game_undo on a game
-                                 // with no history before and after
+  // comparing the result of game_undo on a game with no history before and
+  // after
+  undo_nohist = game_equal(g2, g3, false);
+
   game_delete(g2);
   game_delete(g3);
   return result_undo && undo_nohist;

@@ -19,6 +19,7 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
   g->nb_rows = nb_rows;
   g->wrapping = wrapping;
   g->log = create_history();
+  // filling in each cell with empty shape and direction north
   for (uint i = 0; i < nb_rows; i++) {
     for (uint j = 0; j < nb_cols; j++) {
       game_set_piece_shape(g, i, j, EMPTY);
@@ -35,9 +36,10 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
     return NULL;
   for (uint i = 0; i < nb_rows; i++) {
     for (uint j = 0; j < nb_cols; j++) {
+      // set s to shape of cell [i][j] if shapes isnt null
       shape s = shapes ? shapes[i * nb_cols + j] : EMPTY;
       game_set_piece_shape(g, i, j, s);
-
+      // same thing for orientations
       direction d = orientations ? orientations[i * nb_cols + j] : NORTH;
       game_set_piece_orientation(g, i, j, d);
     }
@@ -66,11 +68,13 @@ bool game_is_wrapping(cgame g) {
 void game_undo(game g) {
   if (!g)
     return;
+  // retrieve last move from history
   turn *t = last_move_history(g->log);
   if (t == NULL) {
     printf("warning: nothing to undo :(\n");
     return;
   }
+  // calculate the inverse of last move in order to play it backwards
   int inverse_move = (-t->move + NB_DIRS) % NB_DIRS;
   game_set_piece_orientation(
       g, t->i, t->j,

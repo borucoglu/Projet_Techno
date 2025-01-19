@@ -7,7 +7,7 @@
 #include <string.h>
 
 static void print_caractere(shape s, direction d) {
-  //switch cases for every possible combination of shape and direction
+  // switch cases for every possible combination of shape and direction
   switch (s) {
   case EMPTY:
     printf(" ");
