@@ -7,6 +7,7 @@
 #include "game.h"
 #include "game_aux.h"
 #include "game_ext.h"
+#include "game_tools.h"
 //--------------------------------------------------------------------------------------
 int test_dummy(void) { return EXIT_SUCCESS; }
 //---------------------------------------------------------------------------------------
@@ -1497,6 +1498,18 @@ bool test_game_is_well_paired_with_wrapping(void) {
   return true;
 }
 
+
+bool game_test_tools(void){
+  game g = game_default();
+  char *file_name = "test.txt";
+  game_save(g, file_name);
+  game game_save = game_load(file_name);
+  bool game_is_equal = game_equal(g, game_save, true);
+  game_delete(g);
+  game_delete(game_save);
+  return game_is_equal;
+}
+
 int main(int arg, char *argc[]) {
   srand(time(NULL));
   bool ok = false;
@@ -1558,7 +1571,10 @@ int main(int arg, char *argc[]) {
     ok = test_game_is_connected_with_wrapping();
   } else if (strcmp(argc[1], "paired_wrapping") == 0) {
     ok = test_game_is_well_paired_with_wrapping();
-  } else {
+  }  else if (strcmp(argc[1], "tools") == 0) {
+    ok = game_test_tools();
+  }
+  else {
     fprintf(stderr, "Error: test \"%s\" not found!\n", argc[1]);
     exit(EXIT_FAILURE);
   }
