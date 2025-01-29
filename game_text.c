@@ -1,11 +1,11 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <time.h>
-
 #include "game.h"
 #include "game_aux.h"
 #include "game_ext.h"
 #include "game_struct.h"
+#include "game_tools.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
 
 void help() {
   printf("- press 'c <i> <j> to rotate piece clockwise to square (i, j)\n");
@@ -17,10 +17,16 @@ void help() {
   printf("- press 'q' to quit\n");
 }
 
-int main(void) {
+int main(int argc, char **argv) {
   srand(time(NULL));
   // pour debegage ajouter a Makefile -g
-  game g = game_default();
+  game g;
+  if (argc != 1) {
+    g = game_load(argv[1]);
+  }
+  else{
+    g = game_default();
+  }
   while (!game_won(g)) {
     game_print(g);
     printf("? [h for help]\n");
@@ -53,6 +59,13 @@ int main(void) {
           if (move == 'a') {
             game_play_move(g, x, y, -1);
           }
+        }
+      } else if (move == 's') {
+        char character;
+        char *filename = &character;
+
+        if (scanf("%s", filename) == 1) {
+          game_save(g, filename);
         }
       }
     }
