@@ -1503,11 +1503,19 @@ bool game_test_tools(void){
   game g = game_default();
   char *file_name = "test.txt";
   game_save(g, file_name);
-  game game_save = game_load(file_name);
-  bool game_is_equal = game_equal(g, game_save, true);
+  game game_is_save = game_load(file_name);
+  bool game_is_equal = game_equal(g, game_is_save, true);
   game_delete(g);
-  game_delete(game_save);
-  return game_is_equal;
+  game_delete(game_is_save);
+
+  game random_g = create_random_game(6,7);
+  char *file_name2 = "test2.txt";
+  game_save(random_g, file_name2);
+  game game_is_save2 = game_load(file_name2);
+  bool game_is_equal2 = game_equal(random_g, game_is_save2, true);
+  game_delete(random_g);
+  game_delete(game_is_save2);
+  return game_is_equal && game_is_equal2;
 }
 
 int main(int arg, char *argc[]) {
