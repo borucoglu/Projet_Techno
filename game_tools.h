@@ -36,6 +36,20 @@ game game_load(char* filename);
 void game_save(cgame g, char* filename);
 
 /**
+ * @brief Creates a random game solution with a given size and options.
+ * @param nb_rows number of rows in game
+ * @param nb_cols number of columns in game
+ * @param wrapping wrapping option
+ * @param nb_empty number of empty squares
+ * @param nb_extra number of extra edges, that make cycles (if possible)
+ * @pre nb_cols * nb_rows >= 2
+ * @pre nb_empty <= (nb_cols * nb_rows - 2)
+ * @pre nb_extra must be small enough compared to the number of non-empty squares
+ * @return the generated random game (or NULL in case of error)
+ */
+game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty, uint nb_extra);
+
+/**
  * @}
  */
 
