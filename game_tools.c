@@ -5,6 +5,7 @@
 #include "history.h"
 #include <stdbool.h>
 #include <stdio.h>
+#include <assert.h>
 #include <stdlib.h>
 
 static shape identify_shape_from_char(char theShape){
