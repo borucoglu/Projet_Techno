@@ -1,4 +1,5 @@
 #include "game.h"
+#include "queue.h"
 #include "game_aux.h"
 #include "game_ext.h"
 #include "game_struct.h"
@@ -6,6 +7,7 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <assert.h>
 
 static shape identify_shape_from_char(char theShape){
 	switch (theShape)
@@ -242,8 +244,99 @@ static bool _add_edge(game g, uint i, uint j, direction d)
   return true;
 }
 
+typedef struct{
+	uint i;
+	uint j;
+} position;
+
+static position *create_position(uint i, uint j){
+	position *p = malloc(sizeof(position));
+	p->i = i;
+	p->j = j;
+	return p;
+}
+
+static void delete_position(position *p){
+	free(p);
+}
+
+static void add_to_queue(queue *q, uint i, uint j){
+	position *p = create_position(i, j);
+	if (rand()%2==0){
+		queue_push_head(q, p);
+	} else {
+		queue_push_tail(q, p);
+	}
+}
+
+static position *pop_from_queue(queue *q){
+	position *p;
+	if (rand()%2==0){
+		p = queue_pop_tail(q);
+	} else {
+		p = queue_pop_head(q);
+	}
+	return p;
+}
+
+static void _game_get_random_case(uint nb_rows, uint nb_cols, uint *i, uint *j, uint *d){
+	*i = rand() % nb_rows;
+    *j = rand() % nb_cols;
+    *d = rand() % NB_DIRS;
+}
+
+static void _game_init_base(game g, uint i, uint j, direction d, queue *q){
+	game_set_piece_shape(g, i, j, ENDPOINT);
+	game_set_piece_orientation(g, i, j, d);
+	
+	uint i_next, j_next;
+	if(game_get_ajacent_square(g, i, j, d, &i_next, &j_next)){
+		add_to_queue(q, i, j);
+
+		_add_edge(g, i, j, d);
+	}
+	
+}
+
+static bool _game_is_complete(uint index, uint nb_rows, uint nb_cols, uint nb_empty){
+	return index >= nb_rows * nb_cols - nb_empty;
+}
+
+static bool _game_has_empty_adjacent(game g, uint i, uint j, uint *direction_empty){
+	uint i_next, j_next;
+	for (uint d = 0; d < NB_DIRS; d++){
+		if (game_get_ajacent_square(g, i, j, d, &i_next, &j_next)){
+			if (game_get_piece_shape(g, i_next, j_next) == EMPTY){
+				*direction_empty = d;
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
 /* ************************************************************************** */
 
 game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty, uint nb_extra){
-	return NULL;
+	game game_random = game_new_empty_ext(nb_rows, nb_cols, wrapping);
+	queue *q = queue_new();
+	// Initial case
+	uint i, j, d;
+	_game_get_random_case(nb_rows, nb_cols, &i, &j, &d);
+	add_to_queue(q, i, j);
+	_game_init_base(game_random, i, j, d, q);
+	uint index = 0;
+	while (!_game_is_complete(index, nb_rows, nb_cols, nb_empty)){
+		position *last = pop_from_queue(q);
+		uint candidate_i = last->i, candidate_j = last->j, candidate_d;
+		delete_position(last);
+		if (_game_has_empty_adjacent(game_random, candidate_i, candidate_j, &candidate_d)){
+			game_get_ajacent_square(game_random, candidate_i, candidate_j, candidate_d, &candidate_i, &candidate_j);
+			add_to_queue(q, candidate_i, candidate_j);
+			_add_edge(game_random, candidate_i, candidate_j, candidate_d);
+		}
+		index++;
+	}
+	queue_free(q);
+	return game_random;
 }
