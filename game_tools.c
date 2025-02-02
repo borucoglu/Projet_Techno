@@ -6,6 +6,7 @@
 #include "history.h"
 #include <stdbool.h>
 #include <stdio.h>
+#include <assert.h>
 #include <stdlib.h>
 #include <assert.h>
 
