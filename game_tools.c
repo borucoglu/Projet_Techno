@@ -1,136 +1,132 @@
 #include "game.h"
-#include "queue.h"
+
 #include "game_aux.h"
 #include "game_ext.h"
 #include "game_struct.h"
 #include "history.h"
+#include <assert.h>
 #include <stdbool.h>
 #include <stdio.h>
-#include <assert.h>
 #include <stdlib.h>
-#include <assert.h>
 
-static shape identify_shape_from_char(char theShape){
-	switch (theShape)
-	{
-	case 'E':
-		return EMPTY;
-	case 'N':
-		return ENDPOINT;
-	case 'S':
-		return SEGMENT;
-	case 'C':
-		return CORNER;
-	case 'T':
-		return TEE;
-	case 'X':
-		return CROSS;
-	default:
-		printf("warning: shape unknown\n");
-		return -1;
-	}
+static shape identify_shape_from_char(char theShape) {
+  switch (theShape) {
+  case 'E':
+    return EMPTY;
+  case 'N':
+    return ENDPOINT;
+  case 'S':
+    return SEGMENT;
+  case 'C':
+    return CORNER;
+  case 'T':
+    return TEE;
+  case 'X':
+    return CROSS;
+  default:
+    printf("warning: shape unknown\n");
+    return -1;
+  }
 }
 
-static direction identify_direction_from_char(char theOrientation){
-	switch (theOrientation)
-	{
-	case 'N':
-		return NORTH;
-	case 'E':
-		return EAST;
-	case 'S':
-		return SOUTH;
-	case 'W':
-		return WEST;
-	default:
-		printf("warning: invalid direction\n");
-		return -1;
-	}
+static direction identify_direction_from_char(char theOrientation) {
+  switch (theOrientation) {
+  case 'N':
+    return NORTH;
+  case 'E':
+    return EAST;
+  case 'S':
+    return SOUTH;
+  case 'W':
+    return WEST;
+  default:
+    printf("warning: invalid direction\n");
+    return -1;
+  }
 }
 
-game game_load(char* filename){
+game game_load(char *filename) {
 
-	FILE *flux = fopen(filename, "r");
-	int nb_rows;
-	int nb_cols;
-	int wrapping;
-	fscanf(flux, "%d %d %d", &nb_rows, &nb_cols, &wrapping);
+  FILE *flux = fopen(filename, "r");
+  int nb_rows;
+  int nb_cols;
+  int wrapping;
+  fscanf(flux, "%d %d %d", &nb_rows, &nb_cols, &wrapping);
 
-	fgetc(flux); // pour se debarasser de retour a la ligne
+  fgetc(flux); // pour se debarasser de retour a la ligne
 
-	shape shapes[nb_rows * nb_rows];
-	direction orientations[nb_rows * nb_cols];
+  shape shapes[nb_rows * nb_rows];
+  direction orientations[nb_rows * nb_cols];
 
-	for (int i = 0; i < nb_rows; i++){
-		for (int j = 0; j < nb_cols; j++){
-			shapes[i * nb_cols + j] = identify_shape_from_char(fgetc(flux));
-			orientations[i * nb_cols + j] = identify_direction_from_char(fgetc(flux));
-			fgetc(flux); // pour se debarasser de retour a la ligne ou d'espaces
-		}
-		fgetc(flux);
-	}
+  for (int i = 0; i < nb_rows; i++) {
+    for (int j = 0; j < nb_cols; j++) {
+      shapes[i * nb_cols + j] = identify_shape_from_char(fgetc(flux));
+      orientations[i * nb_cols + j] = identify_direction_from_char(fgetc(flux));
+      fgetc(flux); // pour se debarasser de retour a la ligne ou d'espaces
+    }
+    fgetc(flux);
+  }
 
-	fclose(flux);
-	return game_new_ext(nb_rows, nb_cols, shapes, orientations, wrapping);
+  fclose(flux);
+  return game_new_ext(nb_rows, nb_cols, shapes, orientations, wrapping);
 }
 
-static char identify_shape_from_game(shape theShape){
-	switch (theShape)
-	{
-	case EMPTY:
-		return 'E';
-	case ENDPOINT:
-		return 'N';
-	case SEGMENT:
-		return 'S';
-	case CORNER:
-		return 'C';
-	case TEE:
-		return 'T';
-	case CROSS:
-		return 'X';
-	default:
-		printf("warning: shape unknown\n");
-		return -1;
-	}
+static char identify_shape_from_game(shape theShape) {
+  switch (theShape) {
+  case EMPTY:
+    return 'E';
+  case ENDPOINT:
+    return 'N';
+  case SEGMENT:
+    return 'S';
+  case CORNER:
+    return 'C';
+  case TEE:
+    return 'T';
+  case CROSS:
+    return 'X';
+  default:
+    printf("warning: shape unknown\n");
+    return -1;
+  }
 }
 
-static char identify_direction_from_game(direction theOrientation){
-	switch (theOrientation)
-	{
-	case NORTH:
-		return 'N';
-	case EAST:
-		return 'E';
-	case SOUTH:
-		return 'S';
-	case WEST:
-		return 'W';
-	default:
-		printf("warning: invalid orientation\n");
-		return -1;
-	}
+static char identify_direction_from_game(direction theOrientation) {
+  switch (theOrientation) {
+  case NORTH:
+    return 'N';
+  case EAST:
+    return 'E';
+  case SOUTH:
+    return 'S';
+  case WEST:
+    return 'W';
+  default:
+    printf("warning: invalid orientation\n");
+    return -1;
+  }
 }
 
-void game_save(cgame g, char* filename){
-	FILE *flux = fopen(filename, "w");
-	int nb_rows = g->nb_rows;
-	int nb_cols = g->nb_cols;
-	int wrapping = g->wrapping;
+void game_save(cgame g, char *filename) {
+  FILE *flux = fopen(filename, "w");
+  int nb_rows = g->nb_rows;
+  int nb_cols = g->nb_cols;
+  int wrapping = g->wrapping;
 
-	char theShape;
-	char theOrientation;
+  char theShape;
+  char theOrientation;
 
-	fprintf(flux, "%d %d %d\n", nb_rows, nb_cols, wrapping);
-	for (int i = 0; i < nb_rows; i++){
-		for (int j = 0; j < nb_cols; j++){
-			theShape = identify_shape_from_game(game_get_piece_shape(g, i, j));
-			theOrientation = identify_direction_from_game(game_get_piece_orientation(g, i, j));
-			fprintf(flux, "%c%c ", theShape, theOrientation);
-		}
-		fprintf(flux, "\n");
-	}
-	fclose(flux);
+  fprintf(flux, "%d %d %d\n", nb_rows, nb_cols, wrapping);
+  for (int i = 0; i < nb_rows; i++) {
+    for (int j = 0; j < nb_cols; j++) {
+      theShape = identify_shape_from_game(game_get_piece_shape(g, i, j));
+      theOrientation =
+          identify_direction_from_game(game_get_piece_orientation(g, i, j));
+      fprintf(flux, "%c%c ", theShape, theOrientation);
+    }
+    fprintf(flux, "\n");
+  }
+  fclose(flux);
 }
 
 // @copyright University of Bordeaux. All rights reserved, 2024.
@@ -159,15 +155,13 @@ static uint _encode_shape(shape s, direction o) { return _code[s][o]; }
 /* ************************************************************************** */
 
 /** decode an integer code into a shape and an orientation */
-static bool _decode_shape(uint code, shape *s, direction *o)
-{
+static bool _decode_shape(uint code, shape *s, direction *o) {
   assert(code >= 0 && code < 16);
   assert(s);
   assert(o);
   for (int i = 0; i < NB_SHAPES; i++)
     for (int j = 0; j < NB_DIRS; j++)
-      if (code == _code[i][j])
-      {
+      if (code == _code[i][j]) {
         *s = i;
         *o = j;
         return true;
@@ -178,8 +172,7 @@ static bool _decode_shape(uint code, shape *s, direction *o)
 /* ************************************************************************** */
 
 /** add an half-edge in the direction d */
-static void _add_half_edge(game g, uint i, uint j, direction d)
-{
+static void _add_half_edge(game g, uint i, uint j, direction d) {
   assert(g);
   assert(i < game_nb_rows(g));
   assert(j < game_nb_cols(g));
@@ -219,8 +212,7 @@ static void _add_half_edge(game g, uint i, uint j, direction d)
  * @pre @p j < game width
  * @return true if an edge can be added, false otherwise
  */
-static bool _add_edge(game g, uint i, uint j, direction d)
-{
+static bool _add_edge(game g, uint i, uint j, direction d) {
   assert(g);
   assert(i < game_nb_rows(g));
   assert(j < game_nb_cols(g));
@@ -245,99 +237,82 @@ static bool _add_edge(game g, uint i, uint j, direction d)
   return true;
 }
 
-typedef struct{
-	uint i;
-	uint j;
-} position;
-
-static position *create_position(uint i, uint j){
-	position *p = malloc(sizeof(position));
-	p->i = i;
-	p->j = j;
-	return p;
-}
-
-static void delete_position(position *p){
-	free(p);
-}
-
-static void add_to_queue(queue *q, uint i, uint j){
-	position *p = create_position(i, j);
-	if (rand()%2==0){
-		queue_push_head(q, p);
-	} else {
-		queue_push_tail(q, p);
-	}
-}
-
-static position *pop_from_queue(queue *q){
-	position *p;
-	if (rand()%2==0){
-		p = queue_pop_tail(q);
-	} else {
-		p = queue_pop_head(q);
-	}
-	return p;
-}
-
-static void _game_get_random_case(uint nb_rows, uint nb_cols, uint *i, uint *j, uint *d){
+static void _game_get_random_case(uint nb_rows, uint nb_cols, uint *i, uint *j, uint *d) {
 	*i = rand() % nb_rows;
-    *j = rand() % nb_cols;
-    *d = rand() % NB_DIRS;
+ 	*j = rand() % nb_cols;
+  	*d = rand() % NB_DIRS;
 }
 
-static void _game_init_base(game g, uint i, uint j, direction d, queue *q){
-	game_set_piece_shape(g, i, j, ENDPOINT);
-	game_set_piece_orientation(g, i, j, d);
-	
-	uint i_next, j_next;
-	if(game_get_ajacent_square(g, i, j, d, &i_next, &j_next)){
-		add_to_queue(q, i, j);
-
-		_add_edge(g, i, j, d);
-	}
-	
+static uint conversion_to_index(uint nb_cols, uint i, uint j) {
+  return i * nb_cols + j;
 }
 
-static bool _game_is_complete(uint index, uint nb_rows, uint nb_cols, uint nb_empty){
-	return index >= nb_rows * nb_cols - nb_empty;
+static void conversion_to_cordinates(uint index, uint nb_cols, uint *i,
+                                     uint *j) {
+  *i = index / nb_cols;
+  *j = index % nb_cols;
+}
+static void _game_init_base(game g, uint i, uint j, direction d, uint *index) {
+  game_set_piece_shape(g, i, j, ENDPOINT);
+  game_set_piece_orientation(g, i, j, d);
+
+  uint i_next, j_next;
+  if (game_get_ajacent_square(g, i, j, d, &i_next, &j_next)) {
+    game_set_piece_shape(g, i_next, j_next, ENDPOINT);
+    game_set_piece_orientation(g, i_next, j_next, OPPOSITE_DIR(d));
+
+    _add_edge(g, i, j, d);
+  }
+  *index = conversion_to_index(g->nb_cols, i_next, j_next);
 }
 
-static bool _game_has_empty_adjacent(game g, uint i, uint j, uint *direction_empty){
-	uint i_next, j_next;
-	for (uint d = 0; d < NB_DIRS; d++){
-		if (game_get_ajacent_square(g, i, j, d, &i_next, &j_next)){
-			if (game_get_piece_shape(g, i_next, j_next) == EMPTY){
-				*direction_empty = d;
-				return true;
-			}
-		}
-	}
-	return false;
+static bool _game_is_complete(uint index, uint nb_rows, uint nb_cols,
+                              uint nb_empty) {
+  return index >= nb_rows * nb_cols - nb_empty;
+}
+
+static bool _game_has_empty_adjacent(game g, uint i, uint j,
+                                     uint *direction_empty) {
+  uint i_next, j_next;
+  for (uint d = 0; d < NB_DIRS; d++) {
+    if (game_get_ajacent_square(g, i, j, d, &i_next, &j_next)) {
+      if (game_get_piece_shape(g, i_next, j_next) == EMPTY) {
+        *direction_empty = d;
+        return true;
+      }
+    }
+  }
+  return false;
 }
 
 /* ************************************************************************** */
 
-game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty, uint nb_extra){
-	game game_random = game_new_empty_ext(nb_rows, nb_cols, wrapping);
-	queue *q = queue_new();
-	// Initial case
-	uint i, j, d;
-	_game_get_random_case(nb_rows, nb_cols, &i, &j, &d);
-	add_to_queue(q, i, j);
-	_game_init_base(game_random, i, j, d, q);
-	uint index = 0;
-	while (!_game_is_complete(index, nb_rows, nb_cols, nb_empty)){
-		position *last = pop_from_queue(q);
-		uint candidate_i = last->i, candidate_j = last->j, candidate_d;
-		delete_position(last);
-		if (_game_has_empty_adjacent(game_random, candidate_i, candidate_j, &candidate_d)){
-			game_get_ajacent_square(game_random, candidate_i, candidate_j, candidate_d, &candidate_i, &candidate_j);
-			add_to_queue(q, candidate_i, candidate_j);
-			_add_edge(game_random, candidate_i, candidate_j, candidate_d);
-		}
-		index++;
+game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
+                 uint nb_extra) {
+  game g = game_new_empty_ext(nb_rows, nb_cols, wrapping);
+  uint nb_case = nb_rows * nb_cols;
+  int visited[nb_case];
+  int nb_visited = 0;
+  uint i, j, d;
+  _game_get_random_case(nb_rows, nb_cols, &i, &j, &d);
+  uint adj_index;
+  _game_init_base(g, i, j, d, &adj_index);
+  visited[0] = conversion_to_index(nb_cols, i, j);
+  visited[1] = adj_index;
+  nb_visited = 2;
+  while (!_game_is_complete(nb_visited, nb_rows, nb_cols, nb_empty)) {
+    uint random_case = rand() % nb_visited;
+    uint random_i, random_j;
+    conversion_to_cordinates(visited[random_case], nb_cols, &random_i, &random_j);
+    uint d_empty;
+    uint adjacent_i, adjacent_j;
+    game_get_ajacent_square(g, random_i, random_j, d_empty, &adjacent_i,
+                            &adjacent_j);
+    visited[nb_visited] = conversion_to_index(nb_cols, adjacent_i, adjacent_j);
+    nb_visited += 1;
+    if(_game_has_empty_adjacent(g, random_i, random_j, &d_empty)){
+		 _add_edge(g, random_i, random_j, d_empty);
 	}
-	queue_free(q);
-	return game_random;
+  }
+  return g;
 }
