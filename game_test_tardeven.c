@@ -1498,8 +1498,7 @@ bool test_game_is_well_paired_with_wrapping(void) {
   return true;
 }
 
-
-bool game_test_tools(void){
+bool game_test_tools(void) {
   game g = game_default();
   char *file_name = "test.txt";
   game_save(g, file_name);
@@ -1508,7 +1507,7 @@ bool game_test_tools(void){
   game_delete(g);
   game_delete(game_is_save);
 
-  game random_g = create_random_game(6,7);
+  game random_g = create_random_game(6, 7);
   char *file_name2 = "test2.txt";
   game_save(random_g, file_name2);
   game game_is_save2 = game_load(file_name2);
@@ -1579,10 +1578,9 @@ int main(int arg, char *argc[]) {
     ok = test_game_is_connected_with_wrapping();
   } else if (strcmp(argc[1], "paired_wrapping") == 0) {
     ok = test_game_is_well_paired_with_wrapping();
-  }  else if (strcmp(argc[1], "tools") == 0) {
+  } else if (strcmp(argc[1], "tools") == 0) {
     ok = game_test_tools();
-  }
-  else {
+  } else {
     fprintf(stderr, "Error: test \"%s\" not found!\n", argc[1]);
     exit(EXIT_FAILURE);
   }
