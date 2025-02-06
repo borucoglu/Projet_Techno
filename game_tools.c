@@ -237,11 +237,26 @@ static bool _add_edge(game g, uint i, uint j, direction d) {
   return true;
 }
 
-static void _game_get_random_case(uint nb_rows, uint nb_cols, uint *i, uint *j, uint *d) {
-	*i = rand() % nb_rows;
- 	*j = rand() % nb_cols;
-  	*d = rand() % NB_DIRS;
+static void _game_get_random_case(game g, uint *i, uint *j, uint *d) {
+	*i = rand() % g->nb_rows;
+ 	*j = rand() % g->nb_cols;
+    if (!g->wrapping) {
+        bool valid_dirs[NB_DIRS] = {true, true, true, true}; 
+       
+        if (*i == 0) valid_dirs[NORTH] = false;
+        if (*i == g->nb_rows - 1) valid_dirs[SOUTH] = false;
+        if (*j == 0) valid_dirs[WEST] = false;
+        if (*j == g->nb_cols - 1) valid_dirs[EAST] = false;
+
+       
+        do {
+            *d = rand() % NB_DIRS;
+        } while (!valid_dirs[*d]);
+    } else {
+        *d = rand() % NB_DIRS; 
+    }
 }
+
 
 static uint conversion_to_index(uint nb_cols, uint i, uint j) {
   return i * nb_cols + j;
@@ -287,28 +302,34 @@ static bool _game_has_empty_adjacent(game g, uint i, uint j,
 
 /* ************************************************************************** */
 
-game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
-                 uint nb_extra) {
+game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty, uint nb_extra) {
   game g = game_new_empty_ext(nb_rows, nb_cols, wrapping);
   uint nb_case = nb_rows * nb_cols;
+
   int visited[nb_case];
   int nb_visited = 0;
+
   uint i, j, d;
-  _game_get_random_case(nb_rows, nb_cols, &i, &j, &d);
+  _game_get_random_case(g, &i, &j, &d);
   uint adj_index;
+
   _game_init_base(g, i, j, d, &adj_index);
   visited[0] = conversion_to_index(nb_cols, i, j);
+
   visited[1] = adj_index;
   nb_visited = 2;
+
   while (!_game_is_complete(nb_visited, nb_rows, nb_cols, nb_empty)) {
+
     uint random_case = rand() % nb_visited;
     uint random_i, random_j;
     conversion_to_cordinates(visited[random_case], nb_cols, &random_i, &random_j);
+
     uint d_empty;
     uint adjacent_i, adjacent_j;
-    game_get_ajacent_square(g, random_i, random_j, d_empty, &adjacent_i,
-                            &adjacent_j);
+    game_get_ajacent_square(g, random_i, random_j, d_empty, &adjacent_i, &adjacent_j);
     visited[nb_visited] = conversion_to_index(nb_cols, adjacent_i, adjacent_j);
+
     nb_visited += 1;
     if(_game_has_empty_adjacent(g, random_i, random_j, &d_empty)){
 		 _add_edge(g, random_i, random_j, d_empty);
