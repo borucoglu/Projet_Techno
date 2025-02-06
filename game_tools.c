@@ -343,5 +343,17 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty, uint 
 
 	}
   }
+  if (nb_extra != 0){
+	for(int i = 0; i < nb_extra; i++){
+		uint rand_i, rand_j, direction;
+		_game_get_random_case(g, &rand_i, &rand_j, &direction);
+		while(game_check_edge(g, rand_i, rand_j, direction) != NOEDGE){
+			_game_get_random_case(g, &rand_i, &rand_j, &direction);
+		}
+		_add_edge(g, rand_i, rand_j, direction);
+	}
+  }
+
+
   return g;
 }
