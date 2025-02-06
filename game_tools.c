@@ -300,26 +300,17 @@ static bool _game_has_empty_adjacent(game g, uint i, uint j,
   return false;
 }
 
-static bool is_visited(int visited[], int nb_visited, int index) {
-    for (int i = 0; i < nb_visited; i++) {
-        if (visited[i] == index) {
-            return true;
-        }
-    }
-    return false;
-}
-
-
 /* ************************************************************************** */
 
 game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty, uint nb_extra) {
   game g = game_new_empty_ext(nb_rows, nb_cols, wrapping);
   uint nb_case = nb_rows * nb_cols;
 
-  int visited[nb_case];
-  for(int u = 0; u < nb_case; u++){
-	visited[u] = 0;
+  if (nb_empty >= nb_case){
+	return g;
   }
+
+  int visited[nb_case];
   int nb_visited = 0;
 
   uint i, j, d;
@@ -331,7 +322,7 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty, uint 
 
   visited[1] = adj_index;
   nb_visited = 2;
-  game_print(g);
+
   while (!_game_is_complete(nb_visited, nb_rows, nb_cols, nb_empty)) {
 
     uint random_case = rand() % nb_visited;
@@ -339,23 +330,18 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty, uint 
     conversion_to_cordinates(visited[random_case], nb_cols, &random_i, &random_j);
 
     uint d_empty;
-	_game_has_empty_adjacent(g, random_i, random_j, &d_empty);
-    uint adjacent_i, adjacent_j;
-    game_get_ajacent_square(g, random_i, random_j, d_empty, &adjacent_i, &adjacent_j);
+	if (_game_has_empty_adjacent(g, random_i, random_j, &d_empty)){
+		uint adjacent_i, adjacent_j;
+		game_get_ajacent_square(g, random_i, random_j, d_empty, &adjacent_i, &adjacent_j);
+		uint adj_index = conversion_to_index(nb_cols, adjacent_i, adjacent_j);
 
-    uint adj_index = conversion_to_index(nb_cols, adjacent_i, adjacent_j);
-	if (!is_visited(visited, nb_visited, adj_index)){
-		 visited[nb_visited] = adj_index;
-         nb_visited += 1;
-	}
-    if(_game_has_empty_adjacent(g, random_i, random_j, &d_empty)){
-		 _add_edge(g, random_i, random_j, d_empty);
-		 game_print(g);
+
+		visited[nb_visited] = adj_index;
+        nb_visited += 1;
+	    
+		_add_edge(g, random_i, random_j, d_empty);
+
 	}
   }
-  for(int k = 0; k < nb_case ;k++){
-	printf("%d ", visited[k]);
-  }
-  printf("\n");
   return g;
 }
