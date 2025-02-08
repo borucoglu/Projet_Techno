@@ -8,6 +8,7 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
 
 static shape identify_shape_from_char(char theShape) {
   switch (theShape) {
@@ -306,6 +307,7 @@ static bool _game_has_empty_adjacent(game g, uint i, uint j,
 
 game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
                  uint nb_extra) {
+  srand(time(NULL));
   game g = game_new_empty_ext(nb_rows, nb_cols, wrapping);
   uint nb_case = nb_rows * nb_cols;
 
