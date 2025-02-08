@@ -307,7 +307,6 @@ static bool _game_has_empty_adjacent(game g, uint i, uint j,
 
 game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
                  uint nb_extra) {
-  srand(time(NULL));
   game g = game_new_empty_ext(nb_rows, nb_cols, wrapping);
   uint nb_case = nb_rows * nb_cols;
 
