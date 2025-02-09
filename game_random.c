@@ -8,7 +8,7 @@
 #include <time.h>
 
 int main(int argc, char **argv) {
-
+  srand(time(NULL));
   if (argc < 7) {
     fprintf(stderr,
             "Error: Insufficient number of arguments (%d instead of 8)\n",

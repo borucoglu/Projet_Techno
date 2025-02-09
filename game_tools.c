@@ -1,5 +1,4 @@
 #include "game.h"
-
 #include "game_aux.h"
 #include "game_ext.h"
 #include "game_struct.h"
@@ -8,6 +7,7 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <time.h>
 
 static shape identify_shape_from_char(char theShape) {
@@ -315,6 +315,7 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
   }
 
   int visited[nb_case];
+  memset(visited, -1, sizeof(visited));
   int nb_visited = 0;
 
   uint i, j, d;
