@@ -372,9 +372,7 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
                 game_get_piece_shape(g, rand_i, rand_j) == EMPTY || !tester ||
                 game_get_piece_shape(g, adj_rand_i, adj_rand_j) == EMPTY) &&
                j < max);
-      printf("%d : %u, %u, %u\n", i, rand_i, rand_j, direction);
       _add_edge(g, rand_i, rand_j, direction);
-      game_print(g);
     }
   }
 

@@ -17,7 +17,6 @@ int main(int argc, char **argv) {
             "Usage: %s nb_rows nb_cols wrapping nb_empty nb_extra shuffle "
             "filename(optionnel)\n",
             argv[0]);
-    return EXIT_FAILURE;
   }
 
   uint nb_rows = (uint)strtoul(argv[1], NULL, 10);
