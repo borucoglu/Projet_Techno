@@ -23,7 +23,6 @@ int main(int argc, char **argv) {
   uint nb_rows = (uint)strtoul(argv[1], NULL, 10);
 
   uint nb_cols = (uint)strtoul(argv[2], NULL, 10);
-  ;
 
   bool wrapping = (bool)strtoul(argv[3], NULL, 10);
 
