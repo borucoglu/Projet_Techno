@@ -348,14 +348,22 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
       _add_edge(g, random_i, random_j, d_empty);
     }
   }
+  game_print(g);
   if (nb_extra != 0) {
     for (int i = 0; i < nb_extra; i++) {
       uint rand_i, rand_j, direction;
-      _game_get_random_case(g, &rand_i, &rand_j, &direction);
-      while (game_check_edge(g, rand_i, rand_j, direction) != NOEDGE) {
+      uint adj_rand_i, adj_rand_j;
+      bool tester;
+      do {
         _game_get_random_case(g, &rand_i, &rand_j, &direction);
-      }
+        tester = game_get_ajacent_square(g, rand_i, rand_j, direction,
+                                         &adj_rand_i, &adj_rand_j);
+      } while (game_check_edge(g, rand_i, rand_j, direction) != NOEDGE ||
+               game_get_piece_shape(g, rand_i, rand_j) == EMPTY || !tester ||
+               game_get_piece_shape(g, adj_rand_i, adj_rand_j) == EMPTY);
+      printf("%d : %u, %u, %u\n", i, rand_i, rand_j, direction);
       _add_edge(g, rand_i, rand_j, direction);
+      game_print(g);
     }
   }
 
