@@ -311,6 +311,13 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
   uint nb_case = nb_rows * nb_cols;
 
   if (nb_empty >= nb_case) {
+    printf("Warning: game empty\n");
+    return g;
+  }
+
+  if (nb_empty == nb_case - 1) {
+    printf("Warning: game contains 1 square, we can't win\n");
+    game_set_piece_shape(g, rand() % nb_rows, rand() % nb_cols, ENDPOINT);
     return g;
   }
 
@@ -354,13 +361,17 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
       uint rand_i, rand_j, direction;
       uint adj_rand_i, adj_rand_j;
       bool tester;
+      int max = 100;
+      int j;
       do {
         _game_get_random_case(g, &rand_i, &rand_j, &direction);
         tester = game_get_ajacent_square(g, rand_i, rand_j, direction,
                                          &adj_rand_i, &adj_rand_j);
-      } while (game_check_edge(g, rand_i, rand_j, direction) != NOEDGE ||
-               game_get_piece_shape(g, rand_i, rand_j) == EMPTY || !tester ||
-               game_get_piece_shape(g, adj_rand_i, adj_rand_j) == EMPTY);
+        j++;
+      } while ((game_check_edge(g, rand_i, rand_j, direction) != NOEDGE ||
+                game_get_piece_shape(g, rand_i, rand_j) == EMPTY || !tester ||
+                game_get_piece_shape(g, adj_rand_i, adj_rand_j) == EMPTY) &&
+               j < max);
       printf("%d : %u, %u, %u\n", i, rand_i, rand_j, direction);
       _add_edge(g, rand_i, rand_j, direction);
       game_print(g);
