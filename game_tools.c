@@ -289,7 +289,8 @@ static bool _game_is_complete(uint index, uint nb_rows, uint nb_cols,
   return index >= nb_rows * nb_cols - nb_empty;
 }
 
-//picks random direction from given cell to find an empty cell returns false if no empty cells
+// picks random direction from given cell to find an empty cell returns false if
+// no empty cells
 static bool _game_has_empty_adjacent(game g, uint i, uint j,
                                      uint *direction_empty) {
   uint i_next, j_next;
@@ -299,11 +300,11 @@ static bool _game_has_empty_adjacent(game g, uint i, uint j,
     if (game_get_ajacent_square(g, i, j, d, &i_next, &j_next)) {
       if (game_get_piece_shape(g, i_next, j_next) == EMPTY) {
         empties[nb_empty] = d;
-        nb_empty ++;
+        nb_empty++;
       }
     }
   }
-  if (nb_empty == 0){
+  if (nb_empty == 0) {
     return false;
   }
   *direction_empty = empties[rand() % nb_empty];
@@ -362,7 +363,7 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
       _add_edge(g, random_i, random_j, d_empty);
     }
   }
-  if (nb_extra != 0){
+  if (nb_extra != 0) {
     for (int i = 0; i < nb_extra; i++) {
       uint rand_i, rand_j, direction;
       uint adj_rand_i, adj_rand_j;
@@ -372,22 +373,18 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
       do {
         _game_get_random_case(g, &rand_i, &rand_j, &direction);
         tester = game_get_ajacent_square(g, rand_i, rand_j, direction,
-                                          &adj_rand_i, &adj_rand_j);
+                                         &adj_rand_i, &adj_rand_j);
         j++;
       } while ((game_check_edge(g, rand_i, rand_j, direction) != NOEDGE ||
                 game_get_piece_shape(g, rand_i, rand_j) == EMPTY || !tester ||
                 game_get_piece_shape(g, adj_rand_i, adj_rand_j) == EMPTY) &&
-                j < max);
+               j < max);
       _add_edge(g, rand_i, rand_j, direction);
     }
   }
   return g;
 }
 
-bool game_solve(game g){
-  return false;
-}
+bool game_solve(game g) { return false; }
 
-uint game_nb_solutions(cgame g){
-  return -1;
-}
+uint game_nb_solutions(cgame g) { return -1; }
