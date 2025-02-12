@@ -385,6 +385,35 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
   return g;
 }
 
-bool game_solve(game g) { return false; }
+static void all_solution(uint pos, uint len, game currrent_game, uint *count){
+  if (pos == len){
+    if (game_won(currrent_game)){
+      (*count)++;
+      game_print(currrent_game);
+    }
+    return;
+  }
+  if (game_won(currrent_game)){
+    (*count)++;
+    game_print(currrent_game);
+    return;
+  }
+  currrent_game->orientations[pos] = NORTH;
+  all_solution(pos + 1, len, currrent_game, count);
+  currrent_game->orientations[pos] = WEST;
+  all_solution(pos + 1, len, currrent_game, count);
+  currrent_game->orientations[pos] = SOUTH;
+  all_solution(pos + 1, len, currrent_game, count);
+  currrent_game->orientations[pos] = EAST;
+  all_solution(pos + 1, len, currrent_game, count);
+}
 
-uint game_nb_solutions(cgame g) { return -1; }
+bool game_solve(game g){
+  uint count = 0;
+  all_solution(0, g->nb_rows*g->nb_cols, g, &count);
+  return false;
+}
+
+uint game_nb_solutions(cgame g){
+  return -1;
+}
