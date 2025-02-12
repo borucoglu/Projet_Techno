@@ -289,18 +289,25 @@ static bool _game_is_complete(uint index, uint nb_rows, uint nb_cols,
   return index >= nb_rows * nb_cols - nb_empty;
 }
 
+//picks random direction from given cell to find an empty cell returns false if no empty cells
 static bool _game_has_empty_adjacent(game g, uint i, uint j,
                                      uint *direction_empty) {
   uint i_next, j_next;
+  direction empties[4];
+  int nb_empty = 0;
   for (uint d = 0; d < NB_DIRS; d++) {
     if (game_get_ajacent_square(g, i, j, d, &i_next, &j_next)) {
       if (game_get_piece_shape(g, i_next, j_next) == EMPTY) {
-        *direction_empty = d;
-        return true;
+        empties[nb_empty] = d;
+        nb_empty ++;
       }
     }
   }
-  return false;
+  if (nb_empty == 0){
+    return false;
+  }
+  *direction_empty = empties[rand() % nb_empty];
+  return true;
 }
 
 /* ************************************************************************** */
