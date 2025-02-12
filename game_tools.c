@@ -355,7 +355,6 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
       _add_edge(g, random_i, random_j, d_empty);
     }
   }
-  game_print(g);
   if (nb_extra != 0) {
     for (int i = 0; i < nb_extra; i++) {
       uint rand_i, rand_j, direction;
@@ -377,4 +376,12 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
   }
 
   return g;
+}
+
+bool game_solve(game g){
+  return false;
+}
+
+uint game_nb_solutions(cgame g){
+  return -1;
 }
