@@ -389,27 +389,57 @@ static void all_solution(uint pos, uint len, game currrent_game, uint *count){
   if (pos == len){
     if (game_won(currrent_game)){
       (*count)++;
+      //printf("why\n");
       game_print(currrent_game);
     }
+    //printf("fin\n");
     return;
   }
+  shape cur_shape = currrent_game->shapes[pos];
+  direction cur_dir = currrent_game->orientations[pos];
+  //bool stop = false;
+  /*if(cur_shape == SEGMENT && ((cur_dir == SOUTH )|| (cur_dir == WEST))){
+    stop = true;
+  }
+  else if (cur_shape == CROSS && ((cur_dir != NORTH))){
+    stop = true;
+  }
+  else if (cur_shape == EMPTY && cur_dir != NORTH){
+    stop = true;
+  }
+  printf("cell: %u shape: %u dir: %u stop: %d\n",pos,cur_shape,cur_dir,stop);
+  */
   if (game_won(currrent_game)){
     (*count)++;
     game_print(currrent_game);
     return;
   }
+
+  if(!(cur_shape == TEE && cur_dir == EAST)){
   currrent_game->orientations[pos] = NORTH;
   all_solution(pos + 1, len, currrent_game, count);
+  }
+  if(cur_shape != CROSS || cur_shape !=EMPTY || !(cur_shape == TEE && cur_dir == SOUTH)){
   currrent_game->orientations[pos] = WEST;
   all_solution(pos + 1, len, currrent_game, count);
+  }
+  if(cur_shape != SEGMENT || cur_shape != CROSS || cur_shape !=EMPTY || !(cur_shape == TEE && cur_dir == WEST)){
   currrent_game->orientations[pos] = SOUTH;
   all_solution(pos + 1, len, currrent_game, count);
+  }
+  if(cur_shape != SEGMENT || cur_shape != CROSS || cur_shape !=EMPTY || !(cur_shape == TEE && cur_dir == NORTH)){
   currrent_game->orientations[pos] = EAST;
   all_solution(pos + 1, len, currrent_game, count);
+  }
 }
 
 bool game_solve(game g){
   uint count = 0;
+  for(uint i =0; i< g->nb_rows; i++){
+    for(uint j = 0; j<g->nb_cols;j++){
+      game_set_piece_orientation(g,i,j,NORTH);
+    }
+  }
   all_solution(0, g->nb_rows*g->nb_cols, g, &count);
   return false;
 }
