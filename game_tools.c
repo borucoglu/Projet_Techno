@@ -356,23 +356,24 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
     }
   }
   game_print(g);
- 
-  for (int i = 0; i < nb_extra; i++) {
-    uint rand_i, rand_j, direction;
-    uint adj_rand_i, adj_rand_j;
-    bool tester;
-    int max = 100;
-    int j;
-    do {
-      _game_get_random_case(g, &rand_i, &rand_j, &direction);
-      tester = game_get_ajacent_square(g, rand_i, rand_j, direction,
-                                        &adj_rand_i, &adj_rand_j);
-      j++;
-    } while ((game_check_edge(g, rand_i, rand_j, direction) != NOEDGE ||
-              game_get_piece_shape(g, rand_i, rand_j) == EMPTY || !tester ||
-              game_get_piece_shape(g, adj_rand_i, adj_rand_j) == EMPTY) &&
-              j < max);
-    _add_edge(g, rand_i, rand_j, direction);
+  if (nb_extra != 0){
+    for (int i = 0; i < nb_extra; i++) {
+      uint rand_i, rand_j, direction;
+      uint adj_rand_i, adj_rand_j;
+      bool tester;
+      int max = 100;
+      int j = 0;
+      do {
+        _game_get_random_case(g, &rand_i, &rand_j, &direction);
+        tester = game_get_ajacent_square(g, rand_i, rand_j, direction,
+                                          &adj_rand_i, &adj_rand_j);
+        j++;
+      } while ((game_check_edge(g, rand_i, rand_j, direction) != NOEDGE ||
+                game_get_piece_shape(g, rand_i, rand_j) == EMPTY || !tester ||
+                game_get_piece_shape(g, adj_rand_i, adj_rand_j) == EMPTY) &&
+                j < max);
+      _add_edge(g, rand_i, rand_j, direction);
+    }
   }
   
 
