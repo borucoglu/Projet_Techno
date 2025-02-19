@@ -385,46 +385,55 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
   return g;
 }
 
-static bool find_direction(game g, direction d, uint i, uint j,
-                           bool *matching_dir) {
-  uint i_next, j_next;
-  if (!game_get_ajacent_square(g, i, j, d, &i_next, &j_next)) {
-    return false;
-  }
-  bool at_least_one_valid = false;
-  for (uint dir = 0; dir < 2; dir++) {
-    game_set_piece_orientation(g, i_next, j_next, dir);
-    if (game_check_edge(g, i, j, d) == MATCH) {
-      at_least_one_valid = true;
-      matching_dir[dir] = true;
+static void find_direction(game g, uint i, uint j, bool *valid) {
+
+  for (direction d = 0; d < 4; d++) {
+    game_set_piece_orientation(g, i, j, d);
+    // its difficult to narrow down the stop case, this one doesnt work for
+    // example with "┘ ┴" even though they should stop
+    if (((game_check_edge(g, i, j, NORTH) == MISMATCH) &&
+         (game_has_half_edge(g, i, j, NORTH))) ||
+        ((game_check_edge(g, i, j, WEST) == MISMATCH) &&
+         (game_has_half_edge(g, i, j, WEST)))) {
+      valid[d] = false;
     }
   }
-  return at_least_one_valid;
+  return;
 }
 
-static void all_solution(uint pos, uint len, game currrent_game, uint *count,
-                         bool *tab) {
-  if (pos == len) {
+static void all_solution(uint pos, uint len, game currrent_game, uint *count) {
+  if (pos >= len) {
+    // game_print(currrent_game);
+    // printf("%d\n", pos);
     if (game_won(currrent_game)) {
       (*count)++;
       game_print(currrent_game);
     }
     return;
   }
+
   shape cur_shape = currrent_game->shapes[pos];
-
-  // if there is no possible way of connecting to the next case from current
-  // case we stop this recursive step
-  find_direction(
-      currrent_game,
-      game_get_piece_orientation(currrent_game, pos / len, pos % len),
-      pos / len, pos % len, tab);
-
+  bool valid[4] = {true, true, true, true};
+  if (pos != 0) {
+    find_direction(currrent_game, len / pos, len % pos, valid);
+  }
+  if (pos == 2) {
+    game_print(currrent_game);
+  }
   if (game_won(currrent_game)) {
     (*count)++;
+    // printf("count : %d\n",*count);
     game_print(currrent_game);
     return;
   }
+  /*if (pos >= len / 5) {
+    printf("shape : %d, position: %d\n", cur_shape, pos);
+    for (int i = 0; i < 4; i++) {
+      printf("%d, ", valid[i]);
+    }
+    printf("\n");
+    game_print(currrent_game);
+  }*/
   switch (cur_shape) {
   case EMPTY:
     // For Empty, we can pass
@@ -432,33 +441,44 @@ static void all_solution(uint pos, uint len, game currrent_game, uint *count,
   case CROSS:
     // For CROSS, we can execute just with one direction, cuz rest will be
     // similar
+
     currrent_game->orientations[pos] = NORTH;
-    all_solution(pos + 1, len, currrent_game, count, tab);
+    all_solution(pos + 1, len, currrent_game, count);
+
     return;
+
   case SEGMENT:
     // For SEGMENT, we can execute just 2 directions
-    currrent_game->orientations[pos] = NORTH;
-    all_solution(pos + 1, len, currrent_game, count, tab);
-    currrent_game->orientations[pos] = WEST;
-    all_solution(pos + 1, len, currrent_game, count, tab);
+    if (valid[NORTH] || valid[SOUTH]) {
+      currrent_game->orientations[pos] = NORTH;
+      all_solution(pos + 1, len, currrent_game, count);
+    }
+    if (valid[WEST] || valid[EAST]) {
+      currrent_game->orientations[pos] = WEST;
+      all_solution(pos + 1, len, currrent_game, count);
+    }
     return;
   default:
-    for (int i = 0; i < 2; i++) {
-      if (tab[i]) {
+    for (direction i = 0; i < 4; i++) {
+      if (valid[i]) {
         currrent_game->orientations[pos] = i;
-        all_solution(pos + 1, len, currrent_game, count, tab);
+        all_solution(pos + 1, len, currrent_game, count);
       }
     }
-    currrent_game->orientations[pos] = NORTH;
-    all_solution(pos + 1, len, currrent_game, count, tab);
-    currrent_game->orientations[pos] = WEST;
-    all_solution(pos + 1, len, currrent_game, count, tab);
-    currrent_game->orientations[pos] = SOUTH;
-    all_solution(pos + 1, len, currrent_game, count, tab);
-    currrent_game->orientations[pos] = EAST;
-    all_solution(pos + 1, len, currrent_game, count, tab);
     return;
-  }
+   /*
+    currrent_game->orientations[pos] = NORTH;
+    if (find_direction(currrent_game, pos / len, pos % len))
+      all_solution(pos + 1, len, currrent_game, count);
+    currrent_game->orientations[pos] = WEST;
+    if (find_direction(currrent_game, pos / len, pos % len))
+      all_solution(pos + 1, len, currrent_game, count);
+    currrent_game->orientations[pos] = SOUTH;
+    all_solution(pos + 1, len, currrent_game, count);
+    currrent_game->orientations[pos] = EAST;
+    all_solution(pos + 1, len, currrent_game, count);
+    return;
+  */}
 }
 
 bool game_solve(game g) {
@@ -468,8 +488,8 @@ bool game_solve(game g) {
       game_set_piece_orientation(g, i, j, NORTH);
     }
   }
-  bool *case_matcher[4];
-  all_solution(0, g->nb_rows * g->nb_cols, g, &count, case_matcher);
+
+  all_solution(0, g->nb_rows * g->nb_cols, g, &count);
   return false;
 }
 
