@@ -73,6 +73,9 @@ turn *next_move_history(history *h) {
 
 history *reset_history(history *h){
   // reset history
-  free_history(h);
-  return create_history();
+  if (!h){
+    free_history(h);
+    return create_history();
+  }
+  return h;
 }
