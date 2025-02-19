@@ -70,3 +70,9 @@ turn *next_move_history(history *h) {
   }
   return &(h->futur->data[h->futur->size - 1]);
 }
+
+history *reset_history(history *h){
+  // reset history
+  free_history(h);
+  return create_history();
+}

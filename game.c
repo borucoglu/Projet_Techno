@@ -3,38 +3,22 @@
 #include "game_ext.h"
 #include "game_struct.h"
 #include "history.h"
+
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 game game_new_empty(void) { // creates a new game of default size, every shape
                             // is empty and every direction is north
-  game g = malloc(sizeof(struct game_s));
-  g->shapes = malloc(DEFAULT_SIZE * DEFAULT_SIZE * sizeof(shape));
-  g->orientations = malloc(DEFAULT_SIZE * DEFAULT_SIZE * sizeof(direction));
-  for (int i = 0; i < DEFAULT_SIZE * DEFAULT_SIZE; i++) {
-    g->shapes[i] = EMPTY;
-    g->orientations[i] = NORTH;
-  }
-  g->nb_cols = DEFAULT_SIZE;
-  g->nb_rows = DEFAULT_SIZE;
-  g->wrapping = false;
-  g->log = create_history();
-  return g;
+  return game_new_empty_ext(DEFAULT_SIZE, DEFAULT_SIZE, false);
 };
 
 game game_new(shape *shapes,
               direction *orientations) { // creates new game with shapes and
                                          // directions initialized with given
                                          // arrays of shapes and directions.
-  game g = game_new_empty();
-  if (!g)
-    return NULL;
-  for (int i = 0; i < DEFAULT_SIZE * DEFAULT_SIZE; i++) {
-    g->orientations[i] = orientations ? orientations[i] : NORTH;
-    g->shapes[i] = shapes ? shapes[i] : EMPTY;
-  }
-  return g;
+  return game_new_ext(DEFAULT_SIZE, DEFAULT_SIZE, shapes, orientations, false);
 };
 
 game game_copy(
@@ -44,16 +28,10 @@ game game_copy(
   int rows = game_nb_rows(g);
   int cols = game_nb_cols(g);
   game copied_game = game_new_empty_ext(rows, cols, game_is_wrapping(g));
+  memcpy(copied_game->shapes, g->shapes, rows * cols * sizeof(shape));
+  memcpy(copied_game->orientations, g->orientations, rows * cols * sizeof(shape));
   if (!copied_game)
     return NULL;
-  for (int i = 0; i < rows; i++) {
-    for (int j = 0; j < cols; j++) {
-      shape copied_shape = game_get_piece_shape(g, i, j);
-      game_set_piece_shape(copied_game, i, j, copied_shape);
-      direction copied_orientation = game_get_piece_orientation(g, i, j);
-      game_set_piece_orientation(copied_game, i, j, copied_orientation);
-    }
-  }
   return copied_game;
 };
 
@@ -82,14 +60,13 @@ bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
 };
 
 void game_delete(game g) { // frees game
-  if (g == NULL) {
+  if (!g) {
     return;
   }
   free(g->shapes);
   free(g->orientations);
   free_history(g->log);
   free(g);
-  return;
 };
 
 void game_set_piece_shape(game g, uint i, uint j, shape s) {
@@ -153,6 +130,8 @@ void game_reset_orientation(game g) {
       game_set_piece_orientation(g, i, j, NORTH);
     }
   }
+  // reset history
+  reset_history(g->log);
 };
 
 void game_shuffle_orientation(game g) {
@@ -164,4 +143,6 @@ void game_shuffle_orientation(game g) {
       game_set_piece_orientation(g, i, j, rand() % NB_DIRS);
     }
   }
+  // reset history
+  reset_history(g->log);
 };

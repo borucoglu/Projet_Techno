@@ -153,4 +153,13 @@ turn *last_move_history(history * //!< L'historique.
 turn *next_move_history(history * //!< L'historique.
 );
 
+/**
+ * @brief
+ * Restauration d'une histoire
+ *
+ * @return
+ * Une nouvelle histoire restaurée
+ */
+history *reset_history(history * //!< L'historique.
+);
 #endif

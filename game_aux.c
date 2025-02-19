@@ -249,199 +249,48 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
   return get_adj_no_wrap(g, i, j, d, pi_next, pj_next);
 };
 
+#define OPPOSITE_DIR(d) ((d + 2) % NB_DIRS)
+#define NEXT_DIR_CW(d) ((d + 1) % NB_DIRS)
+
+static bool has_half_edge(shape s, direction o, direction d){
+  switch (s){
+    case EMPTY:
+      return false;
+    case ENDPOINT:
+      return (d == o);
+    case SEGMENT:
+      return (d == o || d == OPPOSITE_DIR(o));
+    case TEE:
+      return (d != OPPOSITE_DIR(o));
+    case CORNER:
+      return (d == o || d == NEXT_DIR_CW(o));
+    case CROSS:
+      return true;
+    default:
+      return false;
+  }
+}
 bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
   if (!g)
     return NULL;
   shape shape = game_get_piece_shape(g, i, j);
   direction orientation = game_get_piece_orientation(g, i, j);
-
-  /* Case SEGMENT */
-  if (shape == SEGMENT) {
-    if ((orientation == NORTH || orientation == SOUTH) &&
-        (d == NORTH || d == SOUTH)) {
-      return true;
-    }
-    if ((orientation == EAST || orientation == WEST) &&
-        (d == EAST || d == WEST)) {
-      return true;
-    }
-    return false;
-  }
-
-  /* Case ENDPOINT */
-  if (shape == ENDPOINT) {
-    return orientation == d;
-  }
-
-  /* Case CORNER */
-  if (shape == CORNER) {
-    if ((orientation == NORTH && (d == NORTH || d == EAST)) ||
-        (orientation == SOUTH && (d == SOUTH || d == WEST)) ||
-        (orientation == EAST && (d == SOUTH || d == EAST)) ||
-        (orientation == WEST && (d == WEST || d == NORTH))) {
-      return true;
-    }
-    return false;
-  }
-
-  /* Case TEE */
-  if (shape == TEE) {
-    if ((orientation == NORTH && (d == NORTH || d == EAST || d == WEST)) ||
-        (orientation == SOUTH && (d == SOUTH || d == EAST || d == WEST)) ||
-        (orientation == EAST && (d == EAST || d == NORTH || d == SOUTH)) ||
-        (orientation == WEST && (d == WEST || d == NORTH || d == SOUTH))) {
-      return true;
-    }
-    return false;
-  }
-  /*Case CROSS*/
-  if (shape == CROSS) {
-    return true;
-  }
-  /* Case EMPTY */
-  if (shape == EMPTY) {
-    return false;
-  }
-
-  return false;
-}
-
-static edge_status game_check_edge_no_wrap(cgame g, uint i, uint j,
-                                           direction d) {
-  if (d == NORTH) {
-    // checking the half edge from current cell to the the cell in direction d
-    bool status1 = game_has_half_edge(g, i, j, NORTH);
-    // accomodating for edge case (first row)
-    if (i == 0) {
-      return status1 ? MISMATCH : NOEDGE;
-    }
-    // checkin reverse edge from adjacent cell to current cell
-    bool status2 = game_has_half_edge(g, i - 1, j, SOUTH);
-    if (status1 && status2) {
-      // both half edges means match
-      return MATCH;
-    } else if (status1 || status2) {
-      // one half edge means mismatch
-      return MISMATCH;
-    } else {
-      // no half edges means no edge
-      return NOEDGE;
-    }
-  }
-  // same thing for each direction
-  if (d == SOUTH) {
-    bool status1 = game_has_half_edge(g, i, j, SOUTH);
-    // edge case (last row)
-    if (i == g->nb_rows - 1) {
-      return status1 ? MISMATCH : NOEDGE;
-    }
-    bool status2 = game_has_half_edge(g, i + 1, j, NORTH);
-    if (status1 && status2) {
-      return MATCH;
-    } else if (status1 || status2) {
-      return MISMATCH;
-    } else {
-      return NOEDGE;
-    }
-  }
-  if (d == WEST) {
-    bool status1 = game_has_half_edge(g, i, j, WEST);
-    // edge case (first column)
-    if (j == 0) {
-      return status1 ? MISMATCH : NOEDGE;
-    }
-    bool status2 = game_has_half_edge(g, i, j - 1, EAST);
-    if (status1 && status2) {
-      return MATCH;
-    } else if (status1 || status2) {
-      return MISMATCH;
-    } else {
-      return NOEDGE;
-    }
-  }
-  if (d == EAST) {
-    bool status1 = game_has_half_edge(g, i, j, EAST);
-    // edge case (eastern most column)
-    if (j == g->nb_cols - 1) {
-      return status1 ? MISMATCH : NOEDGE;
-    }
-    bool status2 = game_has_half_edge(g, i, j + 1, WEST);
-    if (status1 && status2) {
-      return MATCH;
-    } else if (status1 || status2) {
-      return MISMATCH;
-    } else {
-      return NOEDGE;
-    }
-  }
-  return NOEDGE;
-}
-
-static edge_status game_check_edge_wrap(cgame g, uint i, uint j, direction d) {
-  if (d == NORTH) {
-    // checking the half edge from current cell to the the cell in direction d
-    bool status1 = game_has_half_edge(g, i, j, NORTH);
-    // checking the match in inverse direction
-    bool status2 =
-        game_has_half_edge(g, (i - 1 + g->nb_rows) % g->nb_rows, j, SOUTH);
-    if (status1 && status2) {
-      // if both sides have half edge we have a match
-      return MATCH;
-    } else if (status1 || status2) {
-      // only one match means mismatch
-      return MISMATCH;
-    } else {
-      // no match means no edge
-      return NOEDGE;
-    }
-  }
-  // same thing for every direction
-  if (d == SOUTH) {
-    bool status1 = game_has_half_edge(g, i, j, SOUTH);
-    bool status2 = game_has_half_edge(g, (i + 1) % g->nb_rows, j, NORTH);
-    if (status1 && status2) {
-      return MATCH;
-    } else if (status1 || status2) {
-      return MISMATCH;
-    } else {
-      return NOEDGE;
-    }
-  }
-  if (d == WEST) {
-    bool status1 = game_has_half_edge(g, i, j, WEST);
-    bool status2 =
-        game_has_half_edge(g, i, (j - 1 + g->nb_cols) % g->nb_cols, EAST);
-    if (status1 && status2) {
-      return MATCH;
-    } else if (status1 || status2) {
-      return MISMATCH;
-    } else {
-      return NOEDGE;
-    }
-  }
-  if (d == EAST) {
-    bool status1 = game_has_half_edge(g, i, j, EAST);
-    bool status2 = game_has_half_edge(g, i, (j + 1) % g->nb_cols, WEST);
-    if (status1 && status2) {
-      return MATCH;
-    } else if (status1 || status2) {
-      return MISMATCH;
-    } else {
-      return NOEDGE;
-    }
-  }
-  return NOEDGE;
+  return has_half_edge(shape, orientation, d);
 }
 
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   if (!g)
     return MISMATCH;
-  // using static functions to handle wrapping
-  if (!game_is_wrapping(g)) {
-    return game_check_edge_no_wrap(g, i, j, d);
-  } else {
-    return game_check_edge_wrap(g, i, j, d);
+  bool he = game_has_half_edge(g, i, j, d);
+  uint nexti, nextj;
+  bool next = game_get_ajacent_square(g, i, j, d, &nexti, &nextj);
+  edge_status status = NOEDGE;
+  if (he) status += 1;
+  if (next){
+    bool nexthe = game_has_half_edge(g, nexti, nextj, OPPOSITE_DIR(d));
+    if (nexthe) status += 1;
   }
+  return status;
 }
 
 bool game_is_well_paired(cgame g) {
