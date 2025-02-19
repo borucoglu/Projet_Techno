@@ -406,6 +406,7 @@ static void all_solution(uint pos, uint len, game currrent_game, uint *count){
   case CROSS:
     // For CROSS, we can execute just with one direction, cuz rest will be similar
     currrent_game->orientations[pos] = NORTH;
+    // AJouter half_edge
     all_solution(pos + 1, len, currrent_game, count);
     return;
   case SEGMENT:
