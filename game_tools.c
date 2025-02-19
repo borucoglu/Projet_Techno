@@ -385,60 +385,92 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
   return g;
 }
 
-static void all_solution(uint pos, uint len, game currrent_game, uint *count){
-  if (pos == len){
-    if (game_won(currrent_game)){
+static bool find_direction(game g, direction d, uint i, uint j,
+                           bool *matching_dir) {
+  uint i_next, j_next;
+  if (!game_get_ajacent_square(g, i, j, d, &i_next, &j_next)) {
+    return false;
+  }
+  bool at_least_one_valid = false;
+  for (uint dir = 0; dir < 2; dir++) {
+    game_set_piece_orientation(g, i_next, j_next, dir);
+    if (game_check_edge(g, i, j, d) == MATCH) {
+      at_least_one_valid = true;
+      matching_dir[dir] = true;
+    }
+  }
+  return at_least_one_valid;
+}
+
+static void all_solution(uint pos, uint len, game currrent_game, uint *count,
+                         bool *tab) {
+  if (pos == len) {
+    if (game_won(currrent_game)) {
       (*count)++;
       game_print(currrent_game);
     }
     return;
   }
   shape cur_shape = currrent_game->shapes[pos];
-  if (game_won(currrent_game)){
+
+  // if there is no possible way of connecting to the next case from current
+  // case we stop this recursive step
+  find_direction(
+      currrent_game,
+      game_get_piece_orientation(currrent_game, pos / len, pos % len),
+      pos / len, pos % len, tab);
+
+  if (game_won(currrent_game)) {
     (*count)++;
     game_print(currrent_game);
     return;
   }
-  switch (cur_shape){
+  switch (cur_shape) {
   case EMPTY:
     // For Empty, we can pass
     return;
   case CROSS:
-    // For CROSS, we can execute just with one direction, cuz rest will be similar
+    // For CROSS, we can execute just with one direction, cuz rest will be
+    // similar
     currrent_game->orientations[pos] = NORTH;
-    all_solution(pos + 1, len, currrent_game, count);
+    all_solution(pos + 1, len, currrent_game, count, tab);
     return;
   case SEGMENT:
-    //For SEGMENT, we can execute just 2 directions
+    // For SEGMENT, we can execute just 2 directions
     currrent_game->orientations[pos] = NORTH;
-    all_solution(pos + 1, len, currrent_game, count);
+    all_solution(pos + 1, len, currrent_game, count, tab);
     currrent_game->orientations[pos] = WEST;
-    all_solution(pos + 1, len, currrent_game, count);
+    all_solution(pos + 1, len, currrent_game, count, tab);
     return;
   default:
+    for (int i = 0; i < 2; i++) {
+      if (tab[i]) {
+        currrent_game->orientations[pos] = i;
+        all_solution(pos + 1, len, currrent_game, count, tab);
+      }
+    }
     currrent_game->orientations[pos] = NORTH;
-    all_solution(pos + 1, len, currrent_game, count);
+    all_solution(pos + 1, len, currrent_game, count, tab);
     currrent_game->orientations[pos] = WEST;
-    all_solution(pos + 1, len, currrent_game, count);
+    all_solution(pos + 1, len, currrent_game, count, tab);
     currrent_game->orientations[pos] = SOUTH;
-    all_solution(pos + 1, len, currrent_game, count);
+    all_solution(pos + 1, len, currrent_game, count, tab);
     currrent_game->orientations[pos] = EAST;
-    all_solution(pos + 1, len, currrent_game, count);
+    all_solution(pos + 1, len, currrent_game, count, tab);
     return;
   }
 }
 
-bool game_solve(game g){
+bool game_solve(game g) {
   uint count = 0;
-  for(uint i =0; i< g->nb_rows; i++){
-    for(uint j = 0; j<g->nb_cols;j++){
-      game_set_piece_orientation(g,i,j,NORTH);
+  for (uint i = 0; i < g->nb_rows; i++) {
+    for (uint j = 0; j < g->nb_cols; j++) {
+      game_set_piece_orientation(g, i, j, NORTH);
     }
   }
-  all_solution(0, g->nb_rows*g->nb_cols, g, &count);
+  bool *case_matcher[4];
+  all_solution(0, g->nb_rows * g->nb_cols, g, &count, case_matcher);
   return false;
 }
 
-uint game_nb_solutions(cgame g){
-  return -1;
-}
+uint game_nb_solutions(cgame g) { return -1; }
