@@ -389,47 +389,42 @@ static void all_solution(uint pos, uint len, game currrent_game, uint *count){
   if (pos == len){
     if (game_won(currrent_game)){
       (*count)++;
-      //printf("why\n");
       game_print(currrent_game);
     }
-    //printf("fin\n");
     return;
   }
   shape cur_shape = currrent_game->shapes[pos];
-  direction cur_dir = currrent_game->orientations[pos];
-  //bool stop = false;
-  /*if(cur_shape == SEGMENT && ((cur_dir == SOUTH )|| (cur_dir == WEST))){
-    stop = true;
-  }
-  else if (cur_shape == CROSS && ((cur_dir != NORTH))){
-    stop = true;
-  }
-  else if (cur_shape == EMPTY && cur_dir != NORTH){
-    stop = true;
-  }
-  printf("cell: %u shape: %u dir: %u stop: %d\n",pos,cur_shape,cur_dir,stop);
-  */
   if (game_won(currrent_game)){
     (*count)++;
     game_print(currrent_game);
     return;
   }
-
-  if(!(cur_shape == TEE && cur_dir == EAST)){
-  currrent_game->orientations[pos] = NORTH;
-  all_solution(pos + 1, len, currrent_game, count);
-  }
-  if(cur_shape != CROSS || cur_shape !=EMPTY || !(cur_shape == TEE && cur_dir == SOUTH)){
-  currrent_game->orientations[pos] = WEST;
-  all_solution(pos + 1, len, currrent_game, count);
-  }
-  if(cur_shape != SEGMENT || cur_shape != CROSS || cur_shape !=EMPTY || !(cur_shape == TEE && cur_dir == WEST)){
-  currrent_game->orientations[pos] = SOUTH;
-  all_solution(pos + 1, len, currrent_game, count);
-  }
-  if(cur_shape != SEGMENT || cur_shape != CROSS || cur_shape !=EMPTY || !(cur_shape == TEE && cur_dir == NORTH)){
-  currrent_game->orientations[pos] = EAST;
-  all_solution(pos + 1, len, currrent_game, count);
+  switch (cur_shape){
+  case EMPTY:
+    // For Empty, we can pass
+    return;
+  case CROSS:
+    // For CROSS, we can execute just with one direction, cuz rest will be similar
+    currrent_game->orientations[pos] = NORTH;
+    all_solution(pos + 1, len, currrent_game, count);
+    return;
+  case SEGMENT:
+    //For SEGMENT, we can execute just 2 directions
+    currrent_game->orientations[pos] = NORTH;
+    all_solution(pos + 1, len, currrent_game, count);
+    currrent_game->orientations[pos] = WEST;
+    all_solution(pos + 1, len, currrent_game, count);
+    return;
+  default:
+    currrent_game->orientations[pos] = NORTH;
+    all_solution(pos + 1, len, currrent_game, count);
+    currrent_game->orientations[pos] = WEST;
+    all_solution(pos + 1, len, currrent_game, count);
+    currrent_game->orientations[pos] = SOUTH;
+    all_solution(pos + 1, len, currrent_game, count);
+    currrent_game->orientations[pos] = EAST;
+    all_solution(pos + 1, len, currrent_game, count);
+    return;
   }
 }
 
