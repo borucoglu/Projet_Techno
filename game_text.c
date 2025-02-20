@@ -75,7 +75,7 @@ int main(int argc, char **argv) {
   }
   game_delete(g);*/
   
-  g = game_random(5, 5, 0, 0, 0);
+  g = game_random(25, 25, 0, 0, 0);
   game_shuffle_orientation(g);
   game_solve(g);
   return EXIT_SUCCESS;

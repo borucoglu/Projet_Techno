@@ -406,15 +406,23 @@ static void all_solution(uint pos, uint len, game currrent_game, uint *count){
     return;
   case CROSS:
     // For CROSS, we can execute just with one direction, cuz rest will be similar
-    currrent_game->orientations[pos] = NORTH;
-    all_solution(pos + 1, len, currrent_game, count);
+    for (direction d = NORTH; d <= NORTH; d ++){
+      currrent_game->orientations[pos] = d;
+      if (game_check_edge(currrent_game, pos / currrent_game->nb_cols, pos % currrent_game->nb_cols, WEST) == MISMATCH || game_check_edge(currrent_game, pos / currrent_game->nb_cols, pos % currrent_game->nb_cols, NORTH) == MISMATCH){
+        continue;
+      }
+      all_solution(pos + 1, len, currrent_game, count);
+    }
     return;
   case SEGMENT:
     //For SEGMENT, we can execute just 2 directions
-    currrent_game->orientations[pos] = NORTH;
-    all_solution(pos + 1, len, currrent_game, count);
-    currrent_game->orientations[pos] = WEST;
-    all_solution(pos + 1, len, currrent_game, count);
+    for (direction d = NORTH; d <= WEST; d += 3) {
+      currrent_game->orientations[pos] = d;
+      if (game_check_edge(currrent_game, pos / currrent_game->nb_cols, pos % currrent_game->nb_cols, WEST) == MISMATCH || game_check_edge(currrent_game, pos / currrent_game->nb_cols, pos % currrent_game->nb_cols, NORTH) == MISMATCH){
+        continue;
+      }
+      all_solution(pos + 1, len, currrent_game, count);
+    } 
     return;
   default:
     for(int d = 0; d < 4; d++){
@@ -424,6 +432,7 @@ static void all_solution(uint pos, uint len, game currrent_game, uint *count){
       }
       all_solution(pos + 1, len, currrent_game, count);
     }
+    return;
   }
 }
 
