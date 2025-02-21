@@ -401,9 +401,9 @@ static void all_solution(uint pos, uint len, game currrent_game, uint *count){
     return;
   }
   switch (cur_shape){
-  case EMPTY:
+  /* case EMPTY:
     // For Empty, we can pass
-    return;
+    return; */
   case CROSS:
     // For CROSS, we can execute just with one direction, cuz rest will be similar
     for (direction d = NORTH; d <= NORTH; d ++){
@@ -411,10 +411,12 @@ static void all_solution(uint pos, uint len, game currrent_game, uint *count){
       if (!game_is_wrapping(currrent_game) && (game_check_edge(currrent_game, pos / currrent_game->nb_cols, pos % currrent_game->nb_cols, WEST) == MISMATCH || game_check_edge(currrent_game, pos / currrent_game->nb_cols, pos % currrent_game->nb_cols, NORTH) == MISMATCH)){
         continue;
       }
-      if (game_is_wrapping(currrent_game) && ((pos / currrent_game->nb_cols) != 0) && ((pos % currrent_game->nb_cols) != 0 ) && (game_check_edge(currrent_game, pos / currrent_game->nb_cols, pos % currrent_game->nb_cols, WEST) == MISMATCH || game_check_edge(currrent_game, pos / currrent_game->nb_cols, pos % currrent_game->nb_cols, NORTH) == MISMATCH)){
+      else if (game_is_wrapping(currrent_game) && ((pos / currrent_game->nb_cols) != 0) && ((pos % currrent_game->nb_cols) != 0 ) && (game_check_edge(currrent_game, pos / currrent_game->nb_cols, pos % currrent_game->nb_cols, WEST) == MISMATCH || game_check_edge(currrent_game, pos / currrent_game->nb_cols, pos % currrent_game->nb_cols, NORTH) == MISMATCH)){
         continue;
       }
-      all_solution(pos + 1, len, currrent_game, count);
+      else {
+        all_solution(pos + 1, len, currrent_game, count);
+      }
     }
     return;
   case SEGMENT:
@@ -424,10 +426,12 @@ static void all_solution(uint pos, uint len, game currrent_game, uint *count){
       if (!game_is_wrapping(currrent_game) && (game_check_edge(currrent_game, pos / currrent_game->nb_cols, pos % currrent_game->nb_cols, WEST) == MISMATCH || game_check_edge(currrent_game, pos / currrent_game->nb_cols, pos % currrent_game->nb_cols, NORTH) == MISMATCH)){
         continue;
       }
-      if (game_is_wrapping(currrent_game) && ((pos / currrent_game->nb_cols) != 0) && ((pos % currrent_game->nb_cols) != 0 ) && (game_check_edge(currrent_game, pos / currrent_game->nb_cols, pos % currrent_game->nb_cols, WEST) == MISMATCH || game_check_edge(currrent_game, pos / currrent_game->nb_cols, pos % currrent_game->nb_cols, NORTH) == MISMATCH)){
+      else if (game_is_wrapping(currrent_game) && ((pos / currrent_game->nb_cols) != 0) && ((pos % currrent_game->nb_cols) != 0 ) && (game_check_edge(currrent_game, pos / currrent_game->nb_cols, pos % currrent_game->nb_cols, WEST) == MISMATCH || game_check_edge(currrent_game, pos / currrent_game->nb_cols, pos % currrent_game->nb_cols, NORTH) == MISMATCH)){
         continue;
       }
-      all_solution(pos + 1, len, currrent_game, count);
+      else {
+        all_solution(pos + 1, len, currrent_game, count);
+      }
     } 
     return;
   default:
@@ -436,10 +440,12 @@ static void all_solution(uint pos, uint len, game currrent_game, uint *count){
       if (!game_is_wrapping(currrent_game) && (game_check_edge(currrent_game, pos / currrent_game->nb_cols, pos % currrent_game->nb_cols, WEST) == MISMATCH || game_check_edge(currrent_game, pos / currrent_game->nb_cols, pos % currrent_game->nb_cols, NORTH) == MISMATCH)){
         continue;
       }
-      if (game_is_wrapping(currrent_game) && ((pos / currrent_game->nb_cols) != 0) && ((pos % currrent_game->nb_cols) != 0 ) && (game_check_edge(currrent_game, pos / currrent_game->nb_cols, pos % currrent_game->nb_cols, WEST) == MISMATCH || game_check_edge(currrent_game, pos / currrent_game->nb_cols, pos % currrent_game->nb_cols, NORTH) == MISMATCH)){
+      else if (game_is_wrapping(currrent_game) && ((pos / currrent_game->nb_cols) != 0) && ((pos % currrent_game->nb_cols) != 0 ) && (game_check_edge(currrent_game, pos / currrent_game->nb_cols, pos % currrent_game->nb_cols, WEST) == MISMATCH || game_check_edge(currrent_game, pos / currrent_game->nb_cols, pos % currrent_game->nb_cols, NORTH) == MISMATCH)){
         continue;
       }
-      all_solution(pos + 1, len, currrent_game, count);
+      else {
+        all_solution(pos + 1, len, currrent_game, count);
+      }
     }
     return;
   }
