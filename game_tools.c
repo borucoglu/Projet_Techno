@@ -405,10 +405,11 @@ static void all_solution(uint pos, uint len, game currrent_game, uint *count){
     // For CROSS, we can execute just with one direction, cuz rest will be similar
     for (direction d = NORTH; d <= NORTH; d ++){
       currrent_game->orientations[pos] = d;
-      if (!game_is_wrapping(currrent_game) && (game_check_edge(currrent_game, i, j, WEST) == MISMATCH || game_check_edge(currrent_game, i, j, NORTH) == MISMATCH)){
+      bool egde_mismatch = (game_check_edge(currrent_game, i, j, WEST) == MISMATCH || game_check_edge(currrent_game, i, j, NORTH) == MISMATCH);
+      if (!game_is_wrapping(currrent_game) && egde_mismatch){
         continue;
       }
-      else if (game_is_wrapping(currrent_game) && (i != 0 ) && (j != 0 ) && (game_check_edge(currrent_game, i, j, WEST) == MISMATCH || game_check_edge(currrent_game, i, j, NORTH) == MISMATCH)){
+      else if (game_is_wrapping(currrent_game) && (i != 0 ) && (j != 0 ) && egde_mismatch){
         continue;
       }
       else {
@@ -420,10 +421,11 @@ static void all_solution(uint pos, uint len, game currrent_game, uint *count){
     //For SEGMENT, we can execute just 2 directions
     for (direction d = NORTH; d <= WEST; d += 3) {
       currrent_game->orientations[pos] = d;
-      if (!game_is_wrapping(currrent_game) && (game_check_edge(currrent_game, i, j, WEST) == MISMATCH || game_check_edge(currrent_game, i, j, NORTH) == MISMATCH)){
+      bool egde_mismatch = (game_check_edge(currrent_game, i, j, WEST) == MISMATCH || game_check_edge(currrent_game, i, j, NORTH) == MISMATCH);
+      if (!game_is_wrapping(currrent_game) && egde_mismatch){
         continue;
       }
-      else if (game_is_wrapping(currrent_game) && (i != 0) && (j != 0 ) && (game_check_edge(currrent_game, i, j, WEST) == MISMATCH || game_check_edge(currrent_game, i, j, NORTH) == MISMATCH)){
+      else if (game_is_wrapping(currrent_game) && (i != 0) && (j != 0 ) && egde_mismatch){
         continue;
       }
       else {
@@ -434,10 +436,11 @@ static void all_solution(uint pos, uint len, game currrent_game, uint *count){
   default:
     for(int d = 0; d < 4; d++){
       currrent_game->orientations[pos] = d;
-      if (!game_is_wrapping(currrent_game) && (game_check_edge(currrent_game,i, j, WEST) == MISMATCH || game_check_edge(currrent_game, i,j, NORTH) == MISMATCH)){
+      bool egde_mismatch = (game_check_edge(currrent_game, i, j, WEST) == MISMATCH || game_check_edge(currrent_game, i, j, NORTH) == MISMATCH);
+      if (!game_is_wrapping(currrent_game) && egde_mismatch){
         continue;
       }
-      else if (game_is_wrapping(currrent_game) && (i != 0) && (j != 0 ) && (game_check_edge(currrent_game, i, j, WEST) == MISMATCH || game_check_edge(currrent_game,i, j, NORTH) == MISMATCH)){
+      else if (game_is_wrapping(currrent_game) && (i != 0) && (j != 0 ) && egde_mismatch){
         continue;
       }
       else {
