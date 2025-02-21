@@ -21,7 +21,7 @@ int main(int argc, char **argv) {
   srand(time(NULL));
   // pour debegage ajouter a Makefile -g
   game g;
-  /*if (argc != 1) {
+  if (argc != 1) {
     g = game_load(argv[1]);
   } else {
     g = game_default();
@@ -73,10 +73,6 @@ int main(int argc, char **argv) {
     game_print(g);
     printf("congratulation\n");
   }
-  game_delete(g);*/
-  
-  g = game_random(30, 30, 0, 0, 0);
-  game_shuffle_orientation(g);
-  game_solve(g);
+  game_delete(g);
   return EXIT_SUCCESS;
 }

@@ -385,12 +385,15 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
   return g;
 }
 
-static void all_solution(uint pos, uint len, game currrent_game, uint *count){
+static void find_all_solutions(uint pos, uint len, cgame currrent_game, uint *count, bool *breakdown, cgame game_won_state){
   //game_print(currrent_game);
+
+  if (breakdown != NULL && *breakdown) return;
   if (pos == len){
     if (game_won(currrent_game)){
+      if (breakdown != NULL) *breakdown = true;
+      game_won_state = game_copy(currrent_game);
       (*count)++;
-      game_print(currrent_game);
     }
     return;
   }
@@ -421,7 +424,7 @@ static void all_solution(uint pos, uint len, game currrent_game, uint *count){
         continue;
       }
       else {
-        all_solution(pos + 1, len, currrent_game, count);
+        find_all_solutions(pos + 1, len, currrent_game, count, breakdown, game_won_state);
       }
     }
     return;
@@ -445,7 +448,7 @@ static void all_solution(uint pos, uint len, game currrent_game, uint *count){
         continue;
       }
       else {
-        all_solution(pos + 1, len, currrent_game, count);
+        find_all_solutions(pos + 1, len, currrent_game, count, breakdown, game_won_state);
       }
     } 
     return;
@@ -468,7 +471,7 @@ static void all_solution(uint pos, uint len, game currrent_game, uint *count){
         continue;
       }
       else {
-        all_solution(pos + 1, len, currrent_game, count);
+        find_all_solutions(pos + 1, len, currrent_game, count, breakdown, game_won_state);
       }
     }
     return;
@@ -476,11 +479,25 @@ static void all_solution(uint pos, uint len, game currrent_game, uint *count){
 }
 
 bool game_solve(game g){
+  if (!g) return false;
   uint count = 0;
-  all_solution(0, g->nb_rows*g->nb_cols, g, &count);
-  return false;
+  bool breakdown = false;
+  cgame game_won_state = NULL;
+  find_all_solutions(0, g->nb_rows*g->nb_cols, g, &count, &breakdown, game_won_state);
+  if (breakdown) {
+    for (uint i = 0; i < g->nb_rows; i++){
+      for (uint j = 0; j < g->nb_cols; j++){
+        direction d = game_get_piece_orientation(game_won_state, i, j);
+        game_set_piece_orientation(g, i, j, d);
+      }
+    }
+  }
+  return breakdown;
 }
 
 uint game_nb_solutions(cgame g){
-  return -1;
+  if (!g) return -1;
+  uint count = 0;
+  find_all_solutions(0, g->nb_rows*g->nb_cols, g, &count, NULL, NULL);
+  return count;
 }
