@@ -395,11 +395,6 @@ static void all_solution(uint pos, uint len, game currrent_game, uint *count){
     return;
   }
   shape cur_shape = currrent_game->shapes[pos];
-  if (game_won(currrent_game)){
-    (*count)++;
-    game_print(currrent_game);
-    return;
-  }
   switch (cur_shape){
   /* case EMPTY:
     // For Empty, we can pass
