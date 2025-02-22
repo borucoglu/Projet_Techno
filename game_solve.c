@@ -46,6 +46,11 @@ int main(int argc, char **argv) {
       }
       return EXIT_SUCCESS;
     } else {
+      if (!out_filename) {
+        game_print(game_to_solve);
+      } else {
+        game_save(game_to_solve, out_filename);
+      }
       return EXIT_FAILURE;
     }
   }
