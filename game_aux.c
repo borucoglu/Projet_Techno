@@ -252,22 +252,22 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
 #define OPPOSITE_DIR(d) ((d + 2) % NB_DIRS)
 #define NEXT_DIR_CW(d) ((d + 1) % NB_DIRS)
 
-static bool has_half_edge(shape s, direction o, direction d){
-  switch (s){
-    case EMPTY:
-      return false;
-    case ENDPOINT:
-      return (d == o);
-    case SEGMENT:
-      return (d == o || d == OPPOSITE_DIR(o));
-    case TEE:
-      return (d != OPPOSITE_DIR(o));
-    case CORNER:
-      return (d == o || d == NEXT_DIR_CW(o));
-    case CROSS:
-      return true;
-    default:
-      return false;
+static bool has_half_edge(shape s, direction o, direction d) {
+  switch (s) {
+  case EMPTY:
+    return false;
+  case ENDPOINT:
+    return (d == o);
+  case SEGMENT:
+    return (d == o || d == OPPOSITE_DIR(o));
+  case TEE:
+    return (d != OPPOSITE_DIR(o));
+  case CORNER:
+    return (d == o || d == NEXT_DIR_CW(o));
+  case CROSS:
+    return true;
+  default:
+    return false;
   }
 }
 bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
@@ -285,10 +285,12 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   uint nexti, nextj;
   bool next = game_get_ajacent_square(g, i, j, d, &nexti, &nextj);
   edge_status status = NOEDGE;
-  if (he) status += 1;
-  if (next){
+  if (he)
+    status += 1;
+  if (next) {
     bool nexthe = game_has_half_edge(g, nexti, nextj, OPPOSITE_DIR(d));
-    if (nexthe) status += 1;
+    if (nexthe)
+      status += 1;
   }
   return status;
 }

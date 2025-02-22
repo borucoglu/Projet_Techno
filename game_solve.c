@@ -7,45 +7,44 @@
 #include <stdlib.h>
 #include <string.h>
 
-int main(int argc, char **argv){
+int main(int argc, char **argv) {
 
-    if (argc < 3) {
-        fprintf(stderr,
-                "Error: Insufficient number of arguments (%d instead of 2)\n",
-                argc);
-        fprintf(stderr,
-                "Usage: %s <option> <input> <output>(optionnel)\n",
-                argv[0]);
+  if (argc < 3) {
+    fprintf(stderr,
+            "Error: Insufficient number of arguments (%d instead of 2)\n",
+            argc);
+    fprintf(stderr, "Usage: %s <option> <input> <output>(optionnel)\n",
+            argv[0]);
+  }
+  char *out_filename = argv[3];
+
+  char *in_filename = argv[2];
+  game game_to_solve = game_load(in_filename);
+
+  char *option = argv[1];
+
+  if (strcmp(option, "-c") == 0) {
+    uint game_won_count = game_nb_solutions(game_to_solve);
+    if (!out_filename) {
+      printf("Number of solutions is %d\n", game_won_count);
+    } else {
+      FILE *flux = fopen(out_filename, "w");
+      fputc(game_won_count, flux);
+      fclose(flux);
     }
-    char *out_filename = argv[3];
+    return EXIT_SUCCESS;
+  }
 
-    char *in_filename = argv[2];
-    game game_to_solve = game_load(in_filename);
-
-    char *option = argv[1];
-
-    if (strcmp(option, "-c") == 0){
-        uint game_won_count = game_nb_solutions(game_to_solve);
-        if (!out_filename){
-            printf("Number of solutions is %d\n", game_won_count);
-        } else {
-            FILE *flux = fopen(out_filename, "w");
-            fputc(game_won_count, flux);
-            fclose(flux);
-        }
-        return EXIT_SUCCESS;
-    } 
-    
-    if (strcmp(option, "-s") == 0){
-        if ((game_solve(game_to_solve))){
-            if (!out_filename) {
-                game_print(game_to_solve);
-            } else {
-                game_save(game_to_solve, out_filename);
-            }
-            return EXIT_SUCCESS;
-        } else {
-            return EXIT_FAILURE;
-        }
+  if (strcmp(option, "-s") == 0) {
+    if ((game_solve(game_to_solve))) {
+      if (!out_filename) {
+        game_print(game_to_solve);
+      } else {
+        game_save(game_to_solve, out_filename);
+      }
+      return EXIT_SUCCESS;
+    } else {
+      return EXIT_FAILURE;
     }
+  }
 }

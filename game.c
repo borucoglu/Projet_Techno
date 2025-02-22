@@ -29,7 +29,8 @@ game game_copy(
   int cols = game_nb_cols(g);
   game copied_game = game_new_empty_ext(rows, cols, game_is_wrapping(g));
   memcpy(copied_game->shapes, g->shapes, rows * cols * sizeof(shape));
-  memcpy(copied_game->orientations, g->orientations, rows * cols * sizeof(shape));
+  memcpy(copied_game->orientations, g->orientations,
+         rows * cols * sizeof(shape));
   if (!copied_game)
     return NULL;
   return copied_game;
