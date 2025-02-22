@@ -52,8 +52,9 @@ game game_load(char *filename) {
   int nb_rows;
   int nb_cols;
   int wrapping;
-  fscanf(flux, "%d %d %d", &nb_rows, &nb_cols, &wrapping);
-
+  int res = fscanf(flux, "%d %d %d", &nb_rows, &nb_cols, &wrapping);
+  if (res < 0)
+    perror("fscanf failed");
   fgetc(flux); // pour se debarasser de retour a la ligne
 
   shape shapes[nb_rows * nb_rows];
