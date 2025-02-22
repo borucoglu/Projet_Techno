@@ -29,7 +29,7 @@ int main(int argc, char **argv) {
       printf("Number of solutions is %d\n", game_won_count);
     } else {
       FILE *flux = fopen(out_filename, "w");
-      fputc(game_won_count, flux);
+      fprintf(flux, "%u\n", game_won_count);
       fclose(flux);
     }
     return EXIT_SUCCESS;
