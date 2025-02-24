@@ -16,7 +16,7 @@ int main(int argc, char **argv) {
     fprintf(stderr, "Usage: %s <option> <input> <output>(optionnel)\n",
             argv[0]);
   }
-  char *out_filename = argv[3];
+  char *out_filename = argv[2]; // THIS HAS BEEN CHANGED FROM 2 TO 3
 
   char *in_filename = argv[2];
   game game_to_solve = game_load(in_filename);
