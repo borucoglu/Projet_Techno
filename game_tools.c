@@ -312,6 +312,23 @@ static bool _game_has_empty_adjacent(game g, uint i, uint j,
   return true;
 }
 
+static bool is_valid_orientation(cgame g, uint i, uint j) {
+  bool edge_mismatch_north = game_check_edge(g, i, j, NORTH) == MISMATCH;
+  bool edge_mismatch_west = game_check_edge(g, i, j, WEST) == MISMATCH;
+  bool egde_mismatch_total = edge_mismatch_north || edge_mismatch_west;
+
+  bool no_wrapping_mismatch = (!game_is_wrapping(g) && egde_mismatch_total);
+  bool wrapping_mismatch =
+      (game_is_wrapping(g) && (i != 0) && (j != 0) && egde_mismatch_total);
+  bool wrapping_mismatch_west =
+      (game_is_wrapping(g) && (i == 0) && (j != 0) && edge_mismatch_west);
+  bool wrapping_mismatch_north =
+      (game_is_wrapping(g) && (i != 0) && (j == 0) && edge_mismatch_north);
+
+  return !(no_wrapping_mismatch || wrapping_mismatch ||
+           wrapping_mismatch_north || wrapping_mismatch_west);
+}
+
 /* ************************************************************************** */
 
 game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
@@ -343,7 +360,7 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
 
   visited[1] = adj_index;
   nb_visited = 2;
-
+  // no need for this static function, simply faster to do the comparison
   while (!_game_is_complete(nb_visited, nb_rows, nb_cols, nb_empty)) {
 
     uint random_case = rand() % nb_visited;
@@ -415,23 +432,8 @@ static void find_all_solutions(uint pos, uint len, cgame currrent_game,
     // similar
     for (direction d = NORTH; d <= NORTH; d++) {
       currrent_game->orientations[pos] = d;
-      bool edge_mismatch_north =
-          game_check_edge(currrent_game, i, j, NORTH) == MISMATCH;
-      bool edge_mismatch_west =
-          game_check_edge(currrent_game, i, j, WEST) == MISMATCH;
-      bool egde_mismatch_total = edge_mismatch_north || edge_mismatch_west;
-      if (!game_is_wrapping(currrent_game) && egde_mismatch_total) {
-        continue;
-      } else if (game_is_wrapping(currrent_game) && (i != 0) && (j != 0) &&
-                 egde_mismatch_total) {
-        continue;
-      } else if (game_is_wrapping(currrent_game) && (i == 0) && (j != 0) &&
-                 edge_mismatch_west) {
-        continue;
-      } else if (game_is_wrapping(currrent_game) && (i != 0) && (j == 0) &&
-                 edge_mismatch_north) {
-        continue;
-      } else {
+
+      if (is_valid_orientation(currrent_game, i, j)) {
         find_all_solutions(pos + 1, len, currrent_game, count, breakdown,
                            game_won_state);
       }
@@ -439,50 +441,21 @@ static void find_all_solutions(uint pos, uint len, cgame currrent_game,
     return;
   case SEGMENT:
     // For SEGMENT, we can execute just 2 directions
-    for (direction d = NORTH; d <= WEST; d += 3) {
-      currrent_game->orientations[pos] = d;
-      bool edge_mismatch_north =
-          game_check_edge(currrent_game, i, j, NORTH) == MISMATCH;
-      bool edge_mismatch_west =
-          game_check_edge(currrent_game, i, j, WEST) == MISMATCH;
-      bool egde_mismatch_total = edge_mismatch_north || edge_mismatch_west;
-      if (!game_is_wrapping(currrent_game) && egde_mismatch_total) {
-        continue;
-      } else if (game_is_wrapping(currrent_game) && (i != 0) && (j != 0) &&
-                 egde_mismatch_total) {
-        continue;
-      } else if (game_is_wrapping(currrent_game) && (i == 0) && (j != 0) &&
-                 edge_mismatch_west) {
-        continue;
-      } else if (game_is_wrapping(currrent_game) && (i != 0) && (j == 0) &&
-                 edge_mismatch_north) {
-        continue;
-      } else {
-        find_all_solutions(pos + 1, len, currrent_game, count, breakdown,
-                           game_won_state);
-      }
+    currrent_game->orientations[pos] = NORTH;
+    if (is_valid_orientation(currrent_game, i, j)) {
+      find_all_solutions(pos + 1, len, currrent_game, count, breakdown,
+                         game_won_state);
+    }
+    currrent_game->orientations[pos] = WEST;
+    if (is_valid_orientation(currrent_game, i, j)) {
+      find_all_solutions(pos + 1, len, currrent_game, count, breakdown,
+                         game_won_state);
     }
     return;
   default:
     for (int d = 0; d < 4; d++) {
       currrent_game->orientations[pos] = d;
-      bool edge_mismatch_north =
-          game_check_edge(currrent_game, i, j, NORTH) == MISMATCH;
-      bool edge_mismatch_west =
-          game_check_edge(currrent_game, i, j, WEST) == MISMATCH;
-      bool egde_mismatch_total = edge_mismatch_north || edge_mismatch_west;
-      if (!game_is_wrapping(currrent_game) && egde_mismatch_total) {
-        continue;
-      } else if (game_is_wrapping(currrent_game) && (i != 0) && (j != 0) &&
-                 egde_mismatch_total) {
-        continue;
-      } else if (game_is_wrapping(currrent_game) && (i == 0) && (j != 0) &&
-                 edge_mismatch_west) {
-        continue;
-      } else if (game_is_wrapping(currrent_game) && (i != 0) && (j == 0) &&
-                 edge_mismatch_north) {
-        continue;
-      } else {
+      if (is_valid_orientation(currrent_game, i, j)) {
         find_all_solutions(pos + 1, len, currrent_game, count, breakdown,
                            game_won_state);
       }
