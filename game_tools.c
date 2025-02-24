@@ -312,7 +312,7 @@ static bool _game_has_empty_adjacent(game g, uint i, uint j,
   return true;
 }
 
-static bool is_valid_orientation(game g, uint i, uint j) {
+static bool is_valid_orientation(cgame g, uint i, uint j) {
   bool edge_mismatch_north = game_check_edge(g, i, j, NORTH) == MISMATCH;
   bool edge_mismatch_west = game_check_edge(g, i, j, WEST) == MISMATCH;
   bool egde_mismatch_total = edge_mismatch_north || edge_mismatch_west;
