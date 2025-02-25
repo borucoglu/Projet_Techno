@@ -26,7 +26,7 @@ int main(int argc, char **argv) {
   if (strcmp(option, "-c") == 0) {
     uint game_won_count = game_nb_solutions(game_to_solve);
     if (!out_filename) {
-      printf("Number of solutions is %d\n", game_won_count);
+      printf("%d\n", game_won_count);
     } else {
       FILE *flux = fopen(out_filename, "w");
       int res = fprintf(flux, "%u\n", game_won_count);
@@ -46,6 +46,7 @@ int main(int argc, char **argv) {
       }
       return EXIT_SUCCESS;
     } else {
+      game_print(game_to_solve);
       return EXIT_FAILURE;
     }
   }
