@@ -426,9 +426,10 @@ static void find_all_solutions(uint pos, uint len, cgame currrent_game,
   uint j = pos % currrent_game->nb_cols; // possible optimization by passing i
                                          // and j as arguments but maybe not
   switch (cur_shape) {
-  /* case EMPTY:
+  case EMPTY:
     // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! For Empty, check back
-    !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! return; */
+    find_all_solutions(pos + 1, len, currrent_game, count, breakdown,game_won_state);
+    return;
   case CROSS:
     // For CROSS, we can execute just with one direction, cuz rest will be
     // similar
