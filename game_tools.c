@@ -57,7 +57,7 @@ game game_load(char *filename) {
     perror("fscanf failed");
   fgetc(flux); // pour se debarasser de retour a la ligne
 
-  shape shapes[nb_rows * nb_rows];
+  shape shapes[nb_rows * nb_cols];
   direction orientations[nb_rows * nb_cols];
 
   for (int i = 0; i < nb_rows; i++) {
@@ -478,7 +478,7 @@ bool game_solve(game g) {
     for (uint i = 0; i < g->nb_rows; i++) {
       for (uint j = 0; j < g->nb_cols; j++) {
         direction d = game_get_piece_orientation(game_won_state, i, j);
-        game_set_piece_orientation(g, i, j, OPPOSITE_DIR(d));
+        game_set_piece_orientation(g, i, j, d);
       }
     }
   }
