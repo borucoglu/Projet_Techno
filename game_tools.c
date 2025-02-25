@@ -66,7 +66,6 @@ game game_load(char *filename) {
       orientations[i * nb_cols + j] = identify_direction_from_char(fgetc(flux));
       fgetc(flux); // pour se debarasser de retour a la ligne ou d'espaces
     }
-    fgetc(flux);
   }
 
   fclose(flux);
