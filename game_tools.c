@@ -412,7 +412,6 @@ static void find_all_solutions(uint pos, uint len, cgame currrent_game,
     return;
   if (pos == len) {
     if (game_won(currrent_game)) {
-      game_print(currrent_game);
       if (breakdown != NULL) //wtf
         *breakdown = true;
       if (game_won_state != NULL) // can be removed
