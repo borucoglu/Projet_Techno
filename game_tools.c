@@ -66,6 +66,7 @@ game game_load(char *filename) {
       orientations[i * nb_cols + j] = identify_direction_from_char(fgetc(flux));
       fgetc(flux); // pour se debarasser de retour a la ligne ou d'espaces
     }
+    fgetc(flux);
   }
 
   fclose(flux);
@@ -477,7 +478,7 @@ bool game_solve(game g) {
     for (uint i = 0; i < g->nb_rows; i++) {
       for (uint j = 0; j < g->nb_cols; j++) {
         direction d = game_get_piece_orientation(game_won_state, i, j);
-        game_set_piece_orientation(g, i, j, d);
+        game_set_piece_orientation(g, i, j, OPPOSITE_DIR(d));
       }
     }
   }
