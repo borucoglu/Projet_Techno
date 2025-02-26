@@ -16,7 +16,8 @@ int main(int argc, char **argv) {
     fprintf(stderr, "Usage: %s <option> <input> <output>(optionnel)\n",
             argv[0]);
   }
-  char *out_filename = (argc > 3) ? argv[3] : NULL; // THIS HAS BEEN CHANGED FROM 2 TO 3
+  char *out_filename =
+      (argc > 3) ? argv[3] : NULL; // THIS HAS BEEN CHANGED FROM 2 TO 3
 
   char *in_filename = argv[2];
   game game_to_solve = game_load(in_filename);
@@ -42,7 +43,7 @@ int main(int argc, char **argv) {
     if ((game_solve(game_to_solve))) {
       if (out_filename == NULL) {
         game_print(game_to_solve);
-      } else  {
+      } else {
         game_save(game_to_solve, out_filename);
       }
       game_delete(game_to_solve);
