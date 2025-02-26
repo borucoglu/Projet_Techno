@@ -351,9 +351,9 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
   memset(visited, -1, sizeof(visited));
   int nb_visited = 0;
 
-  uint i = -1, j = -1, d = -1;
+  uint i, j, d;
   _game_get_random_case(g, &i, &j, &d);
-  uint adj_index = 0;
+  uint adj_index;
 
   _game_init_base(g, i, j, d, &adj_index);
   visited[0] = conversion_to_index(nb_cols, i, j);
@@ -364,13 +364,13 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
   while (!_game_is_complete(nb_visited, nb_rows, nb_cols, nb_empty)) {
 
     uint random_case = rand() % nb_visited;
-    uint random_i = -1, random_j = -1;
+    uint random_i, random_j;
     conversion_to_cordinates(visited[random_case], nb_cols, &random_i,
                              &random_j);
 
-    uint d_empty = -1;
+    uint d_empty;
     if (_game_has_empty_adjacent(g, random_i, random_j, &d_empty)) {
-      uint adjacent_i = -1, adjacent_j = -1;
+      uint adjacent_i, adjacent_j;
       game_get_ajacent_square(g, random_i, random_j, d_empty, &adjacent_i,
                               &adjacent_j);
       uint adj_index = conversion_to_index(nb_cols, adjacent_i, adjacent_j);
@@ -383,8 +383,8 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
   }
   if (nb_extra != 0) {
     for (int i = 0; i < nb_extra; i++) {
-      uint rand_i = -1, rand_j = -1, direction = -1;
-      uint adj_rand_i = -1, adj_rand_j = -1;
+      uint rand_i, rand_j, direction;
+      uint adj_rand_i, adj_rand_j;
       bool tester;
       int max = 100;
       int j = 0;
@@ -408,12 +408,11 @@ static void find_all_solutions(uint pos, uint len, cgame currrent_game,
                                cgame *game_won_state) {
   // game_print(currrent_game);
 
-  if (breakdown != NULL &&
-      *breakdown) // ugly fucking "if", i want to kill myself
+  if (breakdown != NULL && *breakdown) //ugly fucking "if", i want to kill myself
     return;
   if (pos == len) {
     if (game_won(currrent_game)) {
-      if (breakdown != NULL) // wtf
+      if (breakdown != NULL) //wtf
         *breakdown = true;
       if (game_won_state != NULL) // can be removed
         *game_won_state = game_copy(currrent_game);
@@ -428,8 +427,7 @@ static void find_all_solutions(uint pos, uint len, cgame currrent_game,
   switch (cur_shape) {
   case EMPTY:
     // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! For Empty, check back
-    find_all_solutions(pos + 1, len, currrent_game, count, breakdown,
-                       game_won_state);
+    find_all_solutions(pos + 1, len, currrent_game, count, breakdown,game_won_state);
     return;
   case CROSS:
     // For CROSS, we can execute just with one direction, cuz rest will be
