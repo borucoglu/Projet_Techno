@@ -298,24 +298,20 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
 bool game_is_well_paired(cgame g) {
   if (!g)
     return false;
-  // boolean to check every possible match
-  bool tester = true;
+
   for (int i = 0; i < g->nb_rows; i++) {
     for (int j = 0; j < g->nb_cols; j++) {
-      // checking that none of the edges has a mismatch and updating tester
-      // accordingly
-      tester = tester && ((game_check_edge(g, i, j, 0) != 1) &&
-                          (game_check_edge(g, i, j, 1) != 1) &&
-                          (game_check_edge(g, i, j, 2) != 1) &&
-                          (game_check_edge(g, i, j, 3) != 1));
-      if (tester == false){
+      // Vérification uniquement à droite et en bas pour éviter les doublons
+      if (j < g->nb_cols - 1 && game_check_edge(g, i, j, EAST) == 1)
         return false;
-      }
+      if (i < g->nb_rows - 1 && game_check_edge(g, i, j, SOUTH) == 1)
+        return false;
     }
   }
 
-  return tester;
+  return true;
 }
+
 
 static void game_connected_rec(cgame g, bool tab[], int cell) {
   // recursively visit every possible cell starting from given cell set cell to
