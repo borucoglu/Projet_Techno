@@ -472,7 +472,8 @@ bool game_solve(game g) {
   uint count = 0;
   bool breakdown = false;
   cgame game_won_state = NULL;
-  find_all_solutions(0, g->nb_rows * g->nb_cols, g, &count, &breakdown,
+  game tmp = game_copy(g);
+  find_all_solutions(0, g->nb_rows * g->nb_cols, tmp, &count, &breakdown,
                      &game_won_state);
   if (breakdown) {
     for (uint i = 0; i < g->nb_rows; i++) {
@@ -482,6 +483,7 @@ bool game_solve(game g) {
       }
     }
   }
+  game_delete(g);
   return breakdown;
 }
 
