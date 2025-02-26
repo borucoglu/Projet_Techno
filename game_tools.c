@@ -483,7 +483,7 @@ bool game_solve(game g) {
       }
     }
   }
-  game_delete(g);
+  game_delete(tmp);
   return breakdown;
 }
 
