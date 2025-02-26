@@ -489,6 +489,8 @@ uint game_nb_solutions(cgame g) {
   if (!g)
     return -1;
   uint count = 0;
-  find_all_solutions(0, g->nb_rows * g->nb_cols, g, &count, NULL, NULL);
+  game tmp = game_copy(g);
+  find_all_solutions(0, g->nb_rows * g->nb_cols, tmp, &count, NULL, NULL);
+  game_delete(tmp);
   return count;
 }
