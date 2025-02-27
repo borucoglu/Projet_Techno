@@ -408,11 +408,12 @@ static void find_all_solutions(uint pos, uint len, cgame currrent_game,
                                cgame *game_won_state) {
   // game_print(currrent_game);
 
-  if (breakdown != NULL && *breakdown) //ugly fucking "if", i want to kill myself
+  if (breakdown != NULL &&
+      *breakdown) // ugly fucking "if", i want to kill myself
     return;
   if (pos == len) {
     if (game_won(currrent_game)) {
-      if (breakdown != NULL) //wtf
+      if (breakdown != NULL) // wtf
         *breakdown = true;
       if (game_won_state != NULL) // can be removed
         *game_won_state = game_copy(currrent_game);
@@ -427,7 +428,8 @@ static void find_all_solutions(uint pos, uint len, cgame currrent_game,
   switch (cur_shape) {
   case EMPTY:
     // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! For Empty, check back
-    find_all_solutions(pos + 1, len, currrent_game, count, breakdown,game_won_state);
+    find_all_solutions(pos + 1, len, currrent_game, count, breakdown,
+                       game_won_state);
     return;
   case CROSS:
     // For CROSS, we can execute just with one direction, cuz rest will be

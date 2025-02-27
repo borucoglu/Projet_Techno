@@ -308,7 +308,7 @@ bool game_is_well_paired(cgame g) {
                           (game_check_edge(g, i, j, 1) != 1) &&
                           (game_check_edge(g, i, j, 2) != 1) &&
                           (game_check_edge(g, i, j, 3) != 1));
-      if (tester == false){
+      if (tester == false) {
         return false;
       }
     }
