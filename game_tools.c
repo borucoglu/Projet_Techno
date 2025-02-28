@@ -403,19 +403,54 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
   return g;
 }
 
+static bool game_edges_well_paired(cgame g) {
+  uint i = 0;
+  uint j = 0;
+
+  while (i < g->nb_rows) {
+    if (game_check_edge(g, i, 0, WEST) == MISMATCH) {
+      return false;
+    }
+  }
+  while (j < g->nb_cols) {
+    if (game_check_edge(g, 0, j, NORTH) == MISMATCH) {
+      return false;
+    }
+  }
+  return true;
+}
+
 static void find_all_solutions(uint pos, uint len, cgame currrent_game,
                                uint *count, bool *breakdown,
                                cgame *game_won_state) {
-  // game_print(currrent_game);
 
   if (breakdown != NULL &&
       *breakdown) // ugly fucking "if", i want to kill myself
     return;
   if (pos == len) {
-    if (game_won(currrent_game)) {
+    game_print(currrent_game);
+    bool valid = true;
+    uint i = pos / currrent_game->nb_cols;
+    uint j = pos % currrent_game->nb_cols;
+    for (direction d = 0; d < 4; d++) {
+      valid = valid && (game_check_edge(currrent_game, i, j, d) != MISMATCH);
+    }
+    if (game_is_wrapping(currrent_game)) {
+      valid = valid && game_edges_well_paired(currrent_game);
+    }
+
+    
+    valid = valid && game_is_connected(currrent_game);
+    // if at the last case we have a valid connection, then (in a no wrapping
+    // game there is no mismatch, this means we just have to run
+    // game_is_connected, in a game with wrapping, we have to also check the
+    // edges
+    if (valid) {
       if (breakdown != NULL) // wtf
         *breakdown = true;
-      if (game_won_state != NULL) // can be removed
+      if (game_won_state != NULL)
+        // can be removed if breakdown and game won  state are always null / not
+        // null together
         *game_won_state = game_copy(currrent_game);
       (*count)++;
     }
