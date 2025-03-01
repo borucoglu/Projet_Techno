@@ -316,6 +316,8 @@ static bool is_valid_orientation(cgame g, uint i, uint j) {
   bool edge_mismatch_north = game_check_edge(g, i, j, NORTH) == MISMATCH;
   bool edge_mismatch_west = game_check_edge(g, i, j, WEST) == MISMATCH;
   bool egde_mismatch_total = edge_mismatch_north || edge_mismatch_west;
+  bool edge_mismatch_south = game_check_edge(g, i, j, SOUTH) == MISMATCH;
+  bool edge_mismatch_east = game_check_edge(g, i, j, EAST) == MISMATCH;
 
   bool no_wrapping_mismatch = (!game_is_wrapping(g) && egde_mismatch_total);
   bool wrapping_mismatch =
@@ -325,8 +327,14 @@ static bool is_valid_orientation(cgame g, uint i, uint j) {
   bool wrapping_mismatch_north =
       (game_is_wrapping(g) && (i != 0) && (j == 0) && edge_mismatch_north);
 
+  bool wrapping_mismatch_south =
+      (game_is_wrapping(g) && (i == g->nb_rows - 1) && edge_mismatch_south);
+  bool wrapping_mismatch_east =
+      (game_is_wrapping(g) && (j == g->nb_cols - 1) && edge_mismatch_east);
+    
   return !(no_wrapping_mismatch || wrapping_mismatch ||
-           wrapping_mismatch_north || wrapping_mismatch_west);
+           wrapping_mismatch_north || wrapping_mismatch_west ||
+           wrapping_mismatch_south || wrapping_mismatch_east);
 }
 
 /* ************************************************************************** */
