@@ -402,6 +402,14 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
   }
   return g;
 }
+static bool check_last_piece(cgame g){
+  for(uint d = 0; d < 4; d++){
+    if (game_check_edge(g, g->nb_rows - 1, g->nb_cols -1, d) == MISMATCH){
+      return false;
+    }
+  }
+  return true;
+}
 
 static void find_all_solutions(uint pos, uint len, cgame currrent_game,
                                uint *count, bool *breakdown,
@@ -412,7 +420,7 @@ static void find_all_solutions(uint pos, uint len, cgame currrent_game,
       *breakdown) // ugly fucking "if", i want to kill myself
     return;
   if (pos == len) {
-    if (game_won(currrent_game)) {
+    if (check_last_piece(currrent_game) && game_is_connected(currrent_game)) {
       if (breakdown != NULL) // wtf
         *breakdown = true;
       if (game_won_state != NULL) // can be removed
