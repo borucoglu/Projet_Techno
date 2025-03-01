@@ -428,7 +428,7 @@ static void find_all_solutions(uint pos, uint len, cgame currrent_game,
       *breakdown) // ugly fucking "if", i want to kill myself
     return;
   if (pos == len) {
-    if (check_last_piece(currrent_game) && game_is_connected(currrent_game)) {
+    if (game_won(currrent_game)) {
       if (breakdown != NULL) // wtf
         *breakdown = true;
       if (game_won_state != NULL) // can be removed
