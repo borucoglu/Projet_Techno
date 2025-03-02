@@ -328,9 +328,9 @@ static bool is_valid_orientation(cgame g, uint i, uint j) {
       (game_is_wrapping(g) && (i != 0) && (j == 0) && edge_mismatch_north);
 
   bool wrapping_mismatch_south =
-      (game_is_wrapping(g) && (i == g->nb_rows - 1) && edge_mismatch_south);
+      ((i == g->nb_rows - 1) && edge_mismatch_south);
   bool wrapping_mismatch_east =
-      (game_is_wrapping(g) && (j == g->nb_cols - 1) && edge_mismatch_east);
+      ((j == g->nb_cols - 1) && edge_mismatch_east);
 
   return !(no_wrapping_mismatch || wrapping_mismatch ||
            wrapping_mismatch_north || wrapping_mismatch_west ||
@@ -419,6 +419,26 @@ static bool check_last_piece(cgame g) {
   return true;
 }
 
+static bool game_is_well_paired2(cgame g) {
+  if (!g)
+    return false;
+  // boolean to check every possible match
+  bool tester = true;
+  for (int i = 0; i < g->nb_rows; i++) {
+    for (int j = 0; j < g->nb_cols; j++) {
+      // checking that none of the edges has a mismatch and updating tester
+      // accordingly
+      tester = tester && ((game_check_edge(g, i, j, 0) != 1) &&
+                          (game_check_edge(g, i, j, 3) != 1));
+      if (tester == false) {
+        return false;
+      }
+    }
+  }
+
+  return tester;
+}
+
 static void find_all_solutions(uint pos, uint len, cgame currrent_game,
                                uint *count, bool *breakdown,
                                cgame *game_won_state) {
@@ -428,7 +448,7 @@ static void find_all_solutions(uint pos, uint len, cgame currrent_game,
       *breakdown) // ugly fucking "if", i want to kill myself
     return;
   if (pos == len) {
-    if (check_last_piece(currrent_game) && game_is_connected(currrent_game)) {
+    if (game_is_well_paired2(currrent_game) && game_is_connected(currrent_game)) {
       if (breakdown != NULL) // wtf
         *breakdown = true;
       if (game_won_state != NULL) // can be removed
