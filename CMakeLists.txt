@@ -17,7 +17,7 @@ add_executable(game_random game_random.c)
 target_link_libraries(game_random game)
 add_executable(game_solve game_solve.c)
 target_link_libraries(game_solve game)
-add_library(game game.c game_aux.c game_ext.c stack.c history.c game_tools.c)
+add_library(game game.c game_aux.c game_ext.c stack.c history.c game_tools.c game_private.c queue.c)
 
 add_executable(game_test_borucoglu game_test_borucoglu.c)
 target_link_libraries(game_test_borucoglu game)
