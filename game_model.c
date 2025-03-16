@@ -14,6 +14,7 @@
 #define PIXEL_Y 100
 #define BACKGROUND "res/background.png"
 #define MARIO "res/mario.png"
+#define CAPIBARA "res/capibara.png"
 
 /* **************************************************************** */
 
@@ -57,37 +58,35 @@ struct Env_t {
 /* **************************************************************** */
 
 Env *init(SDL_Window *win, SDL_Renderer *ren, game g) {
-  printf("qslfdjlqdg\n");
   Env *env = malloc(sizeof(struct Env_t));
-  printf("Number 0\n");
+
   int win_height, win_width;
   SDL_GetWindowSize(win, &win_width, &win_height);
-  printf("Number 1\n");
+
   env->g = g;
   uint nb_cases = game_nb_cols(g) * game_nb_rows(g);
   
   env->background = IMG_LoadTexture(ren, BACKGROUND);
   if (!env->background) ERROR("IMG_LoadTexture: %s\n", BACKGROUND);
-  printf("Number 2\n");
 
-  env->cases_coordinates = malloc(5 * sizeof(struct point_t));
-  env->cases_background = malloc(5 * sizeof(SDL_Texture*));
-  for (uint i = 0; i < 5; i++){
-    printf("Start\n");
-    env->cases_coordinates[i] = create_point(i+PIXEL_X, i+PIXEL_Y);
-    env->cases_background[i] = IMG_LoadTexture(ren, MARIO);
-    if (!env->cases_background[i]) ERROR("IMG_LoadTexture: %s\n", BACKGROUND);
-    printf("Finis\n");
+  env->cases_coordinates = malloc(nb_cases * sizeof(struct point_t));
+  env->cases_background = malloc(nb_cases * sizeof(SDL_Texture*));
+  for (uint i = 0; i < game_nb_rows(g); i++){
+    for (uint j = 0; j < game_nb_cols(g); j++){
+      env->cases_coordinates[i*game_nb_cols(g)+j] = create_point(i*PIXEL_X, j*PIXEL_Y);
+      env->cases_background[i*game_nb_cols(g)+j] = IMG_LoadTexture(ren, MARIO);
+      if (!env->cases_background[i*game_nb_cols(g)+j]) ERROR("IMG_LoadTexture: %s\n", MARIO);
+    }
   }
-  printf("Number 3\n");
+  
   env->buttons_coordinates = malloc(10 * sizeof(struct point_t));
   env->buttons_background = malloc(10 * sizeof(SDL_Texture*));
   for (uint i = 0; i < 10; i++){
     env->buttons_coordinates[i] = create_point(i*100, i*(win_height - 100));
-    env->buttons_background[i] = IMG_LoadTexture(ren, BACKGROUND);
-    if (!env->buttons_background[i]) ERROR("IMG_LoadTexture: %s\n", BACKGROUND);
+    env->buttons_background[i] = IMG_LoadTexture(ren, CAPIBARA);
+    if (!env->buttons_background[i]) ERROR("IMG_LoadTexture: %s\n", CAPIBARA);
   }
-  printf("Number 4\n");
+  
   return env;
 }
 
@@ -101,11 +100,15 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
 
   SDL_RenderCopy(ren, env->background, NULL, NULL);
 
-  SDL_QueryTexture(env->cases_background[0], NULL, NULL, &rect.w, &rect.h);
-  rect.x = w / 2;
-  rect.y = h / 2;
-  printf("%d and %d", rect.x, rect.y);
-  SDL_RenderCopy(ren, env->cases_background[0], NULL, &rect);
+  for (uint i = 0; i < game_nb_rows(env->g); i++){
+    for (uint j = 0; j < game_nb_cols(env->g); j++){
+      SDL_QueryTexture(env->cases_background[i+game_nb_cols(env->g)+j], NULL, NULL, &rect.w, &rect.h);
+      rect.x = env->cases_coordinates[i+game_nb_cols(env->g)+j]->x + w / 4;
+      rect.y = env->cases_coordinates[i+game_nb_cols(env->g)+j]->y + rect.h;
+      SDL_RenderCopy(ren, env->cases_background[i+game_nb_cols(env->g)+j], NULL, &rect);
+    }
+  }
+  
 }
 
 /* **************************************************************** */
