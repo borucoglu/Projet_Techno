@@ -316,6 +316,8 @@ static bool is_valid_orientation(cgame g, uint i, uint j) {
   bool edge_mismatch_north = game_check_edge(g, i, j, NORTH) == MISMATCH;
   bool edge_mismatch_west = game_check_edge(g, i, j, WEST) == MISMATCH;
   bool egde_mismatch_total = edge_mismatch_north || edge_mismatch_west;
+  bool edge_mismatch_south = game_check_edge(g, i, j, SOUTH) == MISMATCH;
+  bool edge_mismatch_east = game_check_edge(g, i, j, EAST) == MISMATCH;
 
   bool no_wrapping_mismatch = (!game_is_wrapping(g) && egde_mismatch_total);
   bool wrapping_mismatch =
@@ -325,8 +327,12 @@ static bool is_valid_orientation(cgame g, uint i, uint j) {
   bool wrapping_mismatch_north =
       (game_is_wrapping(g) && (i != 0) && (j == 0) && edge_mismatch_north);
 
+  bool wrapping_mismatch_south = ((i == g->nb_rows - 1) && edge_mismatch_south);
+  bool wrapping_mismatch_east = ((j == g->nb_cols - 1) && edge_mismatch_east);
+
   return !(no_wrapping_mismatch || wrapping_mismatch ||
-           wrapping_mismatch_north || wrapping_mismatch_west);
+           wrapping_mismatch_north || wrapping_mismatch_west ||
+           wrapping_mismatch_south || wrapping_mismatch_east);
 }
 
 /* ************************************************************************** */
@@ -402,17 +408,27 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
   }
   return g;
 }
+static bool check_last_piece(cgame g) {
+  bool tester = true;
+  for (uint d = 0; d < 4; d++) {
+    if (game_check_edge(g, g->nb_rows - 1, g->nb_cols - 1, d) == MISMATCH) {
+      tester = false;
+    }
+  }
+  return tester;
+}
 
 static void find_all_solutions(uint pos, uint len, cgame currrent_game,
                                uint *count, bool *breakdown,
                                cgame *game_won_state) {
   // game_print(currrent_game);
 
-  if (breakdown != NULL && *breakdown) //ugly fucking "if", i want to kill myself
+  if (breakdown != NULL &&
+      *breakdown) // ugly fucking "if", i want to kill myself
     return;
   if (pos == len) {
-    if (game_won(currrent_game)) {
-      if (breakdown != NULL) //wtf
+    if (check_last_piece(currrent_game) && game_is_connected(currrent_game)) {
+      if (breakdown != NULL) // wtf
         *breakdown = true;
       if (game_won_state != NULL) // can be removed
         *game_won_state = game_copy(currrent_game);
@@ -427,7 +443,8 @@ static void find_all_solutions(uint pos, uint len, cgame currrent_game,
   switch (cur_shape) {
   case EMPTY:
     // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! For Empty, check back
-    find_all_solutions(pos + 1, len, currrent_game, count, breakdown,game_won_state);
+    find_all_solutions(pos + 1, len, currrent_game, count, breakdown,
+                       game_won_state);
     return;
   case CROSS:
     // For CROSS, we can execute just with one direction, cuz rest will be
@@ -472,7 +489,8 @@ bool game_solve(game g) {
   uint count = 0;
   bool breakdown = false;
   cgame game_won_state = NULL;
-  find_all_solutions(0, g->nb_rows * g->nb_cols, g, &count, &breakdown,
+  game tmp = game_copy(g);
+  find_all_solutions(0, g->nb_rows * g->nb_cols, tmp, &count, &breakdown,
                      &game_won_state);
   if (breakdown) {
     for (uint i = 0; i < g->nb_rows; i++) {
@@ -482,6 +500,7 @@ bool game_solve(game g) {
       }
     }
   }
+  game_delete(tmp);
   return breakdown;
 }
 
@@ -489,6 +508,8 @@ uint game_nb_solutions(cgame g) {
   if (!g)
     return -1;
   uint count = 0;
-  find_all_solutions(0, g->nb_rows * g->nb_cols, g, &count, NULL, NULL);
+  game tmp = game_copy(g);
+  find_all_solutions(0, g->nb_rows * g->nb_cols, tmp, &count, NULL, NULL);
+  game_delete(tmp);
   return count;
 }
