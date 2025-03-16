@@ -1,15 +1,21 @@
 cmake_minimum_required(VERSION 3.3)
 project(net-d11)
+
 include(CTest)
 enable_testing()
+
 link_directories(${CMAKE_SOURCE_DIR})
+
 set(CMAKE_C_FLAGS "-std=c99 -g -Wall")
 set(CMAKE_C_FLAGS_DEbug "-g -Og")
 set(CMAKE_C_RELEASE "-O3")
 
-
 set(MEMORYCHECK_COMMAND "valgrind")
 set(MEMORYCHECK_COMMAND_OPTIONS "--leak-check=full --show-reachable=yes --show-leak-kinds=reachable")
+
+include(sdl2.cmake)
+message(STATUS "SDL2 include dir: $(SDL2_ALL_INC)")
+MESSAGE(STATUS "SDL2 all libraries: $(SDL2_ALL_LIBS)")
 
 add_executable(game_text game_text.c)
 target_link_libraries(game_text game)
@@ -17,7 +23,12 @@ add_executable(game_random game_random.c)
 target_link_libraries(game_random game)
 add_executable(game_solve game_solve.c)
 target_link_libraries(game_solve game)
+
 add_library(game game.c game_aux.c game_ext.c stack.c history.c game_tools.c)
+
+include_directories(${SDL2_ALL_INC})
+add_executable(game_sdl game_sdl.c game_model.c)
+target_link_libraries(game_sdl ${SDL2_ALL_LIBS} m game)
 
 add_executable(game_test_borucoglu game_test_borucoglu.c)
 target_link_libraries(game_test_borucoglu game)
@@ -88,4 +99,4 @@ add_test(test_tardeven_connected_wrapping ./game_test_tardeven connected_wrappin
 add_test(test_tardeven_paired_wrapping ./game_test_tardeven paired_wrapping)
 add_test(test_tardeven_tools ./game_test_tardeven tools)
 
-
+file(COPY res DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
