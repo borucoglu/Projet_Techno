@@ -13,6 +13,7 @@
 #define PIXEL_X 100
 #define PIXEL_Y 100
 #define BACKGROUND "res/background.png"
+#define MARIO "res/mario.png"
 
 /* **************************************************************** */
 
@@ -74,7 +75,7 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, game g) {
   for (uint i = 0; i < 5; i++){
     printf("Start\n");
     env->cases_coordinates[i] = create_point(i+PIXEL_X, i+PIXEL_Y);
-    env->cases_background[i] = IMG_LoadTexture(ren, BACKGROUND);
+    env->cases_background[i] = IMG_LoadTexture(ren, MARIO);
     if (!env->cases_background[i]) ERROR("IMG_LoadTexture: %s\n", BACKGROUND);
     printf("Finis\n");
   }
@@ -92,7 +93,19 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, game g) {
 
 /* **************************************************************** */
 
-void render(SDL_Window *win, SDL_Renderer *ren, Env *env) { /* PUT YOUR CODE HERE TO RENDER TEXTURES, ... */
+void render(SDL_Window *win, SDL_Renderer *ren, Env *env) { 
+  SDL_Rect rect;
+
+  int w, h;
+  SDL_GetWindowSize(win, &w, &h);
+
+  SDL_RenderCopy(ren, env->background, NULL, NULL);
+
+  SDL_QueryTexture(env->cases_background[0], NULL, NULL, &rect.w, &rect.h);
+  rect.x = w / 2;
+  rect.y = h / 2;
+  printf("%d and %d", rect.x, rect.y);
+  SDL_RenderCopy(ren, env->cases_background[0], NULL, &rect);
 }
 
 /* **************************************************************** */
