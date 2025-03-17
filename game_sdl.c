@@ -34,8 +34,9 @@ int main(int argc, char* argv[]) {
 
   /* main render loop */
   bool quit = false;
-  SDL_Event e;
+
   while (!quit) {
+    SDL_Event e;
     /*manage events*/
     while(SDL_PollEvent(&e)){
       quit = process(win,ren,env,&e);
@@ -49,7 +50,7 @@ int main(int argc, char* argv[]) {
     /* render all what you want */
     render(win, ren, env);
     SDL_RenderPresent(ren);
-    SDL_Delay(5000);
+    SDL_Delay(100);
   }
 
   /* clean your environment */

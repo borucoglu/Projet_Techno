@@ -49,7 +49,6 @@ static void modify_point(point* p, int x, int y){
 
 
 static point *find_pointed_cell(int x, int y,int xb,int yb) {
-  printf("%d,%d",x,y);
   int nearest_i =  x - (log10(x)/log10(xb));
   int nearest_j =  y - (log10(y)/log10(yb));
   return create_point(nearest_i/xb,nearest_j/yb,NORTH);
@@ -122,8 +121,8 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
                        NULL, NULL, &rect.w, &rect.h);
       rect.x = env->cases_coordinates[i * game_nb_cols(env->g) + j]->x;
       rect.y = env->cases_coordinates[i * game_nb_cols(env->g) + j]->y;
-      SDL_RenderCopy(ren, env->cases_background[i + game_nb_cols(env->g) + j],
-                     NULL, &rect);
+      SDL_RenderCopyEx(ren, env->cases_background[i + game_nb_cols(env->g) + j],
+                     NULL, &rect,(env->cases_coordinates[i * game_nb_cols(env->g) + j]->d )*90.0,NULL,SDL_FLIP_NONE);
     }
   }
 
@@ -147,11 +146,31 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
 
   if (e->type == SDL_MOUSEBUTTONDOWN) {
     SDL_Point mouse;
-    SDL_GetMouseState(&mouse.x, &mouse.y);
-    point *cell = find_pointed_cell(mouse.x, mouse.y,PIXEL_X,PIXEL_Y);
+    point *cell;
     if (e->button.button == SDL_BUTTON_LEFT) {
-      
-      printf("x : %d y :  %d dir : %d\n",cell->x,cell->y,game_get_piece_orientation(env->g,cell->x,cell->y));
+      SDL_GetMouseState(&mouse.x, &mouse.y);
+      cell = find_pointed_cell(mouse.x, mouse.y,PIXEL_X,PIXEL_Y);
+      game_play_move(env->g,cell->x,cell->y,-1);
+      env->cases_coordinates[cell->x * game_nb_cols(env->g)+cell->y]->d = game_get_piece_orientation(env->g,cell->x,cell->y);
+    }
+    else if (e->button.button == SDL_BUTTON_RIGHT){
+      SDL_GetMouseState(&mouse.x, &mouse.y);
+      cell = find_pointed_cell(mouse.x, mouse.y,PIXEL_X,PIXEL_Y);
+      game_play_move(env->g,cell->x,cell->y,1);
+      env->cases_coordinates[cell->x * game_nb_cols(env->g)+cell->y]->d = game_get_piece_orientation(env->g,cell->x,cell->y);
+    }
+  }
+  else if(e->type == SDL_KEYDOWN){
+    switch(e->button.button){
+      case SDLK_r :
+        game_reset_orientation(env->g);
+        break;
+      case SDLK_q:
+        return true;
+      case SDLK_y: //shuffle
+      case SDLK_t: //solve
+        
+
     }
   }
   /* PUT YOUR CODE HERE TO PROCESS EVENTS */
