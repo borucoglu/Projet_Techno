@@ -103,8 +103,8 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
   for (uint i = 0; i < game_nb_rows(env->g); i++){
     for (uint j = 0; j < game_nb_cols(env->g); j++){
       SDL_QueryTexture(env->cases_background[i+game_nb_cols(env->g)+j], NULL, NULL, &rect.w, &rect.h);
-      rect.x = env->cases_coordinates[i+game_nb_cols(env->g)+j]->x + w / 4;
-      rect.y = env->cases_coordinates[i+game_nb_cols(env->g)+j]->y + rect.h;
+      rect.x = env->cases_coordinates[i*game_nb_cols(env->g)+j]->x + w / 4;
+      rect.y = env->cases_coordinates[i*game_nb_cols(env->g)+j]->y + rect.h;
       SDL_RenderCopy(ren, env->cases_background[i+game_nb_cols(env->g)+j], NULL, &rect);
     }
   }
