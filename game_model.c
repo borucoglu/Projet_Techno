@@ -96,7 +96,7 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, game g) {
   env->buttons_coordinates = malloc(10 * sizeof(struct point_t));
   env->buttons_background = malloc(10 * sizeof(SDL_Texture*));
   for (uint i = 0; i < 10; i++){
-    env->buttons_coordinates[i] = create_point(i*100, (win_height - 100));
+    env->buttons_coordinates[i] = create_point(i*100, (win_height - 100),NORTH);
     printf("X is %d and Y is %d\n", env->buttons_coordinates[i]->x, env->buttons_coordinates[i]->y);
     env->buttons_background[i] = IMG_LoadTexture(ren, CAPIBARA);
     if (!env->buttons_background[i])
