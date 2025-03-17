@@ -82,7 +82,8 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, game g) {
   env->buttons_coordinates = malloc(10 * sizeof(struct point_t));
   env->buttons_background = malloc(10 * sizeof(SDL_Texture*));
   for (uint i = 0; i < 10; i++){
-    env->buttons_coordinates[i] = create_point(i*100, i*(win_height - 100));
+    env->buttons_coordinates[i] = create_point(i*100, (win_height - 100));
+    printf("X is %d and Y is %d\n", env->buttons_coordinates[i]->x, env->buttons_coordinates[i]->y);
     env->buttons_background[i] = IMG_LoadTexture(ren, CAPIBARA);
     if (!env->buttons_background[i]) ERROR("IMG_LoadTexture: %s\n", CAPIBARA);
   }
@@ -107,6 +108,15 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
       rect.y = env->cases_coordinates[i*game_nb_cols(env->g)+j]->y + rect.h;
       SDL_RenderCopy(ren, env->cases_background[i+game_nb_cols(env->g)+j], NULL, &rect);
     }
+  }
+
+  for (uint i = 0; i < 10; i++){
+    SDL_QueryTexture(env->buttons_background[i], NULL, NULL, &rect.w, &rect.h);
+    rect.x = env->buttons_coordinates[i]->x;
+    rect.y = env->buttons_coordinates[i]->y;
+    rect.w = rect.w/2;
+    rect.h = rect.h/2;
+    SDL_RenderCopy(ren, env->buttons_background[i], NULL, &rect);
   }
   
 }
