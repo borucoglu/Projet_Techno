@@ -2,8 +2,8 @@
 
 #include "game_model.h"
 #include <SDL2/SDL.h>
-#include <SDL2/SDL_image.h>  // required to load transparent texture from PNG
-#include <SDL2/SDL_ttf.h>    // required to use TTF fonts
+#include <SDL2/SDL_image.h> // required to load transparent texture from PNG
+#include <SDL2/SDL_ttf.h>   // required to use TTF fonts
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -18,15 +18,16 @@
 
 /* **************************************************************** */
 
-struct point_t{
-    int x, y;
+struct point_t {
+  int x, y;
+  direction d;
 };
 
 typedef struct point_t point;
 
-static point* create_point(int x, int y){
-  point* p = malloc(sizeof(struct point_t));
-  p->x = x, p->y = y;
+static point *create_point(int x, int y, direction d) {
+  point *p = malloc(sizeof(struct point_t));
+  p->x = x, p->y = y, p->d = d;
   return p;
 }
 
@@ -46,13 +47,22 @@ static void modify_point(point* p, int x, int y){
   p->x = x, p->y = y;
 }*/
 
+
+static point *find_pointed_cell(int x, int y,int xb,int yb) {
+  printf("%d,%d",x,y);
+  int nearest_i =  x - (log10(x)/log10(xb));
+  int nearest_j =  y - (log10(y)/log10(yb));
+  return create_point(nearest_i/xb,nearest_j/yb,NORTH);
+  // rounds down to nearest 100, (x- log base POINTX of x)
+}
+
 struct Env_t {
   game g;
-  SDL_Texture* background;
-  point** cases_coordinates;
-  SDL_Texture** cases_background;
-  point** buttons_coordinates;
-  SDL_Texture** buttons_background;
+  SDL_Texture *background;
+  point **cases_coordinates;
+  SDL_Texture **cases_background;
+  point **buttons_coordinates;
+  SDL_Texture **buttons_background;
 };
 
 /* **************************************************************** */
@@ -65,34 +75,39 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, game g) {
 
   env->g = g;
   uint nb_cases = game_nb_cols(g) * game_nb_rows(g);
-  
+
   env->background = IMG_LoadTexture(ren, BACKGROUND);
-  if (!env->background) ERROR("IMG_LoadTexture: %s\n", BACKGROUND);
+  if (!env->background)
+    ERROR("IMG_LoadTexture: %s\n", BACKGROUND);
 
   env->cases_coordinates = malloc(nb_cases * sizeof(struct point_t));
-  env->cases_background = malloc(nb_cases * sizeof(SDL_Texture*));
-  for (uint i = 0; i < game_nb_rows(g); i++){
-    for (uint j = 0; j < game_nb_cols(g); j++){
-      env->cases_coordinates[i*game_nb_cols(g)+j] = create_point(i*PIXEL_X, j*PIXEL_Y);
-      env->cases_background[i*game_nb_cols(g)+j] = IMG_LoadTexture(ren, MARIO);
-      if (!env->cases_background[i*game_nb_cols(g)+j]) ERROR("IMG_LoadTexture: %s\n", MARIO);
+  env->cases_background = malloc(nb_cases * sizeof(SDL_Texture *));
+  for (uint i = 0; i < game_nb_rows(g); i++) {
+    for (uint j = 0; j < game_nb_cols(g); j++) {
+      env->cases_coordinates[i * game_nb_cols(g) + j] =
+          create_point(i * PIXEL_X, j * PIXEL_Y,game_get_piece_orientation(g,i,j));
+      env->cases_background[i * game_nb_cols(g) + j] =
+          IMG_LoadTexture(ren, MARIO);
+      if (!env->cases_background[i * game_nb_cols(g) + j])
+        ERROR("IMG_LoadTexture: %s\n", MARIO);
     }
   }
-  
+
   env->buttons_coordinates = malloc(10 * sizeof(struct point_t));
-  env->buttons_background = malloc(10 * sizeof(SDL_Texture*));
-  for (uint i = 0; i < 10; i++){
-    env->buttons_coordinates[i] = create_point(i*100, i*(win_height - 100));
+  env->buttons_background = malloc(10 * sizeof(SDL_Texture *));
+  for (uint i = 0; i < 10; i++) {
+    env->buttons_coordinates[i] = create_point(i * 100, i * (win_height - 100),NORTH);
     env->buttons_background[i] = IMG_LoadTexture(ren, CAPIBARA);
-    if (!env->buttons_background[i]) ERROR("IMG_LoadTexture: %s\n", CAPIBARA);
+    if (!env->buttons_background[i])
+      ERROR("IMG_LoadTexture: %s\n", CAPIBARA);
   }
-  
+
   return env;
 }
 
 /* **************************************************************** */
 
-void render(SDL_Window *win, SDL_Renderer *ren, Env *env) { 
+void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
   SDL_Rect rect;
 
   int w, h;
@@ -100,15 +115,16 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
 
   SDL_RenderCopy(ren, env->background, NULL, NULL);
 
-  for (uint i = 0; i < game_nb_rows(env->g); i++){
-    for (uint j = 0; j < game_nb_cols(env->g); j++){
-      SDL_QueryTexture(env->cases_background[i+game_nb_cols(env->g)+j], NULL, NULL, &rect.w, &rect.h);
-      rect.x = env->cases_coordinates[i+game_nb_cols(env->g)+j]->x + w / 4;
-      rect.y = env->cases_coordinates[i+game_nb_cols(env->g)+j]->y + rect.h;
-      SDL_RenderCopy(ren, env->cases_background[i+game_nb_cols(env->g)+j], NULL, &rect);
+  for (uint i = 0; i < game_nb_rows(env->g); i++) {
+    for (uint j = 0; j < game_nb_cols(env->g); j++) {
+      SDL_QueryTexture(env->cases_background[i + game_nb_cols(env->g) + j],
+                       NULL, NULL, &rect.w, &rect.h);
+      rect.x = env->cases_coordinates[i * game_nb_cols(env->g) + j]->x;
+      rect.y = env->cases_coordinates[i * game_nb_cols(env->g) + j]->y;
+      SDL_RenderCopy(ren, env->cases_background[i + game_nb_cols(env->g) + j],
+                     NULL, &rect);
     }
   }
-  
 }
 
 /* **************************************************************** */
@@ -118,6 +134,15 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
     return true;
   }
 
+  if (e->type == SDL_MOUSEBUTTONDOWN) {
+    SDL_Point mouse;
+    SDL_GetMouseState(&mouse.x, &mouse.y);
+    point *cell = find_pointed_cell(mouse.x, mouse.y,PIXEL_X,PIXEL_Y);
+    if (e->button.button == SDL_BUTTON_LEFT) {
+      
+      printf("x : %d y :  %d dir : %d\n",cell->x,cell->y,game_get_piece_orientation(env->g,cell->x,cell->y));
+    }
+  }
   /* PUT YOUR CODE HERE TO PROCESS EVENTS */
 
   return false;

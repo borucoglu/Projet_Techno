@@ -33,7 +33,15 @@ int main(int argc, char* argv[]) {
   Env* env = init(win, ren, game_load(argv[1]));
 
   /* main render loop */
-  while (true) {
+  bool quit = false;
+  SDL_Event e;
+  while (!quit) {
+    /*manage events*/
+    while(SDL_PollEvent(&e)){
+      quit = process(win,ren,env,&e);
+      if(quit)break;
+    }
+
     /* background in gray */
     SDL_SetRenderDrawColor(ren, 0xA0, 0xA0, 0xA0, 0xFF);
     SDL_RenderClear(ren);
