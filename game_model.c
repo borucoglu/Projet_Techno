@@ -15,6 +15,10 @@
 #define BACKGROUND "res/background.png"
 #define MARIO "res/mario.png"
 #define CAPIBARA "res/capibara.png"
+#define shape_TEE "res/tyrex.jpg"
+#define shape_SEGMENT "res/serpend.png"
+#define shape_ENDPOINT "res/elephant.jpg"
+#define shape_CROSS "res/canard.jpg"
 
 /* **************************************************************** */
 
@@ -22,7 +26,11 @@
 struct Env_t {
   game g;
   SDL_Texture *background;
-  SDL_Texture *square;
+  SDL_Texture *segment;
+  SDL_Texture *corner;
+  SDL_Texture *cross;
+  SDL_Texture *endpoint;
+  SDL_Texture *tee;
   SDL_Rect *square_rect;
   double *square_angle;
 
@@ -49,9 +57,25 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, game g) {
     if (!env->background)
         ERROR("IMG_LoadTexture: %s\n", BACKGROUND);
 
-    env->square = IMG_LoadTexture(ren, "res/capibara.png");
-    if (!env->square)
+    env->corner = IMG_LoadTexture(ren, "res/capibara.png");
+    if (!env->corner)
         ERROR("IMG_LoadTexture: %s\n", "res/capibara.png");
+    
+    env->tee = IMG_LoadTexture(ren, shape_TEE);
+    if (!env->corner)
+        ERROR("IMG_LoadTexture: %s\n", shape_TEE);
+      
+    env->segment = IMG_LoadTexture(ren, shape_SEGMENT);
+    if (!env->corner)
+        ERROR("IMG_LoadTexture: %s\n", shape_SEGMENT);
+
+    env->endpoint = IMG_LoadTexture(ren, shape_ENDPOINT);
+    if (!env->corner)
+        ERROR("IMG_LoadTexture: %s\n", shape_ENDPOINT);
+      
+    env->cross = IMG_LoadTexture(ren, shape_CROSS);
+    if (!env->corner)
+        ERROR("IMG_LoadTexture: %s\n", shape_CROSS);
 
     return env;
 }
@@ -59,7 +83,8 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, game g) {
 
 /* **************************************************************** */
 
-void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
+
+void render(game g,SDL_Window *win, SDL_Renderer *ren, Env *env) {
     int win_width, win_height;
     SDL_GetWindowSize(win, &win_width, &win_height);
 
@@ -90,8 +115,26 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
 
 
     for (int i = 0; i < nb_cases; i++) {
-        SDL_RenderCopyEx(ren, env->square, NULL, &env->square_rect[i], 
+        if (game_get_piece_shape(g, i / nb_cols, i % nb_cols) == TEE){
+          SDL_RenderCopyEx(ren, env->tee, NULL, &env->square_rect[i], 
                          env->square_angle[i], NULL, SDL_FLIP_NONE);
+        }
+        else if (game_get_piece_shape(g, i / nb_cols, i % nb_cols) == SEGMENT){
+          SDL_RenderCopyEx(ren, env->segment, NULL, &env->square_rect[i], 
+                         env->square_angle[i], NULL, SDL_FLIP_NONE);
+        }
+        else if (game_get_piece_shape(g, i / nb_cols, i % nb_cols) == ENDPOINT){
+          SDL_RenderCopyEx(ren, env->endpoint, NULL, &env->square_rect[i], 
+                         env->square_angle[i], NULL, SDL_FLIP_NONE);
+        }
+         else if (game_get_piece_shape(g, i / nb_cols, i % nb_cols) == CROSS){
+          SDL_RenderCopyEx(ren, env->cross, NULL, &env->square_rect[i], 
+                         env->square_angle[i], NULL, SDL_FLIP_NONE);
+        }
+        else{
+           SDL_RenderCopyEx(ren, env->corner, NULL, &env->square_rect[i], 
+                         env->square_angle[i], NULL, SDL_FLIP_NONE);
+        }
     }
 }
 

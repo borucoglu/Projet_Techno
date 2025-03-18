@@ -31,12 +31,15 @@ int main(int argc, char* argv[]) {
 
   /* initialize your environment */
   Env* env;
+  game g;
   if (argc <= 1){
-    env = init(win, ren, game_default());
+    g = game_default();
+    env = init(win, ren, g);
 
   }
   else{
-    env = init(win, ren, game_load(argv[1]));
+    g = game_load(argv[1]);
+    env = init(win, ren, g);
   }
 
   /* main render loop */
@@ -55,7 +58,7 @@ int main(int argc, char* argv[]) {
     SDL_RenderClear(ren);
 
     /* render all what you want */
-    render(win, ren, env);
+    render(g, win, ren, env);
     SDL_RenderPresent(ren);
     SDL_Delay(100);
   }

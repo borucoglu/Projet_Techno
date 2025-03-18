@@ -25,7 +25,7 @@ typedef struct Env_t Env;
 
 /* **************************************************************** */
      
-#define APP_NAME "London 41-45"
+#define APP_NAME "london 41-45"
 #define SCREEN_WIDTH 1000
 #define SCREEN_HEIGHT 1000
 #define DELAY 100
@@ -33,7 +33,7 @@ typedef struct Env_t Env;
 /* **************************************************************** */
 
 Env * init(SDL_Window* win, SDL_Renderer* ren, game g);
-void render(SDL_Window* win, SDL_Renderer* ren, Env * env);
+void render(game g, SDL_Window* win, SDL_Renderer* ren, Env * env);
 void clean(SDL_Window* win, SDL_Renderer* ren, Env * env);
 bool process(SDL_Window* win, SDL_Renderer* ren, Env * env, SDL_Event * e);
 
