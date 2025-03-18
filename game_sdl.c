@@ -30,7 +30,14 @@ int main(int argc, char* argv[]) {
   if (!ren) ERROR("Error: SDL_CreateRenderer (%s)", SDL_GetError());
 
   /* initialize your environment */
-  Env* env = init(win, ren, game_load(argv[1]));
+  Env* env;
+  if (argc <= 1){
+    env = init(win, ren, game_default());
+
+  }
+  else{
+    env = init(win, ren, game_load(argv[1]));
+  }
 
   /* main render loop */
   bool quit = false;
