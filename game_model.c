@@ -16,6 +16,7 @@
 #define BACKGROUND "res/background.png"
 #define MARIO "res/mario.png"
 #define CAPIBARA "res/capibara.png"
+#define PIXEL "res/pixel.png"
 #define shape_TEE "res/tyrex.jpg"
 #define shape_SEGMENT "res/serpend.png"
 #define shape_ENDPOINT "res/elephant.jpg"
@@ -36,6 +37,13 @@ struct Env_t {
   double *square_angle;
   SDL_KeyCode *key_settings;
   uint current_pos;
+  SDL_Texture *button_north_texture;
+  SDL_Rect* menu;
+  SDL_Rect* shuffle;
+  SDL_Rect* solve;
+  SDL_Rect* undo;
+  SDL_Rect* redo;
+  SDL_Rect* quit;
 };
 
 typedef enum moves_s {
@@ -55,6 +63,7 @@ typedef enum moves_s {
 const SDL_KeyCode default_keys[NB_INTERACTIONS] = {
     SDLK_UP, SDLK_RIGHT, SDLK_DOWN, SDLK_LEFT,   SDLK_e, SDLK_a,
     SDLK_u,  SDLK_r,     SDLK_s,    SDLK_ESCAPE, SDLK_m};
+
 /* **************************************************************** */
 
 Env *init(SDL_Window *win, SDL_Renderer *ren, game g) {
@@ -65,7 +74,12 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, game g) {
 
   env->square_rect = malloc(nb_cases * sizeof(SDL_Rect));
   env->square_angle = malloc(nb_cases * sizeof(double));
-
+  env->menu = malloc(sizeof(SDL_Rect));
+  env->shuffle = malloc(sizeof(SDL_Rect));
+  env->solve = malloc(sizeof(SDL_Rect));
+  env->undo = malloc(sizeof(SDL_Rect));
+  env->redo = malloc(sizeof(SDL_Rect));
+  env->quit = malloc(sizeof(SDL_Rect));
   for (uint i = 0; i < nb_cases; i++) {
     env->square_angle[i] = 0;
   }
@@ -102,6 +116,10 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, game g) {
   }
   env->current_pos = 0;
   return env;
+  env->button_north_texture = IMG_LoadTexture(ren, PIXEL);
+  if (!env->button_north_texture)
+    ERROR("IMG_LoadTexture: %s\n", PIXEL);
+  return env;
 }
 
 /* **************************************************************** */
@@ -137,6 +155,7 @@ void render(game g, SDL_Window *win, SDL_Renderer *ren, Env *env) {
   for (int i = 0; i < nb_cases; i++) {
     int row = i / nb_cols;
     int col = i % nb_cols;
+    env->square_angle[i] = game_get_piece_orientation(env->g,row,col) * 90.0;
     if (game_get_piece_shape(g, row, col) == TEE) {
       SDL_RenderCopyEx(ren, env->tee, NULL, &env->square_rect[i],
                        env->square_angle[i], NULL, SDL_FLIP_NONE);
@@ -153,7 +172,45 @@ void render(game g, SDL_Window *win, SDL_Renderer *ren, Env *env) {
       SDL_RenderCopyEx(ren, env->corner, NULL, &env->square_rect[i],
                        env->square_angle[i], NULL, SDL_FLIP_NONE);
     }
+    
   }
+  int button_width = round(total_width / 3);
+  
+  env->menu->x = start_x;
+  env->menu->y = start_y + total_height;
+  env->menu->w = (total_width) / 3;
+  env->menu->h = img_size / 2;
+  SDL_RenderCopy(ren, env->button_north_texture, NULL, env->menu);
+
+  env->shuffle->x = start_x + button_width;
+  env->shuffle->y = start_y + total_height;
+  env->shuffle->w = (total_width) / 3;
+  env->shuffle->h = img_size / 2;
+  SDL_RenderCopy(ren, env->button_north_texture, NULL, env->shuffle);
+
+  env->solve->x = start_x + 2 * button_width;
+  env->solve->y = start_y + total_height;
+  env->solve->w = (total_width) / 3;
+  env->solve->h = img_size / 2;
+  SDL_RenderCopy(ren, env->button_north_texture, NULL, env->solve);
+
+  env->undo->x = start_x;
+  env->undo->y = start_y + total_height + img_size / 2;
+  env->undo->w = (total_width) / 3;
+  env->undo->h = img_size / 2;
+  SDL_RenderCopy(ren, env->button_north_texture, NULL, env->undo);
+
+  env->redo->x = start_x + button_width;
+  env->redo->y = start_y + total_height + img_size / 2;
+  env->redo->w = (total_width) / 3;
+  env->redo->h = img_size / 2;
+  SDL_RenderCopy(ren, env->button_north_texture, NULL, env->redo);
+
+  env->quit->x = start_x + 2 * button_width;
+  env->quit->y = start_y + total_height + img_size / 2;
+  env->quit->w = (total_width) / 3;
+  env->quit->h = img_size / 2;
+  SDL_RenderCopy(ren, env->button_north_texture, NULL, env->quit);
 }
 
 /* **************************************************************** */
