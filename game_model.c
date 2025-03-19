@@ -115,19 +115,21 @@ void render(game g,SDL_Window *win, SDL_Renderer *ren, Env *env) {
 
 
     for (int i = 0; i < nb_cases; i++) {
-        if (game_get_piece_shape(g, i / nb_cols, i % nb_cols) == TEE){
+        int row = i / nb_cols;
+        int col = i % nb_cols;
+        if (game_get_piece_shape(g, row,  col) == TEE){
           SDL_RenderCopyEx(ren, env->tee, NULL, &env->square_rect[i], 
                          env->square_angle[i], NULL, SDL_FLIP_NONE);
         }
-        else if (game_get_piece_shape(g, i / nb_cols, i % nb_cols) == SEGMENT){
+        else if (game_get_piece_shape(g, row, col) == SEGMENT){
           SDL_RenderCopyEx(ren, env->segment, NULL, &env->square_rect[i], 
                          env->square_angle[i], NULL, SDL_FLIP_NONE);
         }
-        else if (game_get_piece_shape(g, i / nb_cols, i % nb_cols) == ENDPOINT){
+        else if (game_get_piece_shape(g, row, col) == ENDPOINT){
           SDL_RenderCopyEx(ren, env->endpoint, NULL, &env->square_rect[i], 
                          env->square_angle[i], NULL, SDL_FLIP_NONE);
         }
-         else if (game_get_piece_shape(g, i / nb_cols, i % nb_cols) == CROSS){
+         else if (game_get_piece_shape(g, row, col) == CROSS){
           SDL_RenderCopyEx(ren, env->cross, NULL, &env->square_rect[i], 
                          env->square_angle[i], NULL, SDL_FLIP_NONE);
         }
