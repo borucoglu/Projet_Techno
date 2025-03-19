@@ -1,6 +1,7 @@
 // SDL2 Demo by aurelien.esnard@u-bordeaux.fr
 
 #include "game_model.h"
+#include "history.h"
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h> // required to load transparent texture from PNG
 #include <SDL2/SDL_ttf.h>   // required to use TTF fonts
@@ -19,9 +20,9 @@
 #define shape_SEGMENT "res/serpend.png"
 #define shape_ENDPOINT "res/elephant.jpg"
 #define shape_CROSS "res/canard.jpg"
+#define NB_INTERACTIONS 11
 
 /* **************************************************************** */
-
 
 struct Env_t {
   game g;
@@ -33,151 +34,260 @@ struct Env_t {
   SDL_Texture *tee;
   SDL_Rect *square_rect;
   double *square_angle;
-
+  SDL_KeyCode *key_settings;
+  uint current_pos;
 };
 
+typedef enum moves_s {
+  UP,
+  RIGHT,
+  DOWN,
+  LEFT,
+  ROT_RIGHT,
+  ROT_LEFT,
+  UNDO,
+  REDO,
+  SHUFFLE,
+  QUIT,
+  MENU,
+} moves;
+
+const SDL_KeyCode default_keys[NB_INTERACTIONS] = {
+    SDLK_UP, SDLK_RIGHT, SDLK_DOWN, SDLK_LEFT,   SDLK_e, SDLK_a,
+    SDLK_u,  SDLK_r,     SDLK_s,    SDLK_ESCAPE, SDLK_m};
 /* **************************************************************** */
 
 Env *init(SDL_Window *win, SDL_Renderer *ren, game g) {
-    Env *env = malloc(sizeof(struct Env_t));
+  Env *env = malloc(sizeof(struct Env_t));
 
-    env->g = g;
-    uint nb_cases = game_nb_cols(g) * game_nb_rows(g);
+  env->g = g;
+  uint nb_cases = game_nb_cols(g) * game_nb_rows(g);
 
-    env->square_rect = malloc(nb_cases * sizeof(SDL_Rect));
-    env->square_angle = malloc(nb_cases * sizeof(double));
+  env->square_rect = malloc(nb_cases * sizeof(SDL_Rect));
+  env->square_angle = malloc(nb_cases * sizeof(double));
 
-   
-    for (uint i = 0; i < nb_cases; i++) {
-        env->square_angle[i] = 0;
-    }
+  for (uint i = 0; i < nb_cases; i++) {
+    env->square_angle[i] = 0;
+  }
 
-    //textures
-    env->background = IMG_LoadTexture(ren, BACKGROUND);
-    if (!env->background)
-        ERROR("IMG_LoadTexture: %s\n", BACKGROUND);
+  // textures
+  env->background = IMG_LoadTexture(ren, BACKGROUND);
+  if (!env->background)
+    ERROR("IMG_LoadTexture: %s\n", BACKGROUND);
 
-    env->corner = IMG_LoadTexture(ren, "res/capibara.png");
-    if (!env->corner)
-        ERROR("IMG_LoadTexture: %s\n", "res/capibara.png");
-    
-    env->tee = IMG_LoadTexture(ren, shape_TEE);
-    if (!env->corner)
-        ERROR("IMG_LoadTexture: %s\n", shape_TEE);
-      
-    env->segment = IMG_LoadTexture(ren, shape_SEGMENT);
-    if (!env->corner)
-        ERROR("IMG_LoadTexture: %s\n", shape_SEGMENT);
+  env->corner = IMG_LoadTexture(ren, "res/capibara.png");
+  if (!env->corner)
+    ERROR("IMG_LoadTexture: %s\n", "res/capibara.png");
 
-    env->endpoint = IMG_LoadTexture(ren, shape_ENDPOINT);
-    if (!env->corner)
-        ERROR("IMG_LoadTexture: %s\n", shape_ENDPOINT);
-      
-    env->cross = IMG_LoadTexture(ren, shape_CROSS);
-    if (!env->corner)
-        ERROR("IMG_LoadTexture: %s\n", shape_CROSS);
+  env->tee = IMG_LoadTexture(ren, shape_TEE);
+  if (!env->corner)
+    ERROR("IMG_LoadTexture: %s\n", shape_TEE);
 
-    return env;
+  env->segment = IMG_LoadTexture(ren, shape_SEGMENT);
+  if (!env->corner)
+    ERROR("IMG_LoadTexture: %s\n", shape_SEGMENT);
+
+  env->endpoint = IMG_LoadTexture(ren, shape_ENDPOINT);
+  if (!env->corner)
+    ERROR("IMG_LoadTexture:m mo %s\n", shape_ENDPOINT);
+
+  env->cross = IMG_LoadTexture(ren, shape_CROSS);
+  if (!env->corner)
+    ERROR("IMG_LoadTexture: %s\n", shape_CROSS);
+
+  env->key_settings =
+      (SDL_KeyCode *)malloc(sizeof(SDL_KeyCode) * NB_INTERACTIONS);
+  for (int i = 0; i < NB_INTERACTIONS; i++) {
+    env->key_settings[i] = default_keys[i];
+  }
+  env->current_pos = 0;
+  return env;
 }
-
 
 /* **************************************************************** */
 
+void render(game g, SDL_Window *win, SDL_Renderer *ren, Env *env) {
+  int win_width, win_height;
+  SDL_GetWindowSize(win, &win_width, &win_height);
 
-void render(game g,SDL_Window *win, SDL_Renderer *ren, Env *env) {
-    int win_width, win_height;
-    SDL_GetWindowSize(win, &win_width, &win_height);
+  int nb_cols = game_nb_cols(env->g);
+  int nb_rows = game_nb_rows(env->g);
+  int nb_cases = nb_cols * nb_rows;
 
-    int nb_cols = game_nb_cols(env->g);
-    int nb_rows = game_nb_rows(env->g);
-    int nb_cases = nb_cols * nb_rows;
+  int img_size = win_width / (2 * nb_cols);
+  int space = 0;
 
-    int img_size = win_width / (2 * nb_cols);
-    int space = 0;
+  int total_width = nb_cols * (img_size + space) - space;
+  int total_height = nb_rows * (img_size + space) - space;
+  int start_x = (win_width - total_width) / 2;
+  int start_y = (win_height - total_height) / 2;
 
-    int total_width = nb_cols * (img_size + space) - space;
-    int total_height = nb_rows * (img_size + space) - space;
-    int start_x = (win_width - total_width) / 2;
-    int start_y = (win_height - total_height) / 2;
+  for (int i = 0; i < nb_cases; i++) {
+    int row = i / nb_cols;
+    int col = i % nb_cols;
 
-    for (int i = 0; i < nb_cases; i++) {
-        int row = i / nb_cols;
-        int col = i % nb_cols;
+    env->square_rect[i].x = start_x + col * (img_size + space);
+    env->square_rect[i].y = start_y + row * (img_size + space);
+    env->square_rect[i].w = img_size;
+    env->square_rect[i].h = img_size;
+  }
 
-        env->square_rect[i].x = start_x + col * (img_size + space);
-        env->square_rect[i].y = start_y + row * (img_size + space);
-        env->square_rect[i].w = img_size;
-        env->square_rect[i].h = img_size;
+  SDL_RenderCopy(ren, env->background, NULL, NULL);
+
+  for (int i = 0; i < nb_cases; i++) {
+    int row = i / nb_cols;
+    int col = i % nb_cols;
+    if (game_get_piece_shape(g, row, col) == TEE) {
+      SDL_RenderCopyEx(ren, env->tee, NULL, &env->square_rect[i],
+                       env->square_angle[i], NULL, SDL_FLIP_NONE);
+    } else if (game_get_piece_shape(g, row, col) == SEGMENT) {
+      SDL_RenderCopyEx(ren, env->segment, NULL, &env->square_rect[i],
+                       env->square_angle[i], NULL, SDL_FLIP_NONE);
+    } else if (game_get_piece_shape(g, row, col) == ENDPOINT) {
+      SDL_RenderCopyEx(ren, env->endpoint, NULL, &env->square_rect[i],
+                       env->square_angle[i], NULL, SDL_FLIP_NONE);
+    } else if (game_get_piece_shape(g, row, col) == CROSS) {
+      SDL_RenderCopyEx(ren, env->cross, NULL, &env->square_rect[i],
+                       env->square_angle[i], NULL, SDL_FLIP_NONE);
+    } else {
+      SDL_RenderCopyEx(ren, env->corner, NULL, &env->square_rect[i],
+                       env->square_angle[i], NULL, SDL_FLIP_NONE);
     }
-
-    
-    SDL_RenderCopy(ren, env->background, NULL, NULL);
-
-
-    for (int i = 0; i < nb_cases; i++) {
-        int row = i / nb_cols;
-        int col = i % nb_cols;
-        if (game_get_piece_shape(g, row,  col) == TEE){
-          SDL_RenderCopyEx(ren, env->tee, NULL, &env->square_rect[i], 
-                         env->square_angle[i], NULL, SDL_FLIP_NONE);
-        }
-        else if (game_get_piece_shape(g, row, col) == SEGMENT){
-          SDL_RenderCopyEx(ren, env->segment, NULL, &env->square_rect[i], 
-                         env->square_angle[i], NULL, SDL_FLIP_NONE);
-        }
-        else if (game_get_piece_shape(g, row, col) == ENDPOINT){
-          SDL_RenderCopyEx(ren, env->endpoint, NULL, &env->square_rect[i], 
-                         env->square_angle[i], NULL, SDL_FLIP_NONE);
-        }
-         else if (game_get_piece_shape(g, row, col) == CROSS){
-          SDL_RenderCopyEx(ren, env->cross, NULL, &env->square_rect[i], 
-                         env->square_angle[i], NULL, SDL_FLIP_NONE);
-        }
-        else{
-           SDL_RenderCopyEx(ren, env->corner, NULL, &env->square_rect[i], 
-                         env->square_angle[i], NULL, SDL_FLIP_NONE);
-        }
-    }
+  }
 }
 
-
 /* **************************************************************** */
+
+static void execute_move(Env *env, moves pressed_key) {
+  printf("%d %d\n", pressed_key, env->key_settings[pressed_key]);
+
+  int nb_cols = game_nb_cols(env->g);
+  int nb_rows = game_nb_rows(env->g);
+  uint i = env->current_pos / nb_cols;
+  uint j = env->current_pos % nb_cols;
+  uint inext;
+  uint jnext;
+  if (pressed_key < 4) {
+    bool move =
+        game_get_ajacent_square(env->g, i, j, pressed_key, &inext, &jnext);
+    if (move) {
+
+      env->current_pos = inext * nb_cols + jnext;
+      printf("i: %d  j: %d \n inext :%d jnext: %d\n positin: %d\n", i, j, inext,
+             jnext, env->current_pos);
+    }
+    return;
+  }
+
+  switch (pressed_key) {
+  case ROT_RIGHT:
+    printf("%d %d %d\n", i, j, env->current_pos);
+    game_play_move(env->g, i, j, 1);
+    env->square_angle[env->current_pos] =
+        90.0 * game_get_piece_orientation(env->g, i, j);
+    break;
+  case ROT_LEFT:
+    game_play_move(env->g, i, j, -1);
+    env->square_angle[env->current_pos] =
+        90.0 * game_get_piece_orientation(env->g, i, j);
+    break;
+  case UNDO:
+    game_undo(env->g);
+    for (int i = 0; i < nb_cols; i++) {
+      for (int j = 0; j < nb_rows; j++) {
+        env->square_angle[i * nb_cols + j] =
+            90.0 * game_get_piece_orientation(env->g, i, j);
+      }
+    }
+    /*
+      turn *last_move = last_move_history(game_get_hist(env->g));
+      if (last_move) {
+        int pos_i = last_move->i;
+        int pos_j = last_move->j;
+        game_undo(env->g);
+        env->square_angle[pos_i * nb_cols + pos_j] =
+            90.0 * game_get_piece_orientation(env->g, pos_i, pos_j);
+      }*/
+    break;
+  case REDO:
+    game_redo(env->g);
+    for (int i = 0; i < nb_cols; i++) {
+      for (int j = 0; j < nb_rows; j++) {
+        env->square_angle[i * nb_cols + j] =
+            90.0 * game_get_piece_orientation(env->g, i, j);
+      }
+    }
+    /*
+      turn *next_move = next_move_history(get_game_hist(env->g));
+      if (next_move) {
+        int pos_i = next_move->i;
+        int pos_j = next_move->j;
+        game_redo(env->g);
+        env->square_angle[pos_i * nb_cols + pos_j] =
+            90.0 * game_get_piece_orientation(env->g, pos_i, pos_j);
+      }*/
+    break;
+  case SHUFFLE:
+    game_shuffle_orientation(env->g);
+    for (int i = 0; i < nb_cols; i++) {
+      for (int j = 0; j < nb_rows; j++) {
+        env->square_angle[i * nb_cols + j] =
+            90.0 * game_get_piece_orientation(env->g, i, j);
+      }
+    }
+    break;
+  case QUIT:
+    return;
+  case MENU:
+    return;
+  default:
+    return;
+  }
+}
 
 bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
-    if (e->type == SDL_QUIT) {
-        return true;
-    }
+  if (e->type == SDL_QUIT) {
+    return true;
+  }
 
-    if (e->type == SDL_MOUSEBUTTONDOWN) {
-        int mouse_x = e->button.x;
-        int mouse_y = e->button.y;
-        int nb_cases = game_nb_cols(env->g) * game_nb_rows(env->g);
+  if (e->type == SDL_MOUSEBUTTONDOWN) {
+    int mouse_x = e->button.x;
+    int mouse_y = e->button.y;
+    int nb_cases = game_nb_cols(env->g) * game_nb_rows(env->g);
 
-        for (int i = 0; i < nb_cases; i++) {
-            SDL_Rect rect = env->square_rect[i];
-            if (mouse_x >= rect.x && mouse_x <= rect.x + rect.w &&
-                mouse_y >= rect.y && mouse_y <= rect.y + rect.h) {
-                
-                if (e->button.button == SDL_BUTTON_LEFT) {
-                    env->square_angle[i] += 90;
-                } else if (e->button.button == SDL_BUTTON_RIGHT) {
-                    env->square_angle[i] -= 90;
-                }
-
-                if (env->square_angle[i] >= 360) {
-                    env->square_angle[i] = 0;
-                } else if (env->square_angle[i] < 0) {
-                    env->square_angle[i] = 270;
-                }
-                
-                break;
-            }
+    for (int i = 0; i < nb_cases; i++) {
+      SDL_Rect rect = env->square_rect[i];
+      if (mouse_x >= rect.x && mouse_x <= rect.x + rect.w &&
+          mouse_y >= rect.y && mouse_y <= rect.y + rect.h) {
+        int x = i / game_nb_cols(env->g);
+        int y = i % game_nb_cols(env->g);
+        if (e->button.button == SDL_BUTTON_LEFT) {
+          game_play_move(env->g, x, y, -1);
+          env->square_angle[i] =
+              90.0 * game_get_piece_orientation(env->g, x, y);
+        } else if (e->button.button == SDL_BUTTON_RIGHT) {
+          game_play_move(env->g, x, y, 1);
+          env->square_angle[i] =
+              90.0 * game_get_piece_orientation(env->g, x, y);
         }
+
+        break;
+      }
     }
+  }
+  if (e->type == SDL_KEYDOWN) {
+    if (e->key.keysym.sym == env->key_settings[QUIT]) {
+      return true;
+    }
+    for (moves i = UP; i < NB_INTERACTIONS; i++) {
+      if (e->key.keysym.sym == env->key_settings[i]) {
+        execute_move(env, (uint)i);
+      }
+    }
+  }
 
-    return false;
+  return false;
 }
-
 
 /* **************************************************************** */
 
