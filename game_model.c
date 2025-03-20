@@ -369,7 +369,8 @@ static void execute_move(Env *env, moves pressed_key) {
 }
 
 static void detect_execute_action(Env *env, int x, int y){
-    printf("Mouse x is %d and mouse y is %d\n", x, y);
+    int nb_cols = game_nb_cols(env->g);
+    int nb_rows = game_nb_rows(env->g);
     int button_y = y / (env->undo->y + env->undo->h);
     int button_x;
     switch (button_y){
@@ -377,13 +378,25 @@ static void detect_execute_action(Env *env, int x, int y){
       button_x = (x-env->undo->x) / (env->undo->w);
       switch (button_x){
       case 0:
-        printf("Undo\n");
+        game_undo(env->g);
+        for (int i = 0; i < nb_cols; i++) {
+          for (int j = 0; j < nb_rows; j++) {
+            env->square_angle[i * nb_cols + j] =
+                90.0 * game_get_piece_orientation(env->g, i, j);
+          }
+        }
         break;
       case 1:
-        printf("Redo\n");
+        game_redo(env->g);
+        for (int i = 0; i < nb_cols; i++) {
+          for (int j = 0; j < nb_rows; j++) {
+            env->square_angle[i * nb_cols + j] =
+                90.0 * game_get_piece_orientation(env->g, i, j);
+          }
+        }
         break;
       case 2:
-        printf("Shuffle\n");
+        game_shuffle_orientation(env->g);
         break;
       case 3:
         printf("Menu\n");
