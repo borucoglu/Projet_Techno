@@ -368,6 +368,50 @@ static void execute_move(Env *env, moves pressed_key) {
   }
 }
 
+static void detect_execute_action(Env *env, int x, int y){
+    printf("Mouse x is %d and mouse y is %d\n", x, y);
+    int button_y = y / (env->undo->y + env->undo->h);
+    int button_x;
+    switch (button_y){
+    case 0:
+      button_x = (x-env->undo->x) / (env->undo->w);
+      switch (button_x){
+      case 0:
+        printf("Undo\n");
+        break;
+      case 1:
+        printf("Redo\n");
+        break;
+      case 2:
+        printf("Shuffle\n");
+        break;
+      case 3:
+        printf("Menu\n");
+        break;
+      default:
+        break;
+      }
+      break;
+    case 1:
+      button_x = (x-env->random->x) / (env->random->w);
+      switch (button_x){
+      case 0:
+        printf("Random\n");
+        break;
+      case 1:
+        printf("Solve\n");
+        break;
+      case 2:
+        printf("Quit\n");
+        break;
+      default:
+        break;
+      }
+    default:
+      break;
+    }
+}
+
 bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
   if (e->type == SDL_QUIT) {
     return true;
@@ -398,6 +442,16 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
         break;
       }
     }
+
+    SDL_Rect buttons_area;
+    buttons_area.x = env->undo->x;
+    buttons_area.y = env->undo->y;
+    buttons_area.w = env->quit->x + env->quit->w;
+    buttons_area.h = env->quit->y + env->quit->h;
+    if (mouse_x >= buttons_area.x && mouse_x <= buttons_area.w &&
+      mouse_y >= buttons_area.y && mouse_y <= buttons_area.h){
+        detect_execute_action(env, mouse_x, mouse_y);
+      }
   }
   if (e->type == SDL_KEYDOWN) {
     if (e->key.keysym.sym == env->key_settings[QUIT]) {
