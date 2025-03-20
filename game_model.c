@@ -124,6 +124,24 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, game g) {
 
 /* **************************************************************** */
 
+static void draw_highlight(SDL_Renderer *ren, SDL_Rect *rect, int thickness) {
+    // Couleur
+    int r = 255, g = 255, b = 0;  
+
+    for (int i = 0; i < thickness; i++) {
+        int alpha = 255 - (i * 20);
+        if (alpha < 0) alpha = 0;
+
+        SDL_SetRenderDrawColor(ren, r, g, b, alpha);
+
+        SDL_Rect outline = {rect->x - i, rect->y - i, rect->w + 2 * i, rect->h + 2 * i};
+        SDL_RenderDrawRect(ren, &outline);
+    }
+
+    // Réinitialiser la couleur après dessin
+    SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
+}
+
 void render(game g, SDL_Window *win, SDL_Renderer *ren, Env *env) {
   int win_width, win_height;
   SDL_GetWindowSize(win, &win_width, &win_height);
@@ -211,6 +229,8 @@ void render(game g, SDL_Window *win, SDL_Renderer *ren, Env *env) {
   env->quit->w = (total_width) / 3;
   env->quit->h = img_size / 2;
   SDL_RenderCopy(ren, env->button_north_texture, NULL, env->quit);
+
+  draw_highlight(ren, &env->square_rect[env->current_pos],2);
 }
 
 /* **************************************************************** */
@@ -318,6 +338,7 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
           mouse_y >= rect.y && mouse_y <= rect.y + rect.h) {
         int x = i / game_nb_cols(env->g);
         int y = i % game_nb_cols(env->g);
+        env->current_pos = i;
         if (e->button.button == SDL_BUTTON_LEFT) {
           game_play_move(env->g, x, y, -1);
           env->square_angle[i] =
