@@ -138,7 +138,6 @@ static void draw_highlight(SDL_Renderer *ren, SDL_Rect *rect, int thickness) {
         SDL_RenderDrawRect(ren, &outline);
     }
 
-    // Réinitialiser la couleur après dessin
     SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
 }
 
@@ -230,7 +229,7 @@ void render(game g, SDL_Window *win, SDL_Renderer *ren, Env *env) {
   env->quit->h = img_size / 2;
   SDL_RenderCopy(ren, env->button_north_texture, NULL, env->quit);
 
-  draw_highlight(ren, &env->square_rect[env->current_pos],2);
+  draw_highlight(ren, &env->square_rect[env->current_pos],3);
 }
 
 /* **************************************************************** */
