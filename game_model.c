@@ -23,6 +23,14 @@
 #define shape_CROSS "res/canard.jpg"
 #define NB_INTERACTIONS 11
 
+#define IMG_MENU "res/ImagesButtons/Menu.png"
+#define IMG_QUIT "res/ImagesButtons/Quit.png"
+#define IMG_RANDOM "res/ImagesButtons/Random.png"
+#define IMG_SHUFFLE "res/ImagesButtons/Shuffle.png"
+#define IMG_SOLVE "res/ImagesButtons/Solve.png"
+#define IMG_REDO "res/ImagesButtons/Redo.png"
+#define IMG_UNDO "res/ImagesButtons/Undo.png"
+
 /* **************************************************************** */
 
 struct Env_t {
@@ -37,8 +45,15 @@ struct Env_t {
   double *square_angle;
   SDL_KeyCode *key_settings;
   uint current_pos;
-  SDL_Texture *button_north_texture;
+  SDL_Texture *texture_menu;
+  SDL_Texture *texture_random;
+  SDL_Texture *texture_shuffle;
+  SDL_Texture *texture_solve;
+  SDL_Texture *texture_undo;
+  SDL_Texture *texture_redo;
+  SDL_Texture *texture_quit;
   SDL_Rect* menu;
+  SDL_Rect* random;
   SDL_Rect* shuffle;
   SDL_Rect* solve;
   SDL_Rect* undo;
@@ -76,6 +91,7 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, game g) {
   env->square_angle = malloc(nb_cases * sizeof(double));
   env->menu = malloc(sizeof(SDL_Rect));
   env->shuffle = malloc(sizeof(SDL_Rect));
+  env->random = malloc(sizeof(SDL_Rect));
   env->solve = malloc(sizeof(SDL_Rect));
   env->undo = malloc(sizeof(SDL_Rect));
   env->redo = malloc(sizeof(SDL_Rect));
@@ -115,10 +131,34 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, game g) {
     env->key_settings[i] = default_keys[i];
   }
   env->current_pos = 0;
-  return env;
-  env->button_north_texture = IMG_LoadTexture(ren, PIXEL);
-  if (!env->button_north_texture)
-    ERROR("IMG_LoadTexture: %s\n", PIXEL);
+  
+  env->texture_menu = IMG_LoadTexture(ren, IMG_MENU);
+  if (!env->texture_menu)
+    ERROR("IMG_LoadTexture: %s\n", IMG_MENU);
+
+  env->texture_shuffle = IMG_LoadTexture(ren, IMG_SHUFFLE);
+  if (!env->texture_shuffle)
+    ERROR("IMG_LoadTextue: %s\n", IMG_SHUFFLE);
+
+  env->texture_undo = IMG_LoadTexture(ren, IMG_UNDO);
+  if (!env->texture_menu)
+    ERROR("IMG_LoadTexture: %s\n", IMG_UNDO);
+
+  env->texture_redo = IMG_LoadTexture(ren, IMG_REDO);
+  if (!env->texture_menu)
+    ERROR("IMG_LoadTexture: %s\n", IMG_REDO);
+
+  env->texture_random = IMG_LoadTexture(ren, IMG_RANDOM);
+  if (!env->texture_menu)
+    ERROR("IMG_LoadTexture: %s\n", IMG_RANDOM);
+
+  env->texture_solve = IMG_LoadTexture(ren, IMG_SOLVE);
+  if (!env->texture_menu)
+    ERROR("IMG_LoadTexture: %s\n", IMG_SOLVE);
+
+  env->texture_quit = IMG_LoadTexture(ren, IMG_QUIT);
+  if (!env->texture_quit)
+    ERROR("IMG_LoadTexture: %s\n", IMG_QUIT);
   return env;
 }
 
@@ -188,46 +228,53 @@ void render(game g, SDL_Window *win, SDL_Renderer *ren, Env *env) {
     } else {
       SDL_RenderCopyEx(ren, env->corner, NULL, &env->square_rect[i],
                        env->square_angle[i], NULL, SDL_FLIP_NONE);
-    }
-    
+    }  
   }
-  int button_width = round(total_width / 3);
-  
-  env->menu->x = start_x;
-  env->menu->y = start_y + total_height;
-  env->menu->w = (total_width) / 3;
-  env->menu->h = img_size / 2;
-  SDL_RenderCopy(ren, env->button_north_texture, NULL, env->menu);
 
-  env->shuffle->x = start_x + button_width;
-  env->shuffle->y = start_y + total_height;
-  env->shuffle->w = (total_width) / 3;
-  env->shuffle->h = img_size / 2;
-  SDL_RenderCopy(ren, env->button_north_texture, NULL, env->shuffle);
-
-  env->solve->x = start_x + 2 * button_width;
-  env->solve->y = start_y + total_height;
-  env->solve->w = (total_width) / 3;
-  env->solve->h = img_size / 2;
-  SDL_RenderCopy(ren, env->button_north_texture, NULL, env->solve);
+  int button_width_first = round(total_width / 4);
+  int button_width_second = round(total_width / 3);
 
   env->undo->x = start_x;
-  env->undo->y = start_y + total_height + img_size / 2;
-  env->undo->w = (total_width) / 3;
+  env->undo->y = start_y + total_height;
+  env->undo->w = (total_width) / 4;
   env->undo->h = img_size / 2;
-  SDL_RenderCopy(ren, env->button_north_texture, NULL, env->undo);
+  SDL_RenderCopy(ren, env->texture_undo, NULL, env->undo);
 
-  env->redo->x = start_x + button_width;
-  env->redo->y = start_y + total_height + img_size / 2;
-  env->redo->w = (total_width) / 3;
+  env->redo->x = start_x + button_width_first;
+  env->redo->y = start_y + total_height;
+  env->redo->w = (total_width) / 4;
   env->redo->h = img_size / 2;
-  SDL_RenderCopy(ren, env->button_north_texture, NULL, env->redo);
+  SDL_RenderCopy(ren, env->texture_redo, NULL, env->redo);
 
-  env->quit->x = start_x + 2 * button_width;
+  env->shuffle->x = start_x + 2 * button_width_first;
+  env->shuffle->y = start_y + total_height;
+  env->shuffle->w = (total_width) / 4;
+  env->shuffle->h = img_size / 2;
+  SDL_RenderCopy(ren, env->texture_shuffle, NULL, env->shuffle);
+
+  env->menu->x = start_x + 3 * button_width_first;
+  env->menu->y = start_y + total_height;
+  env->menu->w = (total_width) / 4;
+  env->menu->h = img_size / 2;
+  SDL_RenderCopy(ren, env->texture_menu, NULL, env->menu);
+
+  env->random->x = start_x;
+  env->random->y = start_y + total_height + img_size / 2;
+  env->random->w = (total_width) / 3;
+  env->random->h = img_size / 2;
+  SDL_RenderCopy(ren, env->texture_random, NULL, env->random);
+
+  env->solve->x = start_x + button_width_second;
+  env->solve->y = start_y + total_height + img_size / 2;
+  env->solve->w = (total_width) / 3;
+  env->solve->h = img_size / 2;
+  SDL_RenderCopy(ren, env->texture_solve, NULL, env->solve);
+
+  env->quit->x = start_x + 2 * button_width_second;
   env->quit->y = start_y + total_height + img_size / 2;
   env->quit->w = (total_width) / 3;
   env->quit->h = img_size / 2;
-  SDL_RenderCopy(ren, env->button_north_texture, NULL, env->quit);
+  SDL_RenderCopy(ren, env->texture_quit, NULL, env->quit);
 
   draw_highlight(ren, &env->square_rect[env->current_pos],3);
 }
