@@ -481,7 +481,7 @@ static void render_settings(SDL_Window *main_win) {
 
     SDL_Color white = {255, 255, 255, 255};
 
-    const char *settings_text[] = {
+    char *settings_text[] = {
         "GAME SETTINGS",
         "--------------------------------",
         "Left Click  - Rotate piece left",
