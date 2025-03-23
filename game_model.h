@@ -33,7 +33,7 @@ typedef struct Env_t Env;
 /* **************************************************************** */
 
 Env * init(SDL_Window* win, SDL_Renderer* ren, game g);
-void render(game g, SDL_Window* win, SDL_Renderer* ren, Env * env);
+void render(SDL_Window* win, SDL_Renderer* ren, Env * env);
 void clean(SDL_Window* win, SDL_Renderer* ren, Env * env);
 bool process(SDL_Window* win, SDL_Renderer* ren, Env * env, SDL_Event * e);
 

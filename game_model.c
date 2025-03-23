@@ -181,7 +181,7 @@ static void draw_highlight(SDL_Renderer *ren, SDL_Rect *rect, int thickness) {
     SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
 }
 
-void render(game g, SDL_Window *win, SDL_Renderer *ren, Env *env) {
+void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
   int win_width, win_height;
   SDL_GetWindowSize(win, &win_width, &win_height);
 
@@ -213,16 +213,16 @@ void render(game g, SDL_Window *win, SDL_Renderer *ren, Env *env) {
     int row = i / nb_cols;
     int col = i % nb_cols;
     env->square_angle[i] = game_get_piece_orientation(env->g,row,col) * 90.0;
-    if (game_get_piece_shape(g, row, col) == TEE) {
+    if (game_get_piece_shape(env->g, row, col) == TEE) {
       SDL_RenderCopyEx(ren, env->tee, NULL, &env->square_rect[i],
                        env->square_angle[i], NULL, SDL_FLIP_NONE);
-    } else if (game_get_piece_shape(g, row, col) == SEGMENT) {
+    } else if (game_get_piece_shape(env->g, row, col) == SEGMENT) {
       SDL_RenderCopyEx(ren, env->segment, NULL, &env->square_rect[i],
                        env->square_angle[i], NULL, SDL_FLIP_NONE);
-    } else if (game_get_piece_shape(g, row, col) == ENDPOINT) {
+    } else if (game_get_piece_shape(env->g, row, col) == ENDPOINT) {
       SDL_RenderCopyEx(ren, env->endpoint, NULL, &env->square_rect[i],
                        env->square_angle[i], NULL, SDL_FLIP_NONE);
-    } else if (game_get_piece_shape(g, row, col) == CROSS) {
+    } else if (game_get_piece_shape(env->g, row, col) == CROSS) {
       SDL_RenderCopyEx(ren, env->cross, NULL, &env->square_rect[i],
                        env->square_angle[i], NULL, SDL_FLIP_NONE);
     } else {
@@ -409,9 +409,11 @@ static void detect_execute_action(Env *env, int x, int y){
       button_x = (x-env->random->x) / (env->random->w);
       switch (button_x){
       case 0:
+        //env->g = game_random()
         printf("Random\n");
         break;
       case 1:
+        game_solve(env->g);
         printf("Solve\n");
         break;
       case 2:

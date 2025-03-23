@@ -58,7 +58,7 @@ int main(int argc, char* argv[]) {
     SDL_RenderClear(ren);
 
     /* render all what you want */
-    render(g, win, ren, env);
+    render(win, ren, env);
     SDL_RenderPresent(ren);
     SDL_Delay(100);
   }
