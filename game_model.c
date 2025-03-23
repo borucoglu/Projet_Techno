@@ -23,14 +23,14 @@
 #define shape_CROSS "res/canard.jpg"
 #define NB_INTERACTIONS 11
 
-#define IMG_MENU "res/ImagesButtons/Menu.png"
-#define IMG_QUIT "res/ImagesButtons/Quit.png"
-#define IMG_RANDOM "res/ImagesButtons/Random.png"
 #define IMG_SHUFFLE "res/ImagesButtons/Shuffle.png"
 #define IMG_SOLVE "res/ImagesButtons/Solve.png"
 #define IMG_REDO "res/ImagesButtons/Redo.png"
 #define IMG_UNDO "res/ImagesButtons/Undo.png"
-#define IMG_SETTINGS "res/settings.png"
+
+#define IMG_MENU "res/ImagesIcons/menu.png"
+#define IMG_SETTINGS "res/ImagesIcons/settings.png"
+#define IMG_QUIT "res/ImagesIcons/quit.png"
 
 /* **************************************************************** */
 
@@ -47,7 +47,6 @@ struct Env_t {
   SDL_KeyCode *key_settings;
   uint current_pos;
   SDL_Texture *texture_menu;
-  SDL_Texture *texture_random;
   SDL_Texture *texture_shuffle;
   SDL_Texture *texture_solve;
   SDL_Texture *texture_undo;
@@ -55,7 +54,6 @@ struct Env_t {
   SDL_Texture *texture_quit;
   SDL_Texture *texture_settings;
   SDL_Rect* menu;
-  SDL_Rect* random;
   SDL_Rect* shuffle;
   SDL_Rect* solve;
   SDL_Rect* undo;
@@ -89,12 +87,10 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, game g) {
 
   env->g = g;
   uint nb_cases = game_nb_cols(g) * game_nb_rows(g);
-
   env->square_rect = malloc(nb_cases * sizeof(SDL_Rect));
   env->square_angle = malloc(nb_cases * sizeof(double));
   env->menu = malloc(sizeof(SDL_Rect));
   env->shuffle = malloc(sizeof(SDL_Rect));
-  env->random = malloc(sizeof(SDL_Rect));
   env->solve = malloc(sizeof(SDL_Rect));
   env->undo = malloc(sizeof(SDL_Rect));
   env->redo = malloc(sizeof(SDL_Rect));
@@ -151,10 +147,6 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, game g) {
   env->texture_redo = IMG_LoadTexture(ren, IMG_REDO);
   if (!env->texture_menu)
     ERROR("IMG_LoadTexture: %s\n", IMG_REDO);
-
-  env->texture_random = IMG_LoadTexture(ren, IMG_RANDOM);
-  if (!env->texture_menu)
-    ERROR("IMG_LoadTexture: %s\n", IMG_RANDOM);
 
   env->texture_solve = IMG_LoadTexture(ren, IMG_SOLVE);
   if (!env->texture_menu)
@@ -240,8 +232,7 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
     }  
   }
 
-  int button_width_first = round(total_width / 4);
-  int button_width_second = round(total_width / 3);
+  int button_width = round(total_width / 4);
 
   env->undo->x = start_x;
   env->undo->y = start_y + total_height;
@@ -249,48 +240,43 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
   env->undo->h = img_size / 2;
   SDL_RenderCopy(ren, env->texture_undo, NULL, env->undo);
 
-  env->redo->x = start_x + button_width_first;
+  env->redo->x = start_x + button_width;
   env->redo->y = start_y + total_height;
   env->redo->w = (total_width) / 4;
   env->redo->h = img_size / 2;
   SDL_RenderCopy(ren, env->texture_redo, NULL, env->redo);
 
-  env->shuffle->x = start_x + 2 * button_width_first;
+  env->shuffle->x = start_x + 2 * button_width;
   env->shuffle->y = start_y + total_height;
   env->shuffle->w = (total_width) / 4;
   env->shuffle->h = img_size / 2;
   SDL_RenderCopy(ren, env->texture_shuffle, NULL, env->shuffle);
 
-  env->menu->x = start_x + 3 * button_width_first;
-  env->menu->y = start_y + total_height;
-  env->menu->w = (total_width) / 4;
-  env->menu->h = img_size / 2;
-  SDL_RenderCopy(ren, env->texture_menu, NULL, env->menu);
-
-  env->random->x = start_x;
-  env->random->y = start_y + total_height + img_size / 2;
-  env->random->w = (total_width) / 3;
-  env->random->h = img_size / 2;
-  SDL_RenderCopy(ren, env->texture_random, NULL, env->random);
-
-  env->solve->x = start_x + button_width_second;
-  env->solve->y = start_y + total_height + img_size / 2;
-  env->solve->w = (total_width) / 3;
+  env->solve->x = start_x + 3 * button_width;
+  env->solve->y = start_y + total_height;
+  env->solve->w = (total_width) / 4;
   env->solve->h = img_size / 2;
   SDL_RenderCopy(ren, env->texture_solve, NULL, env->solve);
 
-  env->quit->x = start_x + 2 * button_width_second;
-  env->quit->y = start_y + total_height + img_size / 2;
-  env->quit->w = (total_width) / 3;
-  env->quit->h = img_size / 2;
-  SDL_RenderCopy(ren, env->texture_quit, NULL, env->quit);
-
   int margin = 10;
+
+  env->menu->x = win_width - img_size + margin;
+  env->menu->y = margin;
+  env->menu->w = img_size / 1.5;
+  env->menu->h = img_size / 1.5;
+  SDL_RenderCopy(ren, env->texture_menu, NULL, env->menu);
+
   env->settings->x = win_width - img_size + margin;
-  env->settings->y = margin;
+  env->settings->y = margin + img_size;
   env->settings->w = img_size  / 1.5;
-  env->settings->h =img_size / 1.5;
+  env->settings->h = img_size / 1.5;
   SDL_RenderCopy(ren, env->texture_settings, NULL, env->settings);
+
+  env->quit->x = win_width - img_size + margin;
+  env->quit->y = margin + 2*img_size;
+  env->quit->w = img_size / 1.5;
+  env->quit->h = img_size / 1.5;
+  SDL_RenderCopy(ren, env->texture_quit, NULL, env->quit);
 
 
   draw_highlight(ren, &env->square_rect[env->current_pos],3);
@@ -388,12 +374,8 @@ static void execute_move(Env *env, moves pressed_key) {
 static void detect_execute_action(Env *env, int x, int y){
     int nb_cols = game_nb_cols(env->g);
     int nb_rows = game_nb_rows(env->g);
-    int button_y = y / (env->undo->y + env->undo->h);
-    int button_x;
-    switch (button_y){
-    case 0:
-      button_x = (x-env->undo->x) / (env->undo->w);
-      switch (button_x){
+    int button_x = (x-env->undo->x) / (env->undo->w);
+    switch (button_x){
       case 0:
         game_undo(env->g);
         for (int i = 0; i < nb_cols; i++) {
@@ -416,32 +398,11 @@ static void detect_execute_action(Env *env, int x, int y){
         game_shuffle_orientation(env->g);
         break;
       case 3:
-        printf("Menu\n");
-        break;
-      default:
-        break;
-      }
-      break;
-    case 1:
-      button_x = (x-env->random->x) / (env->random->w);
-      switch (button_x){
-      case 0:
-        //env->g = game_random()
-        printf("Random\n");
-        break;
-      case 1:
         game_solve(env->g);
-        printf("Solve\n");
-        break;
-      case 2:
-        printf("Quit\n");
         break;
       default:
         break;
       }
-    default:
-      break;
-    }
 }
 
 static void render_settings(SDL_Window *main_win) {
@@ -534,7 +495,190 @@ static void render_settings(SDL_Window *main_win) {
     SDL_DestroyWindow(settings_win);
 }
 
+static game render_menu(SDL_Window *main_win){
+  // Init
+    int win_width, win_height;
+    SDL_GetWindowSize(main_win, &win_width, &win_height);
+    win_width = win_width/2;
+    win_height = win_height/2;
+    SDL_Window *menu_win = SDL_CreateWindow("Settings",
+                                                SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+                                                win_width, win_height, SDL_WINDOW_SHOWN);
+    if (!menu_win) {
+        printf("Erreur SDL_CreateWindow: %s\n", SDL_GetError());
+        return NULL;
+    }
 
+    SDL_Renderer *menu_ren = SDL_CreateRenderer(menu_win, -1, SDL_RENDERER_ACCELERATED);
+    if (!menu_ren) {
+        printf("Erreur SDL_CreateRenderer: %s\n", SDL_GetError());
+        SDL_DestroyWindow(menu_win);
+        return NULL;
+    }
+
+    if (TTF_Init() == -1) {
+        printf("Erreur TTF_Init: %s\n", TTF_GetError());
+        SDL_DestroyRenderer(menu_ren);
+        SDL_DestroyWindow(menu_win);
+        return NULL;
+    }
+
+    TTF_Font *font = TTF_OpenFont("res/Arimo-Regular.ttf", 24);
+    if (!font) {
+        printf("Erreur TTF_OpenFont: %s\n", TTF_GetError());
+        TTF_Quit();
+        SDL_DestroyRenderer(menu_ren);
+        SDL_DestroyWindow(menu_win);
+        return NULL;
+    }
+
+    int case_height = round((win_height - 20)/10);
+    int case_width = win_width - 40;
+    SDL_Rect import = {20, 10, case_width, case_height};
+    SDL_Rect options[6] = {{20, (3*case_height)+10, (case_width/2)-20, case_height},
+                            {(case_width/2)+10, (3*case_height)+10, (case_width/2)-20, case_height},
+                            {20, (4.5*case_height)+10, (case_width/2)-20, case_height},
+                            {(case_width/2)+10, (4.5*case_height)+10, (case_width/2)-20, case_height},
+                            {20, (6*case_height)+10, (case_width/2)-20, case_height},
+                            {(case_width/2)+10, (6*case_height)+10, (case_width/2)-20, case_height}};
+    SDL_Rect create = {20, (9*case_height), case_width, case_height};
+
+    // Process
+    char inputs[6][10] = {"", "", "", "", "", ""};
+    bool running = true;
+    bool isTouched[8] = {0, 0, 0, 0, 0, 0, 0};
+    SDL_Event e;
+
+    
+    while (running) {
+        while (SDL_PollEvent(&e)) {
+            if (e.type == SDL_QUIT || 
+                (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_ESCAPE) ||
+                (e.type == SDL_WINDOWEVENT && e.window.event == SDL_WINDOWEVENT_CLOSE)) {
+                running = false;
+            }
+
+            if (e.type == SDL_MOUSEBUTTONDOWN){
+              int x = e.button.x, y = e.button.y;
+              if (x >= import.x && x <= import.x + import.w &&
+                  y >= import.y && y <= import.y + import.h){
+                    isTouched[0] = 1;
+              } else if (x >= create.x && x <= create.x + create.w &&
+                        y >= create.y && y <= create.y + create.h){
+                     // Clean
+                     TTF_CloseFont(font);
+                     TTF_Quit();
+                     SDL_DestroyRenderer(menu_ren);
+                     SDL_DestroyWindow(menu_win);
+                     game g = game_random(strtol(inputs[0], NULL, 10),
+                                               strtol(inputs[1], NULL, 10),
+                                               strtol(inputs[2], NULL, 10),
+                                               strtol(inputs[3], NULL, 10),
+                                               strtol(inputs[4], NULL, 10));
+                      if (strtol(inputs[5], NULL, 10) == 1) game_shuffle_orientation(g);
+                      return g;
+              } else {
+                for (int i = 0; i < 6; i++){
+                  if (x >= options[i].x && x <= options[i].x + options[i].w &&
+                    y >= options[i].y && y <= options[i].y + options[i].h){
+                      isTouched[i+1] = 1;
+                  }
+                }
+              }
+            }
+
+            if (isTouched[0]){
+              printf("import\n");
+              isTouched[0] = 0;
+            } 
+
+            for (int i = 0; i < 6; i++){
+              if (isTouched[i+1]){
+                if (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_BACKSPACE && strlen(inputs[i]) > 0){
+                  inputs[i][strlen(inputs[i])-1] = '\0';
+                  isTouched[i+1] = 0;
+                }
+                if (e.type == SDL_TEXTINPUT){
+                  if (i == 2 || i == 5){
+                    if (strlen(inputs[i]) < 1 && e.text.text[0] >= '0' && e.text.text[0] <= '1'){
+                      inputs[i][strlen(inputs[i])] = e.text.text[0];
+                      inputs[i][strlen(inputs[i])+1] = '\0';
+                      isTouched[i+1] = 0;
+                    }
+                  } else {
+                    if (strlen(inputs[i]) < 10 && e.text.text[0] >= '0' && e.text.text[0] <= '9'){
+                      inputs[i][strlen(inputs[i])] = e.text.text[0];
+                      inputs[i][strlen(inputs[i])+1] = '\0';
+                      isTouched[i+1] = 0;
+                    }
+                  }
+                }
+              }
+            }
+          }
+
+      // Render
+      SDL_Color color = {255, 255, 255, 255};
+
+
+      SDL_SetRenderDrawColor(menu_ren, 0, 255, 0, 255);
+      for (int i = 0; i < 6; i++){
+        SDL_RenderFillRect(menu_ren, &options[i]);
+      }
+
+      SDL_SetRenderDrawColor(menu_ren, 0, 0, 0, 255);
+      SDL_RenderClear(menu_ren);
+      
+      SDL_RenderDrawRect(menu_ren, &import);
+      for (int i = 0; i < 6; i++){
+        SDL_RenderDrawRect(menu_ren, &options[i]);
+      }
+      SDL_RenderDrawRect(menu_ren, &create);
+
+      SDL_Surface *importSurface = TTF_RenderText_Solid(font, "Import your game", color);
+      SDL_Surface *optionsSurface[6];
+      optionsSurface[0] = TTF_RenderText_Solid(font, strlen(inputs[0]) != 0 ? inputs[0] : "Nb_rows", color);
+      optionsSurface[1] = TTF_RenderText_Solid(font, strlen(inputs[1]) != 0 ? inputs[1] : "Nb_cols", color);
+      optionsSurface[2] = TTF_RenderText_Solid(font, strlen(inputs[2]) != 0 ? inputs[2] : "Wrapping", color);
+      optionsSurface[3] = TTF_RenderText_Solid(font, strlen(inputs[3]) != 0 ? inputs[3] : "Nb_empty", color);
+      optionsSurface[4] = TTF_RenderText_Solid(font, strlen(inputs[4]) != 0 ? inputs[4] : "Nb_extra", color);
+      optionsSurface[5] = TTF_RenderText_Solid(font, strlen(inputs[5]) != 0 ? inputs[5] : "Shuffle", color);
+      SDL_Surface *createSurface = TTF_RenderText_Solid(font, "Create your game", color);
+
+      SDL_Texture *importTexture = SDL_CreateTextureFromSurface(menu_ren, importSurface);
+      SDL_Texture *optionsTexture[6];
+      for (int i = 0; i < 6; i++){
+        optionsTexture[i] = SDL_CreateTextureFromSurface(menu_ren, optionsSurface[i]);
+      }
+      SDL_Texture *createTexture = SDL_CreateTextureFromSurface(menu_ren, createSurface);
+
+      SDL_RenderCopy(menu_ren, importTexture, NULL, &import);
+      for (int i = 0; i < 6; i++){
+        SDL_RenderCopy(menu_ren, optionsTexture[i], NULL, &options[i]);
+      }
+      SDL_RenderCopy(menu_ren, createTexture, NULL, &create);
+
+      SDL_FreeSurface(importSurface);
+      for (int i = 0; i < 6; i++){
+        SDL_FreeSurface(optionsSurface[i]);
+      }
+      SDL_FreeSurface(createSurface);
+
+      SDL_DestroyTexture(importTexture);
+      for (int i = 0; i < 6; i++){
+        SDL_DestroyTexture(optionsTexture[i]);
+      }
+      SDL_DestroyTexture(createTexture);
+
+      SDL_RenderPresent(menu_ren);
+    }
+
+    // Clean
+    TTF_CloseFont(font);
+    TTF_Quit();
+    SDL_DestroyRenderer(menu_ren);
+    SDL_DestroyWindow(menu_win);
+}
 
 bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
   if (e->type == SDL_QUIT) {
@@ -571,12 +715,16 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
         mouse_y >= env->settings->y && mouse_y <= env->settings->y + env->settings->h) {
           render_settings(win);
     }
+    if (mouse_x >= env->menu->x && mouse_x <= env->menu->x + env->menu->w &&
+      mouse_y >= env->menu->y && mouse_y <= env->menu->y + env->menu->h) {
+          env->g = render_menu(win);
+  }
 
     SDL_Rect buttons_area;
     buttons_area.x = env->undo->x;
     buttons_area.y = env->undo->y;
-    buttons_area.w = env->quit->x + env->quit->w;
-    buttons_area.h = env->quit->y + env->quit->h;
+    buttons_area.w = env->solve->x + env->solve->w;
+    buttons_area.h = env->solve->y + env->solve->h;
     if (mouse_x >= buttons_area.x && mouse_x <= buttons_area.w &&
       mouse_y >= buttons_area.y && mouse_y <= buttons_area.h){
         detect_execute_action(env, mouse_x, mouse_y);
