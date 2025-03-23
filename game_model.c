@@ -30,6 +30,7 @@
 #define IMG_SOLVE "res/ImagesButtons/Solve.png"
 #define IMG_REDO "res/ImagesButtons/Redo.png"
 #define IMG_UNDO "res/ImagesButtons/Undo.png"
+#define IMG_SETTINGS "res/settings.png"
 
 /* **************************************************************** */
 
@@ -52,6 +53,7 @@ struct Env_t {
   SDL_Texture *texture_undo;
   SDL_Texture *texture_redo;
   SDL_Texture *texture_quit;
+  SDL_Texture *texture_settings;
   SDL_Rect* menu;
   SDL_Rect* random;
   SDL_Rect* shuffle;
@@ -59,6 +61,7 @@ struct Env_t {
   SDL_Rect* undo;
   SDL_Rect* redo;
   SDL_Rect* quit;
+  SDL_Rect* settings;
 };
 
 typedef enum moves_s {
@@ -96,6 +99,7 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, game g) {
   env->undo = malloc(sizeof(SDL_Rect));
   env->redo = malloc(sizeof(SDL_Rect));
   env->quit = malloc(sizeof(SDL_Rect));
+  env->settings = malloc(sizeof(SDL_Rect));
   for (uint i = 0; i < nb_cases; i++) {
     env->square_angle[i] = 0;
   }
@@ -159,6 +163,11 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, game g) {
   env->texture_quit = IMG_LoadTexture(ren, IMG_QUIT);
   if (!env->texture_quit)
     ERROR("IMG_LoadTexture: %s\n", IMG_QUIT);
+
+  
+  env->texture_settings = IMG_LoadTexture(ren, IMG_SETTINGS);
+  if (!env->texture_quit)
+    ERROR("IMG_LoadTexture: %s\n", IMG_SETTINGS);
   return env;
 }
 
@@ -275,6 +284,14 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
   env->quit->w = (total_width) / 3;
   env->quit->h = img_size / 2;
   SDL_RenderCopy(ren, env->texture_quit, NULL, env->quit);
+
+  int margin = 10;
+  env->settings->x = win_width - img_size + margin;
+  env->settings->y = margin;
+  env->settings->w = img_size  / 1.5;
+  env->settings->h =img_size / 1.5;
+  SDL_RenderCopy(ren, env->texture_settings, NULL, env->settings);
+
 
   draw_highlight(ren, &env->square_rect[env->current_pos],3);
 }
@@ -427,6 +444,98 @@ static void detect_execute_action(Env *env, int x, int y){
     }
 }
 
+static void render_settings(SDL_Window *main_win) {
+    int win_width, win_height;
+    SDL_GetWindowSize(main_win, &win_width, &win_height);
+
+    SDL_Window *settings_win = SDL_CreateWindow("Settings",
+                                                SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+                                                win_width, win_height, SDL_WINDOW_SHOWN);
+    if (!settings_win) {
+        printf("Erreur SDL_CreateWindow: %s\n", SDL_GetError());
+        return;
+    }
+
+    SDL_Renderer *settings_ren = SDL_CreateRenderer(settings_win, -1, SDL_RENDERER_ACCELERATED);
+    if (!settings_ren) {
+        printf("Erreur SDL_CreateRenderer: %s\n", SDL_GetError());
+        SDL_DestroyWindow(settings_win);
+        return;
+    }
+
+    if (TTF_Init() == -1) {
+        printf("Erreur TTF_Init: %s\n", TTF_GetError());
+        SDL_DestroyRenderer(settings_ren);
+        SDL_DestroyWindow(settings_win);
+        return;
+    }
+
+    TTF_Font *font = TTF_OpenFont("res/Arimo-Regular.ttf", 24);
+    if (!font) {
+        printf("Erreur TTF_OpenFont: %s\n", TTF_GetError());
+        TTF_Quit();
+        SDL_DestroyRenderer(settings_ren);
+        SDL_DestroyWindow(settings_win);
+        return;
+    }
+
+    SDL_Color white = {255, 255, 255, 255};
+
+    const char *settings_text[] = {
+        "GAME SETTINGS",
+        "--------------------------------",
+        "Left Click  - Rotate piece left",
+        "Right Click - Rotate piece right",
+        "Arrow Keys  - Move selection",
+        "A           - Rotate left (like Left Click)",
+        "E           - Rotate right (like Right Click)",
+        "U           - Undo last move",
+        "R           - Redo last undone move",
+        "S           - Shuffle pieces",
+        "",
+    };
+
+    int num_lines = 10;
+
+    bool running = true;
+    SDL_Event e;
+    
+    while (running) {
+        while (SDL_PollEvent(&e)) {
+            if (e.type == SDL_QUIT || 
+                (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_ESCAPE) ||
+                (e.type == SDL_WINDOWEVENT && e.window.event == SDL_WINDOWEVENT_CLOSE)) {
+                running = false;
+            }
+        }
+
+        SDL_SetRenderDrawColor(settings_ren, 0, 0, 0, 255);
+        SDL_RenderClear(settings_ren);
+
+        int y_offset = 50; 
+        for (int i = 0; i < num_lines; i++) {
+            SDL_Surface *text_surface = TTF_RenderText_Solid(font, settings_text[i], white);
+            if (text_surface) {
+                SDL_Texture *text_texture = SDL_CreateTextureFromSurface(settings_ren, text_surface);
+                SDL_Rect text_rect = {50, y_offset, text_surface->w, text_surface->h};
+                SDL_RenderCopy(settings_ren, text_texture, NULL, &text_rect);
+                y_offset += text_surface->h + 10;
+                SDL_FreeSurface(text_surface);
+                SDL_DestroyTexture(text_texture);
+            }
+        }
+
+        SDL_RenderPresent(settings_ren);
+    }
+
+    TTF_CloseFont(font);
+    TTF_Quit();
+    SDL_DestroyRenderer(settings_ren);
+    SDL_DestroyWindow(settings_win);
+}
+
+
+
 bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
   if (e->type == SDL_QUIT) {
     return true;
@@ -456,6 +565,11 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
 
         break;
       }
+    }
+
+    if (mouse_x >= env->settings->x && mouse_x <= env->settings->x + env->settings->w &&
+        mouse_y >= env->settings->y && mouse_y <= env->settings->y + env->settings->h) {
+          render_settings(win);
     }
 
     SDL_Rect buttons_area;
