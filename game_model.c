@@ -190,7 +190,7 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
   int nb_rows = game_nb_rows(env->g);
   int nb_cases = nb_cols * nb_rows;
 
-  int img_size = win_width / (2 * nb_cols);
+  int img_size = win_width / (nb_cols + 4);
   int space = 0;
 
   int total_width = nb_cols * (img_size + space) - space;
@@ -495,175 +495,217 @@ static void render_settings(SDL_Window *main_win) {
     SDL_DestroyWindow(settings_win);
 }
 
-static game render_menu(SDL_Window *main_win){
-  // Init
-  game g;
-  int win_width, win_height;
-  SDL_GetWindowSize(main_win, &win_width, &win_height);
-  win_width = win_width/2;
-  win_height = win_height/2;
-  SDL_Window *menu_win = SDL_CreateWindow("Settings", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, win_width, win_height, SDL_WINDOW_SHOWN);
+static game render_menu(SDL_Window *main_win) {
+    // Init
+    game g;
+    int win_width, win_height;
+    SDL_GetWindowSize(main_win, &win_width, &win_height);
+    win_width = win_width/2;
+    win_height = win_height/2;
+    SDL_Window *menu_win = SDL_CreateWindow("Settings", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, win_width, win_height, SDL_WINDOW_SHOWN);
 
-  if (!menu_win) {
-    printf("Erreur SDL_CreateWindow: %s\n", SDL_GetError());
-    return NULL;
-  }
+    if (!menu_win) {
+        printf("Erreur SDL_CreateWindow: %s\n", SDL_GetError());
+        return NULL;
+    }
 
-  SDL_Renderer *menu_ren = SDL_CreateRenderer(menu_win, -1, SDL_RENDERER_ACCELERATED);
-  if (!menu_ren) {
-    printf("Erreur SDL_CreateRenderer: %s\n", SDL_GetError());
-    SDL_DestroyWindow(menu_win);
-    return NULL;
-  }
+    SDL_Renderer *menu_ren = SDL_CreateRenderer(menu_win, -1, SDL_RENDERER_ACCELERATED);
+    if (!menu_ren) {
+        printf("Erreur SDL_CreateRenderer: %s\n", SDL_GetError());
+        SDL_DestroyWindow(menu_win);
+        return NULL;
+    }
 
-  if (TTF_Init() == -1) {
-    printf("Erreur TTF_Init: %s\n", TTF_GetError());
-    SDL_DestroyRenderer(menu_ren);
-    SDL_DestroyWindow(menu_win);
-    return NULL;
-  }
+    if (TTF_Init() == -1) {
+        printf("Erreur TTF_Init: %s\n", TTF_GetError());
+        SDL_DestroyRenderer(menu_ren);
+        SDL_DestroyWindow(menu_win);
+        return NULL;
+    }
 
-  TTF_Font *font = TTF_OpenFont("res/Arimo-Regular.ttf", 24);
-  if (!font) {
-    printf("Erreur TTF_OpenFont: %s\n", TTF_GetError());
+    TTF_Font *font = TTF_OpenFont("res/Arimo-Regular.ttf", 24);
+    if (!font) {
+        font = TTF_OpenFont("res/Arimo-Regular.ttf", 24);
+        if (!font) {
+            printf("Erreur TTF_OpenFont: %s\n", TTF_GetError());
+            TTF_Quit();
+            SDL_DestroyRenderer(menu_ren);
+            SDL_DestroyWindow(menu_win);
+            return NULL;
+        }
+    }
+
+    int case_height = round((win_height - 20)/10);
+    int case_width = win_width - 40;
+    SDL_Rect import = {20, 10, case_width, case_height};
+    SDL_Rect options[6] = {
+        {20, (3*case_height)+10, (case_width/2)-20, case_height},
+        {(case_width/2)+10, (3*case_height)+10, (case_width/2)-20, case_height},
+        {20, (4.5*case_height)+10, (case_width/2)-20, case_height},
+        {(case_width/2)+10, (4.5*case_height)+10, (case_width/2)-20, case_height},
+        {20, (6*case_height)+10, (case_width/2)-20, case_height},
+        {(case_width/2)+10, (6*case_height)+10, (case_width/2)-20, case_height}
+    };
+    SDL_Rect create = {20, (9*case_height), case_width, case_height};
+
+    // Process
+    char inputs[6][10] = {"", "", "", "", "", ""};
+    bool running = true;
+    bool isTouched[8] = {0, 0, 0, 0, 0, 0, 0};
+    SDL_Event e;
+
+    while (running) {
+        while (SDL_PollEvent(&e)) {
+            if (e.type == SDL_QUIT || 
+                (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_ESCAPE) ||
+                (e.type == SDL_WINDOWEVENT && e.window.event == SDL_WINDOWEVENT_CLOSE)) {
+                running = false;
+                g = NULL;
+            }
+
+            if (e.type == SDL_MOUSEBUTTONDOWN) {
+                int x = e.button.x, y = e.button.y;
+                if (x >= import.x && x <= import.x + import.w &&
+                    y >= import.y && y <= import.y + import.h) {
+                    isTouched[0] = 1;
+                } else if (x >= create.x && x <= create.x + create.w && 
+                           y >= create.y && y <= create.y + create.h) {
+                    g = game_random(strtol(inputs[0], NULL, 10), 
+                                  strtol(inputs[1], NULL, 10), 
+                                  strtol(inputs[2], NULL, 10), 
+                                  strtol(inputs[3], NULL, 10), 
+                                  strtol(inputs[4], NULL, 10));
+                    if (strtol(inputs[5], NULL, 10) == 1) game_shuffle_orientation(g);
+                    running = false;
+                } else {
+                    for (int i = 0; i < 6; i++) {
+                        if (x >= options[i].x && x <= options[i].x + options[i].w && 
+                            y >= options[i].y && y <= options[i].y + options[i].h) {
+                            memset(isTouched, 0, sizeof(isTouched));
+                            isTouched[i+1] = 1;
+                        }
+                    }
+                }
+            }
+
+            if (isTouched[0]) {
+                printf("import\n");
+                isTouched[0] = 0;
+            } 
+
+            for (int i = 0; i < 6; i++) {
+                if (isTouched[i+1]) {
+                    if (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_BACKSPACE && strlen(inputs[i]) > 0) {
+                        inputs[i][strlen(inputs[i])-1] = '\0';
+                    }
+
+                    if (e.type == SDL_TEXTINPUT) {
+                        if (i == 2 || i == 5) { // Wrapping et Shuffle (0 ou 1)
+                            if (strlen(inputs[i]) < 1 && e.text.text[0] >= '0' && e.text.text[0] <= '1') {
+                                strcat(inputs[i], e.text.text);
+                            }
+                        } else { // Autres champs numériques
+                            if (strlen(inputs[i]) < 10 && e.text.text[0] >= '0' && e.text.text[0] <= '9') {
+                                strcat(inputs[i], e.text.text);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Render
+        SDL_Color color = {255, 255, 255, 255};
+        SDL_Color bg_color = {0, 0, 0, 255};
+        SDL_Color active_color = {100, 100, 255, 255};
+
+        SDL_SetRenderDrawColor(menu_ren, bg_color.r, bg_color.g, bg_color.b, bg_color.a);
+        SDL_RenderClear(menu_ren);
+        
+        // Dessiner les bordures
+        SDL_SetRenderDrawColor(menu_ren, 255, 255, 255, 255);
+        SDL_RenderDrawRect(menu_ren, &import);
+        for (int i = 0; i < 6; i++) {
+            if (isTouched[i+1]) {
+                SDL_SetRenderDrawColor(menu_ren, active_color.r, active_color.g, active_color.b, active_color.a);
+                SDL_RenderDrawRect(menu_ren, &options[i]);
+                SDL_SetRenderDrawColor(menu_ren, 255, 255, 255, 255);
+            } else {
+                SDL_RenderDrawRect(menu_ren, &options[i]);
+            }
+        }
+        SDL_RenderDrawRect(menu_ren, &create);
+
+        // Rendu du texte
+        const char* placeholders[6] = {"Nb_rows", "Nb_cols", "Wrapping", "Nb_empty", "Nb_extra", "Shuffle"};
+        
+        // Import
+        SDL_Surface *importSurface = TTF_RenderText_Solid(font, "Import your game", color);
+        SDL_Texture *importTexture = SDL_CreateTextureFromSurface(menu_ren, importSurface);
+        SDL_Rect importTextRect = import;
+        importTextRect.x += 10;
+        importTextRect.w -= 20;
+        if (importSurface) {
+            importTextRect.y += (import.h - importSurface->h) / 2;
+            SDL_RenderCopy(menu_ren, importTexture, NULL, &importTextRect);
+            SDL_FreeSurface(importSurface);
+            SDL_DestroyTexture(importTexture);
+        }
+
+        // Options
+        for (int i = 0; i < 6; i++) {
+            const char* text = strlen(inputs[i]) > 0 ? inputs[i] : placeholders[i];
+            SDL_Surface *optionSurface = TTF_RenderText_Solid(font, text, color);
+            SDL_Texture *optionTexture = SDL_CreateTextureFromSurface(menu_ren, optionSurface);
+            
+            SDL_Rect optionTextRect = options[i];
+            optionTextRect.x += 10;
+            optionTextRect.w -= 20;
+            
+            if (optionSurface) {
+                optionTextRect.y += (options[i].h - optionSurface->h) / 2;
+                SDL_RenderCopy(menu_ren, optionTexture, NULL, &optionTextRect);
+                
+                // Curseur visible quand le champ est actif (sans clignotement)
+                if (isTouched[i+1]) {
+                    int cursor_x = optionTextRect.x + (strlen(inputs[i]) > 0 ? optionSurface->w : 0);
+                    SDL_Rect cursor = {
+                        cursor_x,
+                        optionTextRect.y,
+                        2,
+                        optionTextRect.h
+                    };
+                    SDL_SetRenderDrawColor(menu_ren, 255, 255, 255, 255);
+                    SDL_RenderFillRect(menu_ren, &cursor);
+                }
+                
+                SDL_FreeSurface(optionSurface);
+                SDL_DestroyTexture(optionTexture);
+            }
+        }
+
+        // Create
+        SDL_Surface *createSurface = TTF_RenderText_Solid(font, "Create your game", color);
+        SDL_Texture *createTexture = SDL_CreateTextureFromSurface(menu_ren, createSurface);
+        SDL_Rect createTextRect = create;
+        createTextRect.x += 10;
+        createTextRect.w -= 20;
+        if (createSurface) {
+            createTextRect.y += (create.h - createSurface->h) / 2;
+            SDL_RenderCopy(menu_ren, createTexture, NULL, &createTextRect);
+            SDL_FreeSurface(createSurface);
+            SDL_DestroyTexture(createTexture);
+        }
+
+        SDL_RenderPresent(menu_ren);
+    }
+
+    // Clean
+    TTF_CloseFont(font);
     TTF_Quit();
     SDL_DestroyRenderer(menu_ren);
     SDL_DestroyWindow(menu_win);
-    return NULL;
-  }
-
-  int case_height = round((win_height - 20)/10);
-  int case_width = win_width - 40;
-  SDL_Rect import = {20, 10, case_width, case_height};
-  SDL_Rect options[6] = {{20, (3*case_height)+10, (case_width/2)-20, case_height}, {(case_width/2)+10, (3*case_height)+10, (case_width/2)-20, case_height}, {20, (4.5*case_height)+10, (case_width/2)-20, case_height}, {(case_width/2)+10, (4.5*case_height)+10, (case_width/2)-20, case_height}, {20, (6*case_height)+10, (case_width/2)-20, case_height}, {(case_width/2)+10, (6*case_height)+10, (case_width/2)-20, case_height}};
-  SDL_Rect create = {20, (9*case_height), case_width, case_height};
-
-  // Process
-  char inputs[6][10] = {"", "", "", "", "", ""};
-  bool running = true;
-  bool isTouched[8] = {0, 0, 0, 0, 0, 0, 0};
-  SDL_Event e;
-
-  
-  while (running) {
-    while (SDL_PollEvent(&e)) {
-      if (e.type == SDL_QUIT || 
-          (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_ESCAPE) ||
-          (e.type == SDL_WINDOWEVENT && e.window.event == SDL_WINDOWEVENT_CLOSE)) {
-          running = false;
-          g = NULL;
-      }
-
-      if (e.type == SDL_MOUSEBUTTONDOWN){
-        int x = e.button.x, y = e.button.y;
-        if (x >= import.x && x <= import.x + import.w &&
-            y >= import.y && y <= import.y + import.h){
-              isTouched[0] = 1;
-        } else if (x >= create.x && x <= create.x + create.w && y >= create.y && y <= create.y + create.h){
-          g = game_random(strtol(inputs[0], NULL, 10), strtol(inputs[1], NULL, 10), strtol(inputs[2], NULL, 10), strtol(inputs[3], NULL, 10), strtol(inputs[4], NULL, 10));
-          if (strtol(inputs[5], NULL, 10) == 1) game_shuffle_orientation(g);
-          running = false;
-        } else {
-          for (int i = 0; i < 6; i++){
-            if (x >= options[i].x && x <= options[i].x + options[i].w && y >= options[i].y && y <= options[i].y + options[i].h){
-              isTouched[i+1] = 1;
-            }
-          }
-        }
-      }
-
-      if (isTouched[0]){
-        printf("import\n");
-        isTouched[0] = 0;
-      } 
-
-      for (int i = 0; i < 6; i++){
-        if (isTouched[i+1]){
-          if (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_BACKSPACE && strlen(inputs[i]) > 0){
-            inputs[i][strlen(inputs[i])-1] = '\0';
-            isTouched[i+1] = 0;
-          }
-
-          if (e.type == SDL_TEXTINPUT){
-            if (i == 2 || i == 5){
-              if (strlen(inputs[i]) < 1 && e.text.text[0] >= '0' && e.text.text[0] <= '1'){
-                inputs[i][strlen(inputs[i])] = e.text.text[0];
-                inputs[i][strlen(inputs[i])+1] = '\0';
-                isTouched[i+1] = 0;
-              }
-            } else {
-              if (strlen(inputs[i]) < 10 && e.text.text[0] >= '0' && e.text.text[0] <= '9'){
-                inputs[i][strlen(inputs[i])] = e.text.text[0];
-                inputs[i][strlen(inputs[i])+1] = '\0';
-                isTouched[i+1] = 0;
-              }
-            }
-          }
-        }
-      }
-    }
-    // Render
-    SDL_Color color = {255, 255, 255, 255};
-
-
-    SDL_SetRenderDrawColor(menu_ren, 0, 255, 0, 255);
-    for (int i = 0; i < 6; i++){
-      SDL_RenderFillRect(menu_ren, &options[i]);
-    }
-
-    SDL_SetRenderDrawColor(menu_ren, 0, 0, 0, 255);
-    SDL_RenderClear(menu_ren);
-    
-    SDL_RenderDrawRect(menu_ren, &import);
-    for (int i = 0; i < 6; i++){
-      SDL_RenderDrawRect(menu_ren, &options[i]);
-    }
-    SDL_RenderDrawRect(menu_ren, &create);
-
-    SDL_Surface *importSurface = TTF_RenderText_Solid(font, "Import your game", color);
-    SDL_Surface *optionsSurface[6];
-    optionsSurface[0] = TTF_RenderText_Solid(font, strlen(inputs[0]) != 0 ? inputs[0] : "Nb_rows", color);
-    optionsSurface[1] = TTF_RenderText_Solid(font, strlen(inputs[1]) != 0 ? inputs[1] : "Nb_cols", color);
-    optionsSurface[2] = TTF_RenderText_Solid(font, strlen(inputs[2]) != 0 ? inputs[2] : "Wrapping", color);
-    optionsSurface[3] = TTF_RenderText_Solid(font, strlen(inputs[3]) != 0 ? inputs[3] : "Nb_empty", color);
-    optionsSurface[4] = TTF_RenderText_Solid(font, strlen(inputs[4]) != 0 ? inputs[4] : "Nb_extra", color);
-    optionsSurface[5] = TTF_RenderText_Solid(font, strlen(inputs[5]) != 0 ? inputs[5] : "Shuffle", color);
-    SDL_Surface *createSurface = TTF_RenderText_Solid(font, "Create your game", color);
-
-    SDL_Texture *importTexture = SDL_CreateTextureFromSurface(menu_ren, importSurface);
-    SDL_Texture *optionsTexture[6];
-    for (int i = 0; i < 6; i++){
-      optionsTexture[i] = SDL_CreateTextureFromSurface(menu_ren, optionsSurface[i]);
-    }
-    SDL_Texture *createTexture = SDL_CreateTextureFromSurface(menu_ren, createSurface);
-
-    SDL_RenderCopy(menu_ren, importTexture, NULL, &import);
-    for (int i = 0; i < 6; i++){
-      SDL_RenderCopy(menu_ren, optionsTexture[i], NULL, &options[i]);
-    }
-    SDL_RenderCopy(menu_ren, createTexture, NULL, &create);
-
-    SDL_FreeSurface(importSurface);
-    for (int i = 0; i < 6; i++){
-      SDL_FreeSurface(optionsSurface[i]);
-    }
-    SDL_FreeSurface(createSurface);
-
-    SDL_DestroyTexture(importTexture);
-    for (int i = 0; i < 6; i++){
-      SDL_DestroyTexture(optionsTexture[i]);
-    }
-    SDL_DestroyTexture(createTexture);
-
-    SDL_RenderPresent(menu_ren);
-  }
-
-  // Clean
-  TTF_CloseFont(font);
-  TTF_Quit();
-  SDL_DestroyRenderer(menu_ren);
-  SDL_DestroyWindow(menu_win);
-  return g;
+    return g;
 }
 
 bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
