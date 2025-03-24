@@ -701,6 +701,10 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
         mouse_y >= env->settings->y && mouse_y <= env->settings->y + env->settings->h) {
           render_settings(win);
     }
+    if (mouse_x >= env->quit->x && mouse_x <= env->quit->x + env->quit->w &&
+      mouse_y >= env->quit->y && mouse_y <= env->quit->y + env->quit->h) {
+        return true;
+    }
     if (mouse_x >= env->menu->x && mouse_x <= env->menu->x + env->menu->w &&
       mouse_y >= env->menu->y && mouse_y <= env->menu->y + env->menu->h) {
         game g = render_menu(win);
