@@ -625,7 +625,6 @@ static game render_menu(SDL_Window *main_win) {
         SDL_SetRenderDrawColor(menu_ren, bg_color.r, bg_color.g, bg_color.b, bg_color.a);
         SDL_RenderClear(menu_ren);
         
-        // Dessiner les bordures
         SDL_SetRenderDrawColor(menu_ren, 255, 255, 255, 255);
         SDL_RenderDrawRect(menu_ren, &import);
         for (int i = 0; i < 6; i++) {
@@ -639,10 +638,8 @@ static game render_menu(SDL_Window *main_win) {
         }
         SDL_RenderDrawRect(menu_ren, &create);
 
-        // Rendu du texte
         const char* placeholders[6] = {"Nb_rows", "Nb_cols", "Wrapping", "Nb_empty", "Nb_extra", "Shuffle"};
         
-        // Import
         SDL_Surface *importSurface = TTF_RenderText_Solid(font, "Import your game", color);
         SDL_Texture *importTexture = SDL_CreateTextureFromSurface(menu_ren, importSurface);
         SDL_Rect importTextRect = import;
@@ -655,7 +652,6 @@ static game render_menu(SDL_Window *main_win) {
             SDL_DestroyTexture(importTexture);
         }
 
-        // Options
         for (int i = 0; i < 6; i++) {
             const char* text = strlen(inputs[i]) > 0 ? inputs[i] : placeholders[i];
             SDL_Surface *optionSurface = TTF_RenderText_Solid(font, text, color);
@@ -669,7 +665,6 @@ static game render_menu(SDL_Window *main_win) {
                 optionTextRect.y += (options[i].h - optionSurface->h) / 2;
                 SDL_RenderCopy(menu_ren, optionTexture, NULL, &optionTextRect);
                 
-                // Curseur visible quand le champ est actif (sans clignotement)
                 if (isTouched[i+1]) {
                     int cursor_x = optionTextRect.x + (strlen(inputs[i]) > 0 ? optionSurface->w : 0);
                     SDL_Rect cursor = {
