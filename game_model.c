@@ -32,6 +32,7 @@
 #define IMG_SETTINGS "res/ImagesIcons/settings.png"
 #define IMG_QUIT "res/ImagesIcons/Exit.png"
 
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
 /* **************************************************************** */
 
 struct Env_t {
@@ -44,7 +45,7 @@ struct Env_t {
   SDL_Texture *tee;
   SDL_Rect *square_rect;
   double *square_angle;
-  SDL_KeyCode *key_settings;
+  SDL_Keycode *key_settings;
   uint current_pos;
   SDL_Texture *texture_menu;
   SDL_Texture *texture_shuffle;
@@ -76,7 +77,7 @@ typedef enum moves_s {
   MENU,
 } moves;
 
-const SDL_KeyCode default_keys[NB_INTERACTIONS] = {
+const  SDL_Keycode default_keys[NB_INTERACTIONS] = {
     SDLK_UP, SDLK_RIGHT, SDLK_DOWN, SDLK_LEFT,   SDLK_e, SDLK_a,
     SDLK_u,  SDLK_r,     SDLK_s,    SDLK_ESCAPE, SDLK_m};
 
@@ -126,7 +127,7 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, game g) {
     ERROR("IMG_LoadTexture: %s\n", shape_CROSS);
 
   env->key_settings =
-      (SDL_KeyCode *)malloc(sizeof(SDL_KeyCode) * NB_INTERACTIONS);
+      (SDL_Keycode *)malloc(sizeof( SDL_Keycode) * NB_INTERACTIONS);
   for (int i = 0; i < NB_INTERACTIONS; i++) {
     env->key_settings[i] = default_keys[i];
   }
@@ -189,8 +190,10 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
   int nb_cols = game_nb_cols(env->g);
   int nb_rows = game_nb_rows(env->g);
   int nb_cases = nb_cols * nb_rows;
-
-  int img_size = win_width / (nb_cols + 4);
+  
+  int w = win_width / nb_cols;
+  int h = win_height / nb_rows;
+  int img_size = 0.6 * MIN(w, h);
   int space = 0;
 
   int total_width = nb_cols * (img_size + space) - space;
