@@ -30,7 +30,7 @@
 
 #define IMG_MENU "res/ImagesIcons/menu.png"
 #define IMG_SETTINGS "res/ImagesIcons/settings.png"
-#define IMG_QUIT "res/ImagesIcons/settings.png"
+#define IMG_QUIT "res/ImagesIcons/Exit.png"
 
 /* **************************************************************** */
 
