@@ -499,7 +499,6 @@ static void render_settings(SDL_Window *main_win) {
 }
 
 static game render_menu(SDL_Window *main_win) {
-    // Init
     game g;
     int win_width, win_height;
     SDL_GetWindowSize(main_win, &win_width, &win_height);
@@ -603,11 +602,11 @@ static game render_menu(SDL_Window *main_win) {
                     }
 
                     if (e.type == SDL_TEXTINPUT) {
-                        if (i == 2 || i == 5) { // Wrapping et Shuffle (0 ou 1)
+                        if (i == 2 || i == 5) { 
                             if (strlen(inputs[i]) < 1 && e.text.text[0] >= '0' && e.text.text[0] <= '1') {
                                 strcat(inputs[i], e.text.text);
                             }
-                        } else { // Autres champs numériques
+                        } else {
                             if (strlen(inputs[i]) < 10 && e.text.text[0] >= '0' && e.text.text[0] <= '9') {
                                 strcat(inputs[i], e.text.text);
                             }
@@ -617,7 +616,6 @@ static game render_menu(SDL_Window *main_win) {
             }
         }
 
-        // Render
         SDL_Color color = {255, 255, 255, 255};
         SDL_Color bg_color = {0, 0, 0, 255};
         SDL_Color active_color = {100, 100, 255, 255};
@@ -682,7 +680,6 @@ static game render_menu(SDL_Window *main_win) {
             }
         }
 
-        // Create
         SDL_Surface *createSurface = TTF_RenderText_Solid(font, "Create your game", color);
         SDL_Texture *createTexture = SDL_CreateTextureFromSurface(menu_ren, createSurface);
         SDL_Rect createTextRect = create;
