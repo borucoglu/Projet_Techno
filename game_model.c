@@ -184,106 +184,111 @@ static void draw_highlight(SDL_Renderer *ren, SDL_Rect *rect, int thickness) {
 }
 
 void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
-  int win_width, win_height;
-  SDL_GetWindowSize(win, &win_width, &win_height);
-
-  int nb_cols = game_nb_cols(env->g);
-  int nb_rows = game_nb_rows(env->g);
-  int nb_cases = nb_cols * nb_rows;
+    int win_width, win_height;
+    SDL_GetWindowSize(win, &win_width, &win_height);
   
-  int w = win_width / nb_cols;
-  int h = win_height / nb_rows;
-  int img_size = 0.6 * MIN(w, h);
-  int space = 0;
+    int nb_cols = game_nb_cols(env->g);
+    int nb_rows = game_nb_rows(env->g);
+    int nb_cases = nb_cols * nb_rows;
+    
+    int w = win_width / nb_cols;
+    int h = win_height / nb_rows;
+    int img_size = 0.6 * MIN(w, h);
+    int space = 0;
+  
+    int total_width = nb_cols * (img_size + space) - space;
+    int total_height = nb_rows * (img_size + space) - space;
+    int start_x = (win_width - total_width) / 2;
+    int start_y = (win_height - total_height) / 2;
+  
+    for (int i = 0; i < nb_cases; i++) {
+      int row = i / nb_cols;
+      int col = i % nb_cols;
+  
+      env->square_rect[i].x = start_x + col * (img_size + space);
+      env->square_rect[i].y = start_y + row * (img_size + space);
+      env->square_rect[i].w = img_size;
+      env->square_rect[i].h = img_size;
+    }
+  
+    SDL_RenderCopy(ren, env->background, NULL, NULL);
+  
+    for (int i = 0; i < nb_cases; i++) {
+      int row = i / nb_cols;
+      int col = i % nb_cols;
+      env->square_angle[i] = game_get_piece_orientation(env->g, row, col) * 90.0;
+  
+      if (game_get_piece_shape(env->g, row, col) == TEE) {
+        SDL_RenderCopyEx(ren, env->tee, NULL, &env->square_rect[i],
+                         env->square_angle[i], NULL, SDL_FLIP_NONE);
+      } else if (game_get_piece_shape(env->g, row, col) == SEGMENT) {
+        SDL_RenderCopyEx(ren, env->segment, NULL, &env->square_rect[i],
+                         env->square_angle[i], NULL, SDL_FLIP_NONE);
+      } else if (game_get_piece_shape(env->g, row, col) == ENDPOINT) {
+        SDL_RenderCopyEx(ren, env->endpoint, NULL, &env->square_rect[i],
+                         env->square_angle[i], NULL, SDL_FLIP_NONE);
+      } else if (game_get_piece_shape(env->g, row, col) == CROSS) {
+        SDL_RenderCopyEx(ren, env->cross, NULL, &env->square_rect[i],
+                         env->square_angle[i], NULL, SDL_FLIP_NONE);
+      } else {
+        SDL_RenderCopyEx(ren, env->corner, NULL, &env->square_rect[i],
+                         env->square_angle[i], NULL, SDL_FLIP_NONE);
+      }  
+    }
+  
+    int button_height =  win_height / 12;
+    int button_width = win_width / 5;
+  
+    int button_y = win_height - button_height - 10;
+  
+    env->undo->x = (win_width - 4 * button_width) / 2;
+    env->undo->y = button_y;
+    env->undo->w = button_width;
+    env->undo->h = button_height;
+    SDL_RenderCopy(ren, env->texture_undo, NULL, env->undo);
+  
+    env->redo->x = env->undo->x + button_width;
+    env->redo->y = button_y;
+    env->redo->w = button_width;
+    env->redo->h = button_height;
+    SDL_RenderCopy(ren, env->texture_redo, NULL, env->redo);
+  
+    env->shuffle->x = env->redo->x + button_width;
+    env->shuffle->y = button_y;
+    env->shuffle->w = button_width;
+    env->shuffle->h = button_height;
+    SDL_RenderCopy(ren, env->texture_shuffle, NULL, env->shuffle);
+  
+    env->solve->x = env->shuffle->x + button_width;
+    env->solve->y = button_y;
+    env->solve->w = button_width;
+    env->solve->h = button_height;
+    SDL_RenderCopy(ren, env->texture_solve, NULL, env->solve);
+  
+    int icon_size = win_height / 12; 
+    int margin = 10;
 
-  int total_width = nb_cols * (img_size + space) - space;
-  int total_height = nb_rows * (img_size + space) - space;
-  int start_x = (win_width - total_width) / 2;
-  int start_y = (win_height - total_height) / 2;
+    env->menu->x = win_width - icon_size - margin; 
+    env->menu->y = margin; 
+    env->menu->w = icon_size;
+    env->menu->h = icon_size;
+    SDL_RenderCopy(ren, env->texture_menu, NULL, env->menu);
 
-  for (int i = 0; i < nb_cases; i++) {
-    int row = i / nb_cols;
-    int col = i % nb_cols;
+    env->settings->x = win_width - icon_size - margin;
+    env->settings->y = margin + icon_size + margin;
+    env->settings->w = icon_size;
+    env->settings->h = icon_size;
+    SDL_RenderCopy(ren, env->texture_settings, NULL, env->settings);
 
-    env->square_rect[i].x = start_x + col * (img_size + space);
-    env->square_rect[i].y = start_y + row * (img_size + space);
-    env->square_rect[i].w = img_size;
-    env->square_rect[i].h = img_size;
+    env->quit->x = win_width - icon_size - margin;
+    env->quit->y = margin + 2 * (icon_size + margin);
+    env->quit->w = icon_size;
+    env->quit->h = icon_size;
+    SDL_RenderCopy(ren, env->texture_quit, NULL, env->quit);
+  
+    draw_highlight(ren, &env->square_rect[env->current_pos], 3);
   }
-
-  SDL_RenderCopy(ren, env->background, NULL, NULL);
-
-  for (int i = 0; i < nb_cases; i++) {
-    int row = i / nb_cols;
-    int col = i % nb_cols;
-    env->square_angle[i] = game_get_piece_orientation(env->g,row,col) * 90.0;
-    if (game_get_piece_shape(env->g, row, col) == TEE) {
-      SDL_RenderCopyEx(ren, env->tee, NULL, &env->square_rect[i],
-                       env->square_angle[i], NULL, SDL_FLIP_NONE);
-    } else if (game_get_piece_shape(env->g, row, col) == SEGMENT) {
-      SDL_RenderCopyEx(ren, env->segment, NULL, &env->square_rect[i],
-                       env->square_angle[i], NULL, SDL_FLIP_NONE);
-    } else if (game_get_piece_shape(env->g, row, col) == ENDPOINT) {
-      SDL_RenderCopyEx(ren, env->endpoint, NULL, &env->square_rect[i],
-                       env->square_angle[i], NULL, SDL_FLIP_NONE);
-    } else if (game_get_piece_shape(env->g, row, col) == CROSS) {
-      SDL_RenderCopyEx(ren, env->cross, NULL, &env->square_rect[i],
-                       env->square_angle[i], NULL, SDL_FLIP_NONE);
-    } else {
-      SDL_RenderCopyEx(ren, env->corner, NULL, &env->square_rect[i],
-                       env->square_angle[i], NULL, SDL_FLIP_NONE);
-    }  
-  }
-
-  int button_width = round(total_width / 4);
-
-  env->undo->x = start_x;
-  env->undo->y = start_y + total_height;
-  env->undo->w = (total_width) / 4;
-  env->undo->h = img_size / 2;
-  SDL_RenderCopy(ren, env->texture_undo, NULL, env->undo);
-
-  env->redo->x = start_x + button_width;
-  env->redo->y = start_y + total_height;
-  env->redo->w = (total_width) / 4;
-  env->redo->h = img_size / 2;
-  SDL_RenderCopy(ren, env->texture_redo, NULL, env->redo);
-
-  env->shuffle->x = start_x + 2 * button_width;
-  env->shuffle->y = start_y + total_height;
-  env->shuffle->w = (total_width) / 4;
-  env->shuffle->h = img_size / 2;
-  SDL_RenderCopy(ren, env->texture_shuffle, NULL, env->shuffle);
-
-  env->solve->x = start_x + 3 * button_width;
-  env->solve->y = start_y + total_height;
-  env->solve->w = (total_width) / 4;
-  env->solve->h = img_size / 2;
-  SDL_RenderCopy(ren, env->texture_solve, NULL, env->solve);
-
-  int margin = 10;
-
-  env->menu->x = win_width - img_size + margin;
-  env->menu->y = margin;
-  env->menu->w = img_size / 1.5;
-  env->menu->h = img_size / 1.5;
-  SDL_RenderCopy(ren, env->texture_menu, NULL, env->menu);
-
-  env->settings->x = win_width - img_size + margin;
-  env->settings->y = margin + img_size;
-  env->settings->w = img_size  / 1.5;
-  env->settings->h = img_size / 1.5;
-  SDL_RenderCopy(ren, env->texture_settings, NULL, env->settings);
-
-  env->quit->x = win_width - img_size + margin;
-  env->quit->y = margin + 2*img_size;
-  env->quit->w = img_size / 1.5;
-  env->quit->h = img_size / 1.5;
-  SDL_RenderCopy(ren, env->texture_quit, NULL, env->quit);
-
-
-  draw_highlight(ren, &env->square_rect[env->current_pos],3);
-}
+  
 
 /* **************************************************************** */
 
