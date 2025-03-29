@@ -669,12 +669,13 @@ static game render_menu(SDL_Window *main_win) {
         }
         SDL_RenderDrawRect(menu_ren, &create);
 
-        const char* placeholders[6] = {"Nb_rows", "Nb_cols", "Wrapping", "Nb_empty", "Nb_extra", "Shuffle"};
+        const char* placeholders[6] = {"Nb rows", "Nb cols", "Wrapping", "Nb empty", "Nb extra", "Shuffle"};
         
         SDL_Surface *importSurface = TTF_RenderText_Solid(font, "Import your game", color);
         SDL_Texture *importTexture = SDL_CreateTextureFromSurface(menu_ren, importSurface);
         SDL_Rect importTextRect = import;
         importTextRect.x += 10;
+        importTextRect.y -= 10;
         importTextRect.w -= 20;
         if (importSurface) {
             importTextRect.y += (import.h - importSurface->h) / 2;
@@ -690,6 +691,7 @@ static game render_menu(SDL_Window *main_win) {
             
             SDL_Rect optionTextRect = options[i];
             optionTextRect.x += 10;
+            optionTextRect.y -= 10;
             optionTextRect.w -= 20;
             
             if (optionSurface) {
@@ -717,6 +719,7 @@ static game render_menu(SDL_Window *main_win) {
         SDL_Texture *createTexture = SDL_CreateTextureFromSurface(menu_ren, createSurface);
         SDL_Rect createTextRect = create;
         createTextRect.x += 10;
+        createTextRect.y -= 10;
         createTextRect.w -= 20;
         if (createSurface) {
             createTextRect.y += (create.h - createSurface->h) / 2;
