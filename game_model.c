@@ -584,6 +584,7 @@ static game render_menu(SDL_Window *main_win) {
     SDL_Rect create = {20, (9*case_height), case_width, case_height};
 
     // Process
+    char inputImport[100] = "Import game by writing URL of your game file";
     char inputs[6][10] = {"", "", "", "", "", ""};
     bool running = true;
     bool isTouched[8] = {0, 0, 0, 0, 0, 0, 0};
@@ -624,8 +625,22 @@ static game render_menu(SDL_Window *main_win) {
             }
 
             if (isTouched[0]) {
-                printf("import\n");
+              if (!strcmp(inputImport, "Import game by writing URL of your game file")){
+                inputImport[0] = '\0';
+              }
+              if (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_BACKSPACE && strlen(inputImport) > 0) {
+                inputImport[strlen(inputImport)-1] = '\0';
+              }
+              if (e.type == SDL_TEXTINPUT){
+                if (strlen(inputImport) + strlen(e.text.text) < 100) {
+                  strcat(inputImport, e.text.text);
+                }
+              }
+              if (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_RETURN){
                 isTouched[0] = 0;
+                g = game_load(inputImport);
+                running = false;
+              }
             } 
 
             for (int i = 0; i < 6; i++) {
@@ -671,7 +686,7 @@ static game render_menu(SDL_Window *main_win) {
 
         const char* placeholders[6] = {"Nb rows", "Nb cols", "Wrapping", "Nb empty", "Nb extra", "Shuffle"};
         
-        SDL_Surface *importSurface = TTF_RenderText_Solid(font, "Import your game", color);
+        SDL_Surface *importSurface = TTF_RenderText_Solid(font, inputImport, color);
         SDL_Texture *importTexture = SDL_CreateTextureFromSurface(menu_ren, importSurface);
         SDL_Rect importTextRect = import;
         importTextRect.x += 10;
