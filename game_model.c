@@ -13,7 +13,7 @@
 
 #define PIXEL_X 100
 #define PIXEL_Y 100
-#define BACKGROUND "res/background.png"
+#define BACKGROUND "res/sable.png"
 #define MARIO "res/mario.png"
 #define CAPIBARA "res/capibara.png"
 #define PIXEL "res/pixel.png"
@@ -183,6 +183,30 @@ static void draw_highlight(SDL_Renderer *ren, SDL_Rect *rect, int thickness) {
     SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
 }
 
+static void victory(SDL_Renderer *ren, const char *font_path, int win_width, int win_height) {
+    TTF_Font *font = TTF_OpenFont(font_path, 100);
+
+    SDL_Color color = {0, 0, 0, 255};
+    
+    SDL_Surface *text_surface = TTF_RenderText_Blended(font, "VICTORY", color);
+    SDL_Texture *text_texture = SDL_CreateTextureFromSurface(ren, text_surface);
+    SDL_FreeSurface(text_surface);
+    
+    int text_w, text_h;
+    SDL_QueryTexture(text_texture, NULL, NULL, &text_w, &text_h);
+
+    SDL_Rect text_rect = {
+        (win_width - text_w) / 2,
+        (win_height - text_h) / 3 - 200,
+        text_w, 
+        text_h
+    };
+    
+    SDL_RenderCopy(ren, text_texture, NULL, &text_rect);
+    SDL_DestroyTexture(text_texture);
+    TTF_CloseFont(font);
+}
+
 void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
     int win_width, win_height;
     SDL_GetWindowSize(win, &win_width, &win_height);
@@ -285,6 +309,10 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
     env->quit->w = icon_size;
     env->quit->h = icon_size;
     SDL_RenderCopy(ren, env->texture_quit, NULL, env->quit);
+
+    if (game_won(env->g)){
+        victory(ren, "res/egypt.ttf",win_width, win_height);
+    }
   
     draw_highlight(ren, &env->square_rect[env->current_pos], 3);
   }
