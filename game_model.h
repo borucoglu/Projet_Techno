@@ -25,7 +25,7 @@ typedef struct Env_t Env;
 
 /* **************************************************************** */
      
-#define APP_NAME "Help Tutankhnum"
+#define APP_NAME "Sands of Eternity"
 #define SCREEN_WIDTH 1000
 #define SCREEN_HEIGHT 1000
 #define DELAY 100

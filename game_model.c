@@ -480,7 +480,7 @@ static void render_settings(SDL_Window *main_win) {
 
     char *settings_text[] = {
         "GAME SETTINGS",
-        "--------------------------------",
+        "\n",
         "Left Click  - Rotate piece left",
         "Right Click - Rotate piece right",
         "Arrow Keys  - Move selection",
@@ -489,10 +489,17 @@ static void render_settings(SDL_Window *main_win) {
         "U           - Undo last move",
         "R           - Redo last undone move",
         "S           - Shuffle pieces",
-        "",
+        "\n",
+        "To create your own game, return to the main window and choose 'Menu'",
+        "After you have 2 options:",
+        " - Import your game by placing it in the game folder and typing its name in 'Import'",
+        " - Enter 6 keys parameters",
+        "\n",
+        "If you have others questios about game, write a message to Orucoglu Bora",
+        ""
     };
 
-    int num_lines = 10;
+    int num_lines = 17;
 
     bool running = true;
     SDL_Event e;
@@ -537,7 +544,7 @@ static game render_menu(SDL_Window *main_win) {
     SDL_GetWindowSize(main_win, &win_width, &win_height);
     win_width = win_width/2;
     win_height = win_height/2;
-    SDL_Window *menu_win = SDL_CreateWindow("Settings", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, win_width, win_height, SDL_WINDOW_SHOWN);
+    SDL_Window *menu_win = SDL_CreateWindow("Menu", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, win_width, win_height, SDL_WINDOW_SHOWN);
 
     if (!menu_win) {
         printf("Erreur SDL_CreateWindow: %s\n", SDL_GetError());
