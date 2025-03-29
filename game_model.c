@@ -14,6 +14,8 @@
 #define PIXEL_X 100
 #define PIXEL_Y 100
 #define BACKGROUND "res/sable.png"
+#define MenuBACKGROUND "res/MenuBackground.png"
+#define SettingsBACKGROUND "res/SettingsBack.png"
 #define MARIO "res/mario.png"
 #define CAPIBARA "res/capibara.png"
 #define PIXEL "res/pixel.png"
@@ -476,6 +478,9 @@ static void render_settings(SDL_Window *main_win) {
         return;
     }
 
+    SDL_Texture *settingsBack = IMG_LoadTexture(settings_ren, SettingsBACKGROUND);
+    if (!settingsBack)
+      ERROR("IMG_LoadTexture: %s\n", SettingsBACKGROUND);
     SDL_Color white = {255, 255, 255, 255};
 
     char *settings_text[] = {
@@ -515,6 +520,7 @@ static void render_settings(SDL_Window *main_win) {
 
         SDL_SetRenderDrawColor(settings_ren, 0, 0, 0, 255);
         SDL_RenderClear(settings_ren);
+        SDL_RenderCopy(settings_ren, settingsBack, NULL, NULL);
 
         int y_offset = 50; 
         for (int i = 0; i < num_lines; i++) {
@@ -576,6 +582,10 @@ static game render_menu(SDL_Window *main_win) {
             return NULL;
         }
     }
+
+    SDL_Texture *menuBack = IMG_LoadTexture(menu_ren, MenuBACKGROUND);
+    if (!menuBack)
+      ERROR("IMG_LoadTexture: %s\n", MenuBACKGROUND);
 
     int case_height = round((win_height - 20)/10);
     int case_width = win_width - 40;
@@ -671,20 +681,21 @@ static game render_menu(SDL_Window *main_win) {
             }
         }
 
-        SDL_Color color = {255, 255, 255, 255};
+        SDL_Color color = {0, 0, 0, 255};
         SDL_Color bg_color = {0, 0, 0, 255};
         SDL_Color active_color = {100, 100, 255, 255};
 
         SDL_SetRenderDrawColor(menu_ren, bg_color.r, bg_color.g, bg_color.b, bg_color.a);
         SDL_RenderClear(menu_ren);
+        SDL_RenderCopy(menu_ren, menuBack, NULL, NULL);
         
-        SDL_SetRenderDrawColor(menu_ren, 255, 255, 255, 255);
+        SDL_SetRenderDrawColor(menu_ren, 0, 0, 0, 255);
         SDL_RenderDrawRect(menu_ren, &import);
         for (int i = 0; i < 6; i++) {
             if (isTouched[i+1]) {
                 SDL_SetRenderDrawColor(menu_ren, active_color.r, active_color.g, active_color.b, active_color.a);
                 SDL_RenderDrawRect(menu_ren, &options[i]);
-                SDL_SetRenderDrawColor(menu_ren, 255, 255, 255, 255);
+                SDL_SetRenderDrawColor(menu_ren, 0, 0, 0, 255);
             } else {
                 SDL_RenderDrawRect(menu_ren, &options[i]);
             }
@@ -728,7 +739,7 @@ static game render_menu(SDL_Window *main_win) {
                         2,
                         optionTextRect.h
                     };
-                    SDL_SetRenderDrawColor(menu_ren, 255, 255, 255, 255);
+                    SDL_SetRenderDrawColor(menu_ren, 0, 0, 0, 255);
                     SDL_RenderFillRect(menu_ren, &cursor);
                 }
                 
