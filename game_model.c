@@ -28,8 +28,8 @@
 #define IMG_REDO "res/ImagesButtons/Redo.png"
 #define IMG_UNDO "res/ImagesButtons/Undo.png"
 
-#define IMG_MENU "res/ImagesIcons/menu.png"
-#define IMG_SETTINGS "res/ImagesIcons/settings.png"
+#define IMG_MENU "res/ImagesIcons/Menu.png"
+#define IMG_SETTINGS "res/ImagesIcons/Settings.png"
 #define IMG_QUIT "res/ImagesIcons/Exit.png"
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
