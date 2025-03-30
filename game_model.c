@@ -36,8 +36,6 @@
 #define IMG_SETTINGS "res/ImagesIcons/Settings.png"
 #define IMG_QUIT "res/ImagesIcons/Exit.png"
 
-#define NUM_SAVES 3
-
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 /* **************************************************************** */
 
@@ -545,12 +543,12 @@ static void render_settings(SDL_Window *main_win) {
   SDL_DestroyWindow(settings_win);
 }
 
-static game render_menu(SDL_Window *main_win, Env *env) {
+static game render_menu(SDL_Window *main_win) {
   game g;
   int win_width, win_height;
   SDL_GetWindowSize(main_win, &win_width, &win_height);
-  win_width = win_width / 1.5;
-  win_height = win_height / 1.5;
+  win_width = win_width / 2;
+  win_height = win_height / 2;
   SDL_Window *menu_win =
       SDL_CreateWindow("Menu", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
                        win_width, win_height, SDL_WINDOW_SHOWN);
@@ -591,8 +589,8 @@ static game render_menu(SDL_Window *main_win, Env *env) {
   if (!menuBack)
     ERROR("IMG_LoadTexture: %s\n", MenuBACKGROUND);
 
-  int case_height = round((win_height - 20) / 15);
-  int case_width = win_width - 50;
+  int case_height = round((win_height - 20) / 10);
+  int case_width = win_width - 40;
   SDL_Rect import = {20, 10, case_width, case_height};
   SDL_Rect options[6] = {
       {20, (3 * case_height) + 10, (case_width / 2) - 20, case_height},
@@ -604,32 +602,15 @@ static game render_menu(SDL_Window *main_win, Env *env) {
       {20, (6 * case_height) + 10, (case_width / 2) - 20, case_height},
       {(case_width / 2) + 10, (6 * case_height) + 10, (case_width / 2) - 20,
        case_height}};
-  SDL_Rect save_load[NUM_SAVES] = {{(case_width / 6), (9 * case_height) + 10,
-                                    (case_width / 3) - 20, case_height},
-                                   {(case_width / 3), (9 * case_height) + 10,
-                                    (case_width / 3) - 20, case_height},
-                                   {2 * (case_width / 3),
-                                    (9 * case_height) + 10,
-                                    (case_width / 3) - 20, case_height}};
+  SDL_Rect create = {20, (9 * case_height), case_width, case_height};
 
-  SDL_Rect create = {20, 7.5 * case_height, case_width, case_height};
-  SDL_Rect load = {20, (10.5 * case_height) + 10, (case_width / 2) - 20,
-                   case_height};
-  printf("load\n");
-  SDL_Rect save = {(case_width / 2) + 10, (10.5 * case_height) + 10,
-                   (case_width / 2) - 20, case_height};
-  printf("save\n");
   // Process
   char inputImport[] = "Enter the file path of your saved game";
   char inputs[6][10] = {"", "", "", "", "", ""};
   bool running = true;
-  bool isTouched[6] = {0, 0, 0, 0, 0, 0};
-  bool copy[NUM_SAVES];
-  for (int i; i < NUM_SAVES; i++) {
-    copy[i] = false;
-  }
+  bool isTouched[8] = {0, 0, 0, 0, 0, 0, 0};
   SDL_Event e;
-  printf("running\n");
+
   while (running) {
     while (SDL_PollEvent(&e)) {
       if (e.type == SDL_QUIT ||
@@ -639,9 +620,7 @@ static game render_menu(SDL_Window *main_win, Env *env) {
         running = false;
         g = NULL;
       }
-      printf("what\n");
       if (e.type == SDL_MOUSEBUTTONDOWN) {
-        printf("event idk\n");
         int x = e.button.x, y = e.button.y;
         if (x >= import.x && x <= import.x + import.w && y >= import.y &&
             y <= import.y + import.h) {
@@ -661,45 +640,6 @@ static game render_menu(SDL_Window *main_win, Env *env) {
                 y >= options[i].y && y <= options[i].y + options[i].h) {
               memset(isTouched, 0, sizeof(isTouched));
               isTouched[i + 1] = 1;
-            }
-          }
-          for (int i = 0; i < NUM_SAVES; i++) {
-            printf("i\n");
-            if (x >= save_load[i].x && x <= save_load[i].x + save_load[i].w &&
-                y >= save_load[i].y && y <= save_load[i].y + save_load[i].h) {
-              memset(copy, false, sizeof(*copy));
-              copy[i] = true;
-            }
-          }
-        }
-        printf("right before load comparison");
-        if (x >= load.x && x <= load.x + load.w && y >= load.y &&
-            y <= load.y + load.h) {
-          for (int i = 0; i < NUM_SAVES; i++) {
-            if (copy[i]) {
-              char *savenum = "  ";
-              sprintf(savenum, "%d\n", i);
-              char *filename = strcat(strcat("save", savenum), ".txt");
-              printf("%s\n", filename);
-              g = game_load(filename);
-              running = false;
-              break;
-            }
-          }
-        } else if (x >= save.x && x <= save.x + save.w && y >= save.y &&
-                   y <= save.y + save.h) {
-          for (int i = 0; i < NUM_SAVES; i++) {
-            if (copy[i]) {
-              char *savenum = "  ";
-              sprintf(savenum, "%d\n", i);
-              game check = game_load(strcat(strcat("save", savenum), ".txt"));
-              if (game_equal(env->g, check, false)) {
-                printf("Game already saved");
-              } else {
-                game_save(env->g, strcat(strcat("save", savenum), ".txt"));
-                draw_highlight(menu_ren, &save_load[i], 0.01);
-                break;
-              }
             }
           }
         }
