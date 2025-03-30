@@ -496,7 +496,7 @@ static void render_settings(SDL_Window *main_win) {
       "name in 'Import'",
       " - Enter 6 keys parameters",
       "\n",
-      "If you have others questios about game, write a message to Orucoglu "
+      "If you have others questions about game, write a message to Orucoglu "
       "Bora hamlet.karapetyan@etu.u-bordeaux.fr ",
       ""};
 
