@@ -19,11 +19,13 @@
 #define MARIO "res/mario.png"
 #define CAPIBARA "res/capibara.png"
 #define PIXEL "res/pixel.png"
-#define shape_TEE "res/tyrex.jpg"
-#define shape_SEGMENT "res/serpend.png"
-#define shape_ENDPOINT "res/elephant.jpg"
-#define shape_CROSS "res/canard.jpg"
-#define NB_INTERACTIONS 11
+#define shape_TEE "res/drawings/tee.jpeg"
+#define shape_SEGMENT "res/drawings/segment.jpeg"
+#define shape_ENDPOINT "res/drawings/endpoint.jpeg"
+#define shape_CROSS "res/drawings/cross.jpeg"
+#define shape_CORNER "res/drawings/corner.jpeg"
+#define NB_INTERACTIONS                                                        \
+  11 // number of different possible interactions with the game
 
 #define IMG_SHUFFLE "res/ImagesButtons/Shuffle.png"
 #define IMG_SOLVE "res/ImagesButtons/Solve.png"
@@ -65,6 +67,11 @@ struct Env_t {
   SDL_Rect *settings;
 };
 
+/**
+ * @brief enum of different possible interactions
+ * @details useful for letting player customize their buttons but this is not
+ * implemented
+ */
 typedef enum moves_s {
   UP,
   RIGHT,
@@ -108,24 +115,24 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, game g) {
   if (!env->background)
     ERROR("IMG_LoadTexture: %s\n", BACKGROUND);
 
-  env->corner = IMG_LoadTexture(ren, "res/capibara.png");
+  env->corner = IMG_LoadTexture(ren, shape_CORNER);
   if (!env->corner)
-    ERROR("IMG_LoadTexture: %s\n", "res/capibara.png");
+    ERROR("IMG_LoadTexture: %s\n", shape_CORNER);
 
   env->tee = IMG_LoadTexture(ren, shape_TEE);
-  if (!env->corner)
+  if (!env->tee)
     ERROR("IMG_LoadTexture: %s\n", shape_TEE);
 
   env->segment = IMG_LoadTexture(ren, shape_SEGMENT);
-  if (!env->corner)
+  if (!env->segment)
     ERROR("IMG_LoadTexture: %s\n", shape_SEGMENT);
 
   env->endpoint = IMG_LoadTexture(ren, shape_ENDPOINT);
-  if (!env->corner)
+  if (!env->endpoint)
     ERROR("IMG_LoadTexture:m mo %s\n", shape_ENDPOINT);
 
   env->cross = IMG_LoadTexture(ren, shape_CROSS);
-  if (!env->corner)
+  if (!env->cross)
     ERROR("IMG_LoadTexture: %s\n", shape_CROSS);
 
   env->key_settings =
@@ -241,22 +248,35 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
     int row = i / nb_cols;
     int col = i % nb_cols;
     env->square_angle[i] = game_get_piece_orientation(env->g, row, col) * 90.0;
-
-    if (game_get_piece_shape(env->g, row, col) == TEE) {
+    shape s = game_get_piece_shape(env->g, row, col);
+    switch (s) {
+    case TEE:
       SDL_RenderCopyEx(ren, env->tee, NULL, &env->square_rect[i],
                        env->square_angle[i], NULL, SDL_FLIP_NONE);
-    } else if (game_get_piece_shape(env->g, row, col) == SEGMENT) {
+      break;
+    case SEGMENT:
       SDL_RenderCopyEx(ren, env->segment, NULL, &env->square_rect[i],
                        env->square_angle[i], NULL, SDL_FLIP_NONE);
-    } else if (game_get_piece_shape(env->g, row, col) == ENDPOINT) {
+      break;
+    case ENDPOINT:
       SDL_RenderCopyEx(ren, env->endpoint, NULL, &env->square_rect[i],
                        env->square_angle[i], NULL, SDL_FLIP_NONE);
-    } else if (game_get_piece_shape(env->g, row, col) == CROSS) {
+      break;
+    case CROSS:
       SDL_RenderCopyEx(ren, env->cross, NULL, &env->square_rect[i],
                        env->square_angle[i], NULL, SDL_FLIP_NONE);
-    } else {
+      break;
+
+    case CORNER:
       SDL_RenderCopyEx(ren, env->corner, NULL, &env->square_rect[i],
                        env->square_angle[i], NULL, SDL_FLIP_NONE);
+      break;
+
+    case EMPTY:
+      break;
+
+    default:
+      break;
     }
   }
 
@@ -332,17 +352,13 @@ static void execute_move(Env *env, moves pressed_key) {
     bool move =
         game_get_ajacent_square(env->g, i, j, pressed_key, &inext, &jnext);
     if (move) {
-
       env->current_pos = inext * nb_cols + jnext;
-      printf("i: %d  j: %d \n inext :%d jnext: %d\n positin: %d\n", i, j, inext,
-             jnext, env->current_pos);
     }
     return;
   }
 
   switch (pressed_key) {
   case ROT_RIGHT:
-    printf("%d %d %d\n", i, j, env->current_pos);
     game_play_move(env->g, i, j, 1);
     env->square_angle[env->current_pos] =
         90.0 * game_get_piece_orientation(env->g, i, j);
@@ -360,15 +376,6 @@ static void execute_move(Env *env, moves pressed_key) {
             90.0 * game_get_piece_orientation(env->g, i, j);
       }
     }
-    /*
-      turn *last_move = last_move_history(game_get_hist(env->g));
-      if (last_move) {
-        int pos_i = last_move->i;
-        int pos_j = last_move->j;
-        game_undo(env->g);
-        env->square_angle[pos_i * nb_cols + pos_j] =
-            90.0 * game_get_piece_orientation(env->g, pos_i, pos_j);
-      }*/
     break;
   case REDO:
     game_redo(env->g);
@@ -378,15 +385,6 @@ static void execute_move(Env *env, moves pressed_key) {
             90.0 * game_get_piece_orientation(env->g, i, j);
       }
     }
-    /*
-      turn *next_move = next_move_history(get_game_hist(env->g));
-      if (next_move) {
-        int pos_i = next_move->i;
-        int pos_j = next_move->j;
-        game_redo(env->g);
-        env->square_angle[pos_i * nb_cols + pos_j] =
-            90.0 * game_get_piece_orientation(env->g, pos_i, pos_j);
-      }*/
     break;
   case SHUFFLE:
     game_shuffle_orientation(env->g);
@@ -500,7 +498,7 @@ static void render_settings(SDL_Window *main_win) {
       " - Enter 6 keys parameters",
       "\n",
       "If you have others questios about game, write a message to Orucoglu "
-      "Bora",
+      "Bora hamlet.karapetyan@etu.u-bordeaux.fr ",
       ""};
 
   int num_lines = 17;
@@ -608,7 +606,7 @@ static game render_menu(SDL_Window *main_win) {
   SDL_Rect create = {20, (9 * case_height), case_width, case_height};
 
   // Process
-  char inputImport[100] = "Import game by writing URL of your game file";
+  char inputImport[] = "Enter the file path of your saved game";
   char inputs[6][10] = {"", "", "", "", "", ""};
   bool running = true;
   bool isTouched[8] = {0, 0, 0, 0, 0, 0, 0};
@@ -651,7 +649,7 @@ static game render_menu(SDL_Window *main_win) {
 
       if (isTouched[0]) {
         if (!strcmp(inputImport,
-                    "Import game by writing URL of your game file")) {
+                    "Enter the file path of your saved game")) {
           inputImport[0] = '\0';
         }
         if (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_BACKSPACE &&
