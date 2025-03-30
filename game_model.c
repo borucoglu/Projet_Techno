@@ -24,8 +24,8 @@
 #define shape_ENDPOINT "res/drawings/endpoint.jpeg"
 #define shape_CROSS "res/drawings/cross.jpeg"
 #define shape_CORNER "res/drawings/corner.jpeg"
-#define NB_INTERACTIONS                                                        \
-  11 // number of different possible interactions with the game
+// number of different possible interactions with the game :
+#define NB_INTERACTIONS 11 
 
 #define IMG_SHUFFLE "res/ImagesButtons/Shuffle.png"
 #define IMG_SOLVE "res/ImagesButtons/Solve.png"
@@ -35,6 +35,8 @@
 #define IMG_MENU "res/ImagesIcons/Menu.png"
 #define IMG_SETTINGS "res/ImagesIcons/Settings.png"
 #define IMG_QUIT "res/ImagesIcons/Exit.png"
+
+#define NUM_SAVES 3
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 /* **************************************************************** */
@@ -450,7 +452,7 @@ static void render_settings(SDL_Window *main_win) {
   }
 
   SDL_Renderer *settings_ren =
-      SDL_CreateRenderer(settings_win, -1, SDL_RENDERER_ACCELERATED);
+     SDL_CreateRenderer(settings_win, -1, SDL_RENDERER_ACCELERATED);
   if (!settings_ren) {
     printf("Erreur SDL_CreateRenderer: %s\n", SDL_GetError());
     SDL_DestroyWindow(settings_win);
@@ -497,7 +499,7 @@ static void render_settings(SDL_Window *main_win) {
       " - Enter 6 keys parameters",
       "\n",
       "If you have others questios about game, write a message to Orucoglu "
-      "Bora hamlet.karapetyan@etu.u-bordeaux.fr ",
+      "Bora: hamlet.karapetyan@etu.u-bordeaux.fr ",
       ""};
 
   int num_lines = 17;
@@ -525,7 +527,7 @@ static void render_settings(SDL_Window *main_win) {
           TTF_RenderText_Solid(font, settings_text[i], white);
       if (text_surface) {
         SDL_Texture *text_texture =
-            SDL_CreateTextureFromSurface(settings_ren, text_surface);
+           SDL_CreateTextureFromSurface(settings_ren, text_surface);
         SDL_Rect text_rect = {50, y_offset, text_surface->w, text_surface->h};
         SDL_RenderCopy(settings_ren, text_texture, NULL, &text_rect);
         y_offset += text_surface->h + 10;
@@ -543,14 +545,14 @@ static void render_settings(SDL_Window *main_win) {
   SDL_DestroyWindow(settings_win);
 }
 
-static game render_menu(SDL_Window *main_win) {
+static game render_menu(SDL_Window *main_win, Env* env){
   game g;
   int win_width, win_height;
   SDL_GetWindowSize(main_win, &win_width, &win_height);
-  win_width = win_width / 2;
-  win_height = win_height / 2;
+  win_width = win_width / 1.5;
+  win_height = win_height / 1.5;
   SDL_Window *menu_win =
-      SDL_CreateWindow("Menu", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+     SDL_CreateWindow("Menu", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
                        win_width, win_height, SDL_WINDOW_SHOWN);
 
   if (!menu_win) {
@@ -559,7 +561,7 @@ static game render_menu(SDL_Window *main_win) {
   }
 
   SDL_Renderer *menu_ren =
-      SDL_CreateRenderer(menu_win, -1, SDL_RENDERER_ACCELERATED);
+     SDL_CreateRenderer(menu_win, -1, SDL_RENDERER_ACCELERATED);
   if (!menu_ren) {
     printf("Erreur SDL_CreateRenderer: %s\n", SDL_GetError());
     SDL_DestroyWindow(menu_win);
@@ -589,8 +591,8 @@ static game render_menu(SDL_Window *main_win) {
   if (!menuBack)
     ERROR("IMG_LoadTexture: %s\n", MenuBACKGROUND);
 
-  int case_height = round((win_height - 20) / 10);
-  int case_width = win_width - 40;
+  int case_height = round((win_height - 20) / 15);
+  int case_width = win_width - 50;
   SDL_Rect import = {20, 10, case_width, case_height};
   SDL_Rect options[6] = {
       {20, (3 * case_height) + 10, (case_width / 2) - 20, case_height},
@@ -602,15 +604,25 @@ static game render_menu(SDL_Window *main_win) {
       {20, (6 * case_height) + 10, (case_width / 2) - 20, case_height},
       {(case_width / 2) + 10, (6 * case_height) + 10, (case_width / 2) - 20,
        case_height}};
-  SDL_Rect create = {20, (9 * case_height), case_width, case_height};
+  SDL_Rect save_load[NUM_SAVES] = {
+      {20, (7.5 * case_height) + 10, (case_width / 2) - 20, case_height},
+      {(case_width / 3) + 20, (7.5 * case_height) + 10, (case_width / 2) - 20, case_height},
+      {(case_width / 3) + 40, (7.5 * case_height) + 10, (case_width / 2) - 20, case_height}};
 
+  SDL_Rect create = {20, 9*case_height, case_width, case_height};
+  SDL_Rect load = {20, (10.5 * case_height) + 10, (case_width / 2) - 20, case_height};
+  printf("load\n");
+  SDL_Rect save = {(case_width / 2) + 10, (10.5 * case_height) + 10, (case_width / 2) - 20, case_height};
+    printf("save\n");
   // Process
   char inputImport[] = "Enter the file path of your saved game";
   char inputs[6][10] = {"", "", "", "", "", ""};
   bool running = true;
-  bool isTouched[8] = {0, 0, 0, 0, 0, 0, 0};
+  bool isTouched[6] = {0, 0, 0, 0, 0, 0};
+  bool *copy= {false};
+  copy = memset(copy,false,sizeof(*copy));
   SDL_Event e;
-
+  printf("running\n");
   while (running) {
     while (SDL_PollEvent(&e)) {
       if (e.type == SDL_QUIT ||
@@ -643,8 +655,48 @@ static game render_menu(SDL_Window *main_win) {
               isTouched[i + 1] = 1;
             }
           }
+          for(int i =0; i<NUM_SAVES;i++){
+            printf("i\n");
+            if (x >= save_load[i].x && x <= save_load[i].x + save_load[i].w &&
+              y >= save_load[i].y && y <= save_load[i].y + save_load[i].h) {
+                memset(copy,false,sizeof(*copy));
+                copy[i] = true;
+            }
+            
+          }
         }
+        printf("right before load comparison");
+        if(x >= load.x && x <= load.x + load.w && y >= load.y &&
+          y <= load.y + load.h){
+            for(int i =0; i<NUM_SAVES;i++){
+              if(copy[i]){
+                char* savenum = "  ";
+                sprintf(savenum,"%d\n",i);
+                g = game_load(strcat(strcat("save",savenum),".txt"));
+                running = false;
+                break;
+              }
+            }
+          }
+        else if (x >= save.x && x <= save.x + save.w && y >= save.y &&
+        y <= save.y + save.h){
+          for(int i =0; i<NUM_SAVES;i++){
+              if(copy[i]){
+                char* savenum = "  ";
+                sprintf(savenum,"%d\n",i);
+                game check = game_load(strcat(strcat("save",savenum),".txt"));
+                if(game_equal(env->g,check,false)){
+                printf("Game already saved");
+                } else {
+                  game_save(env->g,strcat(strcat("save",savenum),".txt"));
+                  draw_highlight(menu_ren,&save_load[i],0.01);
+                  break;
+                }
+              }
+            }
+          }
       }
+      printf("mouse events\n");
 
       if (isTouched[0]) {
         if (!strcmp(inputImport,
@@ -713,13 +765,18 @@ static game render_menu(SDL_Window *main_win) {
       }
     }
     SDL_RenderDrawRect(menu_ren, &create);
+    SDL_RenderDrawRect(menu_ren, &load);
+    SDL_RenderDrawRect(menu_ren, &save);
+    for(int i =0; i<NUM_SAVES;i++){
+      SDL_RenderDrawRect(menu_ren, &save_load[i]);
+    }
 
     const char *placeholders[6] = {"Nb rows",  "Nb cols",  "Wrapping",
                                    "Nb empty", "Nb extra", "Shuffle"};
 
     SDL_Surface *importSurface = TTF_RenderText_Solid(font, inputImport, color);
     SDL_Texture *importTexture =
-        SDL_CreateTextureFromSurface(menu_ren, importSurface);
+       SDL_CreateTextureFromSurface(menu_ren, importSurface);
     SDL_Rect importTextRect = import;
     importTextRect.x += 10;
     importTextRect.y -= 10;
@@ -735,7 +792,7 @@ static game render_menu(SDL_Window *main_win) {
       const char *text = strlen(inputs[i]) > 0 ? inputs[i] : placeholders[i];
       SDL_Surface *optionSurface = TTF_RenderText_Solid(font, text, color);
       SDL_Texture *optionTexture =
-          SDL_CreateTextureFromSurface(menu_ren, optionSurface);
+         SDL_CreateTextureFromSurface(menu_ren, optionSurface);
 
       SDL_Rect optionTextRect = options[i];
       optionTextRect.x += 10;
@@ -759,19 +816,19 @@ static game render_menu(SDL_Window *main_win) {
       }
     }
 
-    SDL_Surface *createSurface =
-        TTF_RenderText_Solid(font, "Create your game", color);
-    SDL_Texture *createTexture =
-        SDL_CreateTextureFromSurface(menu_ren, createSurface);
-    SDL_Rect createTextRect = create;
-    createTextRect.x += 10;
-    createTextRect.y -= 10;
-    createTextRect.w -= 20;
-    if (createSurface) {
-      createTextRect.y += (create.h - createSurface->h) / 2;
-      SDL_RenderCopy(menu_ren, createTexture, NULL, &createTextRect);
-      SDL_FreeSurface(createSurface);
-      SDL_DestroyTexture(createTexture);
+    SDL_Surface *CreateSurface =
+        TTF_RenderText_Solid(font, "create your game", color);
+    SDL_Texture *CreateTexture =
+       SDL_CreateTextureFromSurface(menu_ren, CreateSurface);
+    SDL_Rect CreateTextRect = create;
+    CreateTextRect.x += 10;
+    CreateTextRect.y -= 10;
+    CreateTextRect.w -= 20;
+    if (CreateSurface) {
+      CreateTextRect.y += (create.h - CreateSurface->h) / 2;
+      SDL_RenderCopy(menu_ren, CreateTexture, NULL, &CreateTextRect);
+      SDL_FreeSurface(CreateSurface);
+      SDL_DestroyTexture(CreateTexture);
     }
 
     SDL_RenderPresent(menu_ren);
@@ -828,7 +885,7 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
     }
     if (mouse_x >= env->menu->x && mouse_x <= env->menu->x + env->menu->w &&
         mouse_y >= env->menu->y && mouse_y <= env->menu->y + env->menu->h) {
-      game g = render_menu(win);
+      game g = render_menu(win,env);
       if (g) {
         env->g = g;
         free(env->square_rect);
