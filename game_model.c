@@ -24,6 +24,7 @@
 #define shape_ENDPOINT "res/drawings/endpoint.jpeg"
 #define shape_CROSS "res/drawings/cross.jpeg"
 #define shape_CORNER "res/drawings/corner.jpeg"
+#define shape_EMPTY "res/drawings/empty.jpeg"
 // number of different possible interactions with the game :
 #define NB_INTERACTIONS 11
 
@@ -47,6 +48,7 @@ struct Env_t {
   SDL_Texture *cross;
   SDL_Texture *endpoint;
   SDL_Texture *tee;
+  SDL_Texture *empty;
   SDL_Rect *square_rect;
   double *square_angle;
   SDL_Keycode *key_settings;
@@ -114,6 +116,10 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, game g) {
   env->background = IMG_LoadTexture(ren, BACKGROUND);
   if (!env->background)
     ERROR("IMG_LoadTexture: %s\n", BACKGROUND);
+
+  env->empty = IMG_LoadTexture(ren, shape_EMPTY);
+  if (!env->empty)
+    ERROR("IMG_LoadTexture: %s\n", shape_EMPTY);
 
   env->corner = IMG_LoadTexture(ren, shape_CORNER);
   if (!env->corner)
@@ -273,6 +279,8 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
       break;
 
     case EMPTY:
+      SDL_RenderCopyEx(ren, env->empty, NULL, &env->square_rect[i],
+                       env->square_angle[i], NULL, SDL_FLIP_NONE);
       break;
 
     default:
@@ -644,7 +652,6 @@ static game render_menu(SDL_Window *main_win) {
           }
         }
       }
-      printf("mouse events\n");
 
       if (isTouched[0]) {
         if (!strcmp(inputImport, "Enter the file path of your saved game")) {
@@ -712,11 +719,6 @@ static game render_menu(SDL_Window *main_win) {
       }
     }
     SDL_RenderDrawRect(menu_ren, &create);
-    SDL_RenderDrawRect(menu_ren, &load);
-    SDL_RenderDrawRect(menu_ren, &save);
-    for (int i = 0; i < NUM_SAVES; i++) {
-      SDL_RenderDrawRect(menu_ren, &save_load[i]);
-    }
 
     const char *placeholders[6] = {"Nb rows",  "Nb cols",  "Wrapping",
                                    "Nb empty", "Nb extra", "Shuffle"};
@@ -778,36 +780,6 @@ static game render_menu(SDL_Window *main_win) {
       SDL_DestroyTexture(CreateTexture);
     }
 
-    SDL_Surface *LoadSurface =
-        TTF_RenderText_Solid(font, "Load Selected", color);
-    SDL_Texture *LoadTexture =
-        SDL_CreateTextureFromSurface(menu_ren, LoadSurface);
-    SDL_Rect LoadTextRect = load;
-    LoadTextRect.x += 10;
-    LoadTextRect.y -= 10;
-    LoadTextRect.w -= 20;
-    if (LoadSurface) {
-      LoadTextRect.y += (load.h - LoadSurface->h) / 2;
-      SDL_RenderCopy(menu_ren, LoadTexture, NULL, &LoadTextRect);
-      SDL_FreeSurface(LoadSurface);
-      SDL_DestroyTexture(LoadTexture);
-    }
-
-    SDL_Surface *SaveSurface =
-        TTF_RenderText_Solid(font, "Save game into selected", color);
-    SDL_Texture *SaveTexture =
-        SDL_CreateTextureFromSurface(menu_ren, LoadSurface);
-    SDL_Rect SaveTextRect = save;
-    SaveTextRect.x += 10;
-    SaveTextRect.y -= 10;
-    SaveTextRect.w -= 20;
-    if (SaveSurface) {
-      SaveTextRect.y += (load.h - SaveSurface->h) / 2;
-      SDL_RenderCopy(menu_ren, SaveTexture, NULL, &SaveTextRect);
-      SDL_FreeSurface(SaveSurface);
-      SDL_DestroyTexture(SaveTexture);
-    }
-
     SDL_RenderPresent(menu_ren);
   }
 
@@ -862,7 +834,7 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
     }
     if (mouse_x >= env->menu->x && mouse_x <= env->menu->x + env->menu->w &&
         mouse_y >= env->menu->y && mouse_y <= env->menu->y + env->menu->h) {
-      game g = render_menu(win, env);
+      game g = render_menu(win);
       if (g) {
         env->g = g;
         free(env->square_rect);
