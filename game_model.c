@@ -340,7 +340,7 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
 /* **************************************************************** */
 
 static void execute_move(Env *env, moves pressed_key) {
- 
+
   int nb_cols = game_nb_cols(env->g);
   int nb_rows = game_nb_rows(env->g);
   uint i = env->current_pos / nb_cols;
@@ -647,8 +647,7 @@ static game render_menu(SDL_Window *main_win) {
       }
 
       if (isTouched[0]) {
-        if (!strcmp(inputImport,
-                    "Enter the file path of your saved game")) {
+        if (!strcmp(inputImport, "Enter the file path of your saved game")) {
           inputImport[0] = '\0';
         }
         if (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_BACKSPACE &&
