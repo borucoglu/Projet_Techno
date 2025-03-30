@@ -334,14 +334,13 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
     victory(ren, "res/egypt.ttf", win_width, win_height);
   }
 
-  draw_highlight(ren, &env->square_rect[env->current_pos], 3);
+  draw_highlight(ren, &env->square_rect[env->current_pos], 2);
 }
 
 /* **************************************************************** */
 
 static void execute_move(Env *env, moves pressed_key) {
-  printf("%d %d\n", pressed_key, env->key_settings[pressed_key]);
-
+ 
   int nb_cols = game_nb_cols(env->g);
   int nb_rows = game_nb_rows(env->g);
   uint i = env->current_pos / nb_cols;
