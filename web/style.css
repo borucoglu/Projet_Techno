@@ -1,0 +1,11 @@
+.center {
+    text-align: center;
+}
+
+
+#mycanvas {
+    background: lightgray;
+    outline: 1px solid red;
+    display: block; 
+    margin: auto;
+  }

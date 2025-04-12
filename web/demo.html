@@ -3,25 +3,19 @@
 
 <head>
     <meta charset="utf-8">
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
     <!-- ********************* html ********************* -->
 
-    <h1>Demo Game Web</h1>
-
-    <p>Fuck that shit !!!!!!!!!!!
-    This demo shows you the basics to call our game routines using a
-    JavaScript module based on Wasm technology... Here, the default game is
-    created at startup and then it is printed as text within a <em>pre</em>
-    element.</p>
-
-    <pre id="result"></pre>
+    <h1 class="center">Net game</h1>
+    <div id="output"></div>
 
     <hr>
-    <p><em>aurelien.esnard@u-bordeaux.fr, 2025.</em></p>
-
+    <canvas id="mycanvas" width="400px" height="400px"></canvas>
+    
     <!-- ********************* script ********************* -->
 
     <script src="game.js"></script>

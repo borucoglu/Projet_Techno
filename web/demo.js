@@ -1,59 +1,68 @@
-// demo.js
-
-Module.onRuntimeInitialized = () => { start(); }
-
-const EMPTY = 0;      // empty shape
-const ENDPOINT = 1;   // endpoint shape
-const SEGMENT = 2;    // segment shape
-const CORNER = 3;     // corner shape
-const TEE = 4;        // tee shape
-const CROSS = 5;      // cross shape
-const NB_SHAPES = 6;  // nb of shapes
-
-const NORTH = 0;      // north
-const EAST = 1;       // east
-const SOUTH = 2;      // south
-const WEST = 3;       // west 
-const NB_DIRS = 4;    // nb of directions
+const canvas = document.getElementById('mycanvas');
+const ctx = canvas.getContext('2d');
 
 
-let _square2str = [
-    [" ", " ", " ", " "],  // empty
-    ["^", ">", "v", "<"],  // endpoint
-    ["|", "-", "|", "-"],  // segment
-    ["└", "┌", "┐", "┘"],  // corner
-    ["┴", "├", "┬", "┤"],  // tee
-    ["+", "+", "+", "+"],  // cross
-];
-
-function square2str(s, o) {
-    return _square2str[s][o];
+function createInitialPieces(gridSize) {
+    const pieces = Array(gridSize).fill().map(() => Array(gridSize).fill(null));
+    pieces[0][0] = 'endpoint';
+    pieces[0][1] = 'cross';
+    pieces[0][2] = 'segment';
+    return pieces;
 }
 
+function loadImages(callback) {
+    const imagePaths = [
+        { name: 'corner', src: 'images/corner.png' },
+        { name: 'segment', src: 'images/segment.png' },
+        { name: 'tee', src: 'images/tee.png' },
+        { name: 'cross', src: 'images/cross.png' },
+        { name: 'endpoint', src: 'images/endpoint.png' },
+    ];
 
-function printGame(g) {
-    var text = "";
-    var nb_rows = Module._nb_rows(g);
-    var nb_cols = Module._nb_cols(g);
-    for (var row = 0; row < nb_rows; row++) {
-        for (var col = 0; col < nb_cols; col++) {
-            var s = Module._get_piece_shape(g, row, col);
-            var o = Module._get_piece_orientation(g, row, col);
-            text += square2str(s, o);
-        }
-        text += "\n";
+    const images = {};
+    let loaded = 0;
+
+    for (let i = 0; i < imagePaths.length; i++) {
+        const img = imagePaths[i];
+        const image = new Image();
+        image.onload = () => {
+            loaded++;
+            if (loaded === imagePaths.length) {
+                callback(images);
+            }
+        };
+        image.src = img.src;
+        images[img.name] = image;
     }
-
-    // put this text in <div> element with ID 'result'
-    var elm = document.getElementById('result');
-    elm.innerHTML = text;
 }
+
+
+function drawGrid(ctx, gridSize, cellSize, pieces, images) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    for (let row = 0; row < gridSize; row++) {
+        for (let col = 0; col < gridSize; col++) {
+            ctx.fillStyle = (row + col) % 2 === 0 ? '#f0d9b5' : '#b58863';
+            ctx.fillRect(col * cellSize, row * cellSize, cellSize, cellSize);
+
+            const piece = pieces[row][col];
+            if (piece && images[piece]) {
+                ctx.drawImage(images[piece], col * cellSize, row * cellSize, cellSize, cellSize);
+            }
+        }
+    }
+}
+
 
 function start() {
-    console.log("call start routine");
-    var g = Module._new_default();
-    Module._play_move(g, 0, 0, 1);
-    printGame(g);
-    Module._delete(g);
+    const gridSize = 8;
+    const cellSize = canvas.width / gridSize;
+    const pieces = createInitialPieces(gridSize);
+
+    loadImages(images => {
+        drawGrid(ctx, gridSize, cellSize, pieces, images);
+    });
 }
 
+
+window.onload = start;
