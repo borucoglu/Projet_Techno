@@ -3,7 +3,7 @@ const ctx = canvas.getContext('2d');
 
 
 
-function loadImages(callback) {
+function init(callback) {
     const imagePaths = [
         { name: 'corner', src: 'images/corner.png' },
         { name: 'segment', src: 'images/segment.png' },
@@ -30,41 +30,101 @@ function loadImages(callback) {
 }
 
 
-function draw_game(g, ctx, nb_rows, nb_cols, cellSize,images) {
-    const pieces = Array(nb_rows).fill().map(() => Array(nb_cols).fill(null));
-    for(var i = 0; i < nb_rows; i++){
-        for(var j = 0; j < nb_cols; j++){
-            var s = Module._get_piece_shape(g, i, j);
-            if (s == 1){
-                pieces[i][j] = 'endpoint';
-            }
-            else  if (s == 2){
-                pieces[i][j] = 'segment';
-            }
-            else  if (s == 3){
-                pieces[i][j] = 'corner';
-            }
-            else  if (s == 4){
-                pieces[i][j] = 'tee';
-            }
-            else  if (s == 5){
-                pieces[i][j] = 'cross';
-            }
-        }
-    }
+function render(g, ctx, nb_rows, nb_cols, cellSize,images) {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    for (let row = 0; row < nb_rows; row++) {
-        for (let col = 0; col < nb_cols; col++) {
-            ctx.fillStyle = (row + col) % 2 === 0 ? '#f0d9b5' : '#b58863';
-            ctx.fillRect(col * cellSize, row * cellSize, cellSize, cellSize);
+    for (let i = 0; i < nb_rows; i++) {
+        for (let j = 0; j < nb_cols; j++) {
 
-            const piece = pieces[row][col];
-            if (piece && images[piece]) {
-                ctx.drawImage(images[piece], col * cellSize, row * cellSize, cellSize, cellSize);
+          if ((i + j) % 2 == 0){
+            ctx.fillStyle = '#f0d9b5';
+          }
+          else {
+            ctx.fillStyle = '#b58863';
+          }
+          ctx.fillRect(j * cellSize, i * cellSize, cellSize, cellSize);
+
+          var s = Module._get_piece_shape(g, i, j);
+          var o = Module._get_piece_orientation(g, i, j);
+          var shape;
+
+          if (s == 1){
+            shape = 'endpoint';
+          }
+          else  if (s == 2){
+            shape = 'segment';
+          }
+          else  if (s == 3){
+            shape = 'corner';
+          }
+          else  if (s == 4){
+            shape = 'tee';
+          }
+          else  if (s == 5){
+            shape = 'cross';
+          }
+
+
+          var x = j * cellSize;
+          var y = i * cellSize;
+          var centerx = x + cellSize / 2;
+          var centery = y + cellSize / 2;
+
+          ctx.save();
+          ctx.translate(centerx, centery);
+          ctx.rotate((Math.PI / 2) * o);
+          ctx.drawImage(images[shape], -cellSize / 2, -cellSize / 2, cellSize, cellSize);
+          ctx.restore();
+          
+    
+            
+        }
+      }
+}
+
+function process(canvas, g, ctx, nb_rows, nb_cols, cellSize, images){
+    canvas.addEventListener('contextmenu', function(event) {
+        event.preventDefault();
+    });
+
+    canvas.addEventListener('mousedown', function(event) {
+        const rect = canvas.getBoundingClientRect();
+        const x = event.clientX - rect.left;
+        const y = event.clientY - rect.top;
+
+        const col = Math.floor(x / cellSize);
+        const row = Math.floor(y / cellSize);
+
+        if (row >= 0 && row < nb_rows && col >= 0 && col < nb_cols) {
+            if (event.button === 0) {
+                Module._play_move(g, row, col, 1);
+            } else if (event.button === 2) {
+                Module._play_move(g, row, col, -1);
+            }
+            render(g, ctx, nb_rows, nb_cols, cellSize, images);
+        }
+    });
+
+    document.querySelector('.shuffle').addEventListener('click', function() {
+        for(var i = 0; i < nb_rows; i++){
+            for(var j = 0; j < nb_cols; j++){
+                var randomNumber = Math.floor(Math.random() * 100);
+                Module._play_move(g, i, j, randomNumber);
+
             }
         }
-    }
+        render(g, ctx, nb_rows, nb_cols, cellSize, images);
+    });
+
+ /*    document.querySelector('.random').addEventListener('click', function() {
+        var randomrow = Math.floor(Math.random() * 20);
+        var randomcol = Math.floor(Math.random() * 20);
+        var randomwrap = Math.floor(Math.random());
+
+        var g_random = Module._new_random(10, 10, randomwrap, 0, 0);
+        render(g_random, ctx, nb_rows, nb_cols, cellSize, images);
+    }); */
+
 }
 
 
@@ -74,9 +134,9 @@ function start() {
     var nb_cols = Module._nb_cols(g);
     const cellSize = canvas.width / nb_cols;
   
-    loadImages(images => {
-        draw_game(g, ctx, nb_rows, nb_cols, cellSize, images);
-
+    init(images => {
+        render(g, ctx, nb_rows, nb_cols, cellSize, images);
+        process(canvas, g, ctx, nb_rows, nb_cols, cellSize, images);
     });
 }
 

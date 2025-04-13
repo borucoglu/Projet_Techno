@@ -9,3 +9,42 @@
     display: block; 
     margin: auto;
   }
+
+#red_buton {
+    background-color: #ff5555;
+    color: white;
+    border-color: #dd3333;
+    padding: 10px 15px;
+    margin: 5px;
+    cursor: pointer;
+    border-radius: 4px;
+    border: 1px solid #dd3333;
+    font-size: 18px;
+    font-family: Arial, sans-serif; 
+}
+
+#white_buton {
+    background-color: #39db10;
+    color: white;
+    border-color: #39db10;
+    padding: 10px 15px;
+    margin: 5px;
+    cursor: pointer;
+    border-radius: 4px;
+    border: 1px solid #39db10;
+    font-size: 18px;
+    font-family: Arial, sans-serif; 
+}
+
+#blue_buton {
+    background-color: #0e36bb;
+    color: white;
+    border-color: #0e36bb;
+    padding: 10px 15px;
+    margin: 5px;
+    cursor: pointer;
+    border-radius: 4px;
+    border: 1px solid #0e36bb;
+    font-size: 18px;
+    font-family: Arial, sans-serif; 
+}
