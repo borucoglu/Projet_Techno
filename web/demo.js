@@ -131,11 +131,17 @@ function process(canvas, g, ctx, nb_rows, nb_cols, cellSize, images){
         render(g,ctx,nb_rows,nb_cols,cellSize,images); 
     })
 
-    /*
-    document.querySelector('.new_game').addEventListener('submit',function(){ 
-        Module._solve(g);
-        render(g,ctx,nb_rows,nb_cols,cellSize,images);
-    })*/
+    
+    document.querySelector('.random').addEventListener('click',function(){ 
+        const columns = document.getElementById(".cols");
+        if(columns === null) columns = 5;
+        const rows = document.getElementById(".rows");
+        if(rows === null) columns = 5;
+        const wrap = document.getElementById(".wrapping");
+
+        newg = Module.new_random( g, rows, columns, 1, 0, 0);
+        render(newg,ctx,nb_rows,nb_cols,cellSize,images);
+    })
 
 
  /*    document.querySelector('.random').addEventListener('click', function() {

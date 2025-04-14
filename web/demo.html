@@ -23,19 +23,15 @@
         <button id="white_buton" class="solve">solve</button>
     </div>
 
-    <form action="/demo.js" method="get"class="new_game">
-        <label for="fname">Number of columns</label>
-        <input type="text" id="fname" name="fname"><br><br>
-        <label for="lname">Number of lines</label>
-        <input type="text" id="lname" name="lname"><br><br>
-        <label for="lname">Number of empty cases</label>
-        <input type="text" id="lname" name="lname"><br><br>
-        <label for="lname">Extra</label>
-        <input type="text" id="lname" name="lname"><br><br>
-        <input type="submit" value="Submit">
-        <input type="checkbox" name="wrapping" value="wrap" checked>
-        <label for="vehicle3"> Enable wrapping </label><br><br>
-    </form>
+    <div class="gamemods">
+        <label for="cols"> number of columns</label>
+        <input class="nb_cols" id="cols" min="1" max="30">
+
+        <label for="rows"> number of rows</label>
+        <input class="nb_rows" id="rows" min="1" max="30">
+
+        <button id="wrapping">wrapping?</button>
+    </div> 
     <hr>
     <p>The goal of the game is to rotate the pieces so that they all connect into a single unified network. Use the left
         mouse button to rotate a piece clockwise,
