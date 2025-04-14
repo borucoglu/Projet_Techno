@@ -116,6 +116,28 @@ function process(canvas, g, ctx, nb_rows, nb_cols, cellSize, images){
         render(g, ctx, nb_rows, nb_cols, cellSize, images);
     });
 
+    document.querySelector('.undo').addEventListener('click',function(){ 
+        Module._undo(g);
+        render(g,ctx,nb_rows,nb_cols,cellSize,images);
+    })
+
+    document.querySelector('.redo').addEventListener('click',function(){ 
+        Module._redo(g);
+        render(g,ctx,nb_rows,nb_cols,cellSize,images);
+    })
+
+    document.querySelector('.solve').addEventListener('click',function(){ 
+        Module._solve(g);
+        render(g,ctx,nb_rows,nb_cols,cellSize,images); 
+    })
+
+    /*
+    document.querySelector('.new_game').addEventListener('submit',function(){ 
+        Module._solve(g);
+        render(g,ctx,nb_rows,nb_cols,cellSize,images);
+    })*/
+
+
  /*    document.querySelector('.random').addEventListener('click', function() {
         var randomrow = Math.floor(Math.random() * 20);
         var randomcol = Math.floor(Math.random() * 20);

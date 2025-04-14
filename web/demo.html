@@ -18,18 +18,34 @@
     <div class="center">
         <button id="white_buton" class="random">random</button>
         <button id="red_buton" class="shuffle">shuffle</button>
-        <button id="white_buton">undo</button>
-        <button id="blue_buton">redo</button>
+        <button id="white_buton" class="undo">undo</button>
+        <button id="blue_buton" class="redo">redo</button>
+        <button id="white_buton" class="solve">solve</button>
     </div>
+
+    <form action="/demo.js" method="get"class="new_game">
+        <label for="fname">Number of columns</label>
+        <input type="text" id="fname" name="fname"><br><br>
+        <label for="lname">Number of lines</label>
+        <input type="text" id="lname" name="lname"><br><br>
+        <label for="lname">Number of empty cases</label>
+        <input type="text" id="lname" name="lname"><br><br>
+        <label for="lname">Extra</label>
+        <input type="text" id="lname" name="lname"><br><br>
+        <input type="submit" value="Submit">
+        <input type="checkbox" name="wrapping" value="wrap" checked>
+        <label for="vehicle3"> Enable wrapping </label><br><br>
+    </form>
     <hr>
-    <p>The goal of the game is to rotate the pieces so that they all connect into a single unified network. Use the left mouse button to rotate a piece clockwise, 
+    <p>The goal of the game is to rotate the pieces so that they all connect into a single unified network. Use the left
+        mouse button to rotate a piece clockwise,
         and the right mouse button to rotate it anticlockwise. if you want more details about the game:</p>
-    
+
     <a href="https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/net.html#net">Net</a>
     <p>if you want more games from Simon Tatham's Portable Puzzle Collection</p>
     <a href="https://www.chiark.greenend.org.uk/~sgtatham/puzzles/">Simon Tatham's Portable Puzzle Collection</a>
 
-    
+
     <!-- ********************* script ********************* -->
 
     <script src="game.js"></script>
