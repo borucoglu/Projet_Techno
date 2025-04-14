@@ -133,14 +133,13 @@ function process(canvas, g, ctx, nb_rows, nb_cols, cellSize, images){
 
     
     document.querySelector('.random').addEventListener('click',function(){ 
-        const columns = document.getElementById(".cols");
-        if(columns === null) columns = 5;
-        const rows = document.getElementById(".rows");
-        if(rows === null) columns = 5;
-        const wrap = document.getElementById(".wrapping");
+        let columns = document.getElementById("cols").value;
+        let rows = document.getElementById("rows").value;
 
-        newg = Module.new_random( g, rows, columns, 1, 0, 0);
-        render(newg,ctx,nb_rows,nb_cols,cellSize,images);
+        console.log("newg",columns,rows);
+        let g = Module._new_random( rows, columns, 1, 0, 0);
+        console.log("newg",columns,rows,g);
+        render(g,ctx,nb_rows,nb_cols,cellSize,images);
     })
 
 
