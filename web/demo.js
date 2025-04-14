@@ -139,7 +139,9 @@ function process(canvas, g, ctx, nb_rows, nb_cols, cellSize, images){
         console.log("newg",columns,rows);
         let g = Module._new_random( rows, columns, 1, 0, 0);
         console.log("newg",columns,rows,g);
+
         render(g,ctx,nb_rows,nb_cols,cellSize,images);
+        start(g)
     })
 
 
@@ -155,8 +157,7 @@ function process(canvas, g, ctx, nb_rows, nb_cols, cellSize, images){
 }
 
 
-function start() {
-    var g = Module._new_default();
+function start(g) {
     var nb_rows = Module._nb_rows(g);
     var nb_cols = Module._nb_cols(g);
     const cellSize = canvas.width / nb_cols;
@@ -170,6 +171,7 @@ function start() {
 
 window.onload = () => {
     Module.onRuntimeInitialized = () => {
-        start();
+        var g = Module._new_default();
+        start(g);
     };
 };
