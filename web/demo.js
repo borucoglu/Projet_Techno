@@ -106,13 +106,7 @@ function process(canvas, g, ctx, nb_rows, nb_cols, cellSize, images){
     });
 
     document.querySelector('.shuffle').addEventListener('click', function() {
-        for(var i = 0; i < nb_rows; i++){
-            for(var j = 0; j < nb_cols; j++){
-                var randomNumber = Math.floor(Math.random() * 100);
-                Module._play_move(g, i, j, randomNumber);
-
-            }
-        }
+        Module._shuffle(g)
         render(g, ctx, nb_rows, nb_cols, cellSize, images);
     });
 
@@ -140,7 +134,6 @@ function process(canvas, g, ctx, nb_rows, nb_cols, cellSize, images){
         let g = Module._new_random( rows, columns, 1, 0, 0);
         console.log("newg",columns,rows,g);
 
-        render(g,ctx,nb_rows,nb_cols,cellSize,images);
         start(g)
     })
 
