@@ -129,10 +129,18 @@ function process(canvas, g, ctx, nb_rows, nb_cols, cellSize, images){
     document.querySelector('.random').addEventListener('click',function(){ 
         let columns = document.getElementById("cols").value;
         let rows = document.getElementById("rows").value;
-
-        console.log("newg",columns,rows);
-        let g = Module._new_random( rows, columns, 1, 0, 0);
-        console.log("newg",columns,rows,g);
+        if (!columns){
+            columns = Math.floor(Math.random() * 30) + 1;
+        }
+        if (!rows){
+            rows = Math.floor(Math.random() * 30) + 1;
+        }
+        let wrapping = 0;
+        if (document.getElementById("wrapping").checked) {
+          wrapping = 1;
+        } 
+        let g = Module._new_random(rows, columns, wrapping, 0, 0);
+        
 
         start(g)
     });
@@ -153,7 +161,10 @@ function process(canvas, g, ctx, nb_rows, nb_cols, cellSize, images){
 function start(g) {
     var nb_rows = Module._nb_rows(g);
     var nb_cols = Module._nb_cols(g);
-    const cellSize = canvas.width / nb_cols;
+    const cellSize = 50;
+    canvas.width = nb_cols * cellSize;
+    canvas.height = nb_rows * cellSize;
+
   
     init(images => {
         render(g, ctx, nb_rows, nb_cols, cellSize, images);

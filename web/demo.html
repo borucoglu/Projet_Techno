@@ -24,13 +24,18 @@
     </div>
 
     <div class="gamemods">
+        <p>choose parameters to create a random game 
+            if you don't choose any parameters they will be chosen randomly</p>
         <label for="cols"> number of columns</label>
         <input class="nb_cols" id="cols" min="1" max="30">
 
         <label for="rows"> number of rows</label>
         <input class="nb_rows" id="rows" min="1" max="30">
 
-        <button id="wrapping">wrapping?</button>
+        <div>
+            <input type="checkbox" id="wrapping" name="wrapping">
+            <label for="wrapping">Wrapping</label>
+        </div>
     </div> 
     <hr>
     <p>The goal of the game is to rotate the pieces so that they all connect into a single unified network. Use the left
