@@ -106,24 +106,24 @@ function process(canvas, g, ctx, nb_rows, nb_cols, cellSize, images){
     });
 
     document.querySelector('.shuffle').addEventListener('click', function() {
-        Module._shuffle(g)
+        Module._shuffle_orientation(g);
         render(g, ctx, nb_rows, nb_cols, cellSize, images);
     });
 
     document.querySelector('.undo').addEventListener('click',function(){ 
         Module._undo(g);
         render(g,ctx,nb_rows,nb_cols,cellSize,images);
-    })
+    });
 
     document.querySelector('.redo').addEventListener('click',function(){ 
         Module._redo(g);
         render(g,ctx,nb_rows,nb_cols,cellSize,images);
-    })
+    });
 
     document.querySelector('.solve').addEventListener('click',function(){ 
         Module._solve(g);
         render(g,ctx,nb_rows,nb_cols,cellSize,images); 
-    })
+    });
 
     
     document.querySelector('.random').addEventListener('click',function(){ 
@@ -135,7 +135,7 @@ function process(canvas, g, ctx, nb_rows, nb_cols, cellSize, images){
         console.log("newg",columns,rows,g);
 
         start(g)
-    })
+    });
 
 
  /*    document.querySelector('.random').addEventListener('click', function() {

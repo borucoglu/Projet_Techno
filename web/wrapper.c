@@ -61,4 +61,8 @@ bool solve(game g) { return game_solve(g); }
 EMSCRIPTEN_KEEPALIVE
 game new_random(uint nb_rows, uint nb_cols, bool wrapping,  uint nb_empty, uint nb_extra) { return game_random(nb_rows, nb_cols, wrapping, nb_empty, nb_extra); }
 
+EMSCRIPTEN_KEEPALIVE
+
+void shuffle_orientation(game g) { return game_shuffle_orientation(g); }
+
 // EOF
