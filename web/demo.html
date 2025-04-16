@@ -18,19 +18,30 @@
     <div class="center">
         <button id="white_buton" class="random">random</button>
         <button id="red_buton" class="shuffle">shuffle</button>
-        <button id="blue_buton" class="save">save</button>
-        <button id="white_buton">undo</button>
-        <button id="blue_buton">redo</button>
+        <button id="white_buton" class="undo">undo</button>
+        <button id="blue_buton" class="redo">redo</button>
+        <button id="white_buton" class="solve">solve</button>
     </div>
+
+    <div class="gamemods">
+        <label for="cols"> number of columns</label>
+        <input class="nb_cols" id="cols" min="1" max="30">
+
+        <label for="rows"> number of rows</label>
+        <input class="nb_rows" id="rows" min="1" max="30">
+
+        <button id="wrapping">wrapping?</button>
+    </div> 
     <hr>
-    <p>The goal of the game is to rotate the pieces so that they all connect into a single unified network. Use the left mouse button to rotate a piece clockwise, 
+    <p>The goal of the game is to rotate the pieces so that they all connect into a single unified network. Use the left
+        mouse button to rotate a piece clockwise,
         and the right mouse button to rotate it anticlockwise. if you want more details about the game:</p>
-    
+
     <a href="https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/net.html#net">Net</a>
     <p>if you want more games from Simon Tatham's Portable Puzzle Collection</p>
     <a href="https://www.chiark.greenend.org.uk/~sgtatham/puzzles/">Simon Tatham's Portable Puzzle Collection</a>
 
-    
+
     <!-- ********************* script ********************* -->
 
     <script src="game.js"></script>
