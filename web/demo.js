@@ -139,10 +139,10 @@ function process(canvas, g, ctx, nb_rows, nb_cols, cellSize, images){
         if (document.getElementById("wrapping").checked) {
           wrapping = 1;
         } 
-        let g = Module._new_random(rows, columns, wrapping, 0, 0);
-        
+        g = Module._new_random(rows, columns, wrapping, 0, 0);
+        Module._shuffle_orientation(g)
 
-        start(g)
+        start(g);
     });
 
 
